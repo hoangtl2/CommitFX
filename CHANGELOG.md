@@ -5,6 +5,14 @@ All notable changes to **CommitFX** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-16
+
+### Added
+- **5-Tier Evolving Christmas Tree** scaled by yearly contributions (`0–99` Sapling, `100–199` Young, `200–399` Festive, `400–599` Radiant, `600+` Royal Pine with golden star halo, shimmer garland, and 3 royal gifts) — synced across the live graph, Holiday Stats badge, and 2x PNG export.
+- **Interactive Snow Dusting on Hover:** Delicate white snow caps settle on `Lv3`/`Lv4` cells, scatter into micro snow-dust particles when brushed by the pointer, and gently re-accumulate.
+- **Longest Streak Luminous Trail:** A soft golden light wave sequentially highlights your longest consecutive contribution streak (`>= 3` days) on both live GitHub and PNG exports.
+- Dedicated Popup toggles for **Snow Dusting** and **Longest Streak Glow**.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added
