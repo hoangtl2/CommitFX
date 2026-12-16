@@ -322,17 +322,20 @@
   border-radius: 4px;
 }
 
-.cfx-snowman-btn:hover {
-  transform: translateY(-2px) rotate(-4deg) scale(1.08);
+.cfx-snowman-btn:hover,
+.cfx-rudolph-btn:hover {
+  transform: translateY(-2px) rotate(-3deg) scale(1.08);
 }
 
-.cfx-snowman-btn.cfx-hop {
-  transform: translateY(-7px) rotate(6deg) scale(1.14);
+.cfx-snowman-btn.cfx-hop,
+.cfx-rudolph-btn.cfx-hop {
+  transform: translateY(-7px) rotate(5deg) scale(1.14);
 }
 
 .cfx-tree-btn:hover,
-.cfx-gifts-btn:hover {
-  transform: scale(1.1);
+.cfx-gifts-btn:hover,
+.cfx-cabin-btn:hover {
+  transform: scale(1.09);
 }
 
 .cfx-gifts-btn.cfx-pop {
@@ -341,6 +344,28 @@
 
 .cfx-tree-btn.cfx-lights-off .cfx-tree-lights {
   opacity: 0.14;
+}
+
+.cfx-cabin-btn.cfx-hearth-off .cfx-cabin-glow {
+  opacity: 0.18;
+  filter: grayscale(0.7);
+}
+
+@keyframes cfxRudolphGlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.cfx-rudolph-nose-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cfxRudolphGlow 2s ease-in-out infinite;
 }
 
 @keyframes cfxTwinkle {
@@ -436,6 +461,7 @@
 .cfx-stage.cfx-paused .cfx-shimmer,
 .cfx-stage.cfx-paused .cfx-streak-day,
 .cfx-stage.cfx-paused .cfx-star-halo,
+.cfx-stage.cfx-paused .cfx-rudolph-nose-halo,
 .cfx-stage.cfx-paused .cfx-bulb-a,
 .cfx-stage.cfx-paused .cfx-bulb-b,
 .cfx-stage.cfx-paused .cfx-twinkle-a,
@@ -616,6 +642,7 @@
   .cfx-shimmer,
   .cfx-streak-day,
   .cfx-star-halo,
+  .cfx-rudolph-nose-halo,
   .cfx-bulb-a,
   .cfx-bulb-b,
   .cfx-twinkle-a,

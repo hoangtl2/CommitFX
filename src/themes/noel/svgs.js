@@ -251,6 +251,82 @@
     <path d="M47.5 6.2 L46.3 3.5 M49 6.2 L50.2 3.5" stroke="#fde68a" stroke-width="0.95" stroke-linecap="round"/>
   </svg>`;
 
+  const COZY_CABIN = `<svg width="48" height="42" viewBox="0 0 52 46" fill="none" aria-hidden="true">
+    <ellipse cx="26" cy="43.2" rx="20" ry="2.2" fill="rgba(148,163,184,0.44)"/>
+    <!-- Brick chimney (right roof slope — smoke spawns from cx=38, cy=7) -->
+    <rect x="34.5" y="7" width="6.5" height="12" rx="1" fill="#991b1b"/>
+    <rect x="33.5" y="5.5" width="8.5" height="2.4" rx="0.8" fill="#dc2626"/>
+    <rect x="34" y="5.2" width="7.5" height="1.2" rx="0.6" fill="#f8fafc"/>
+    <!-- Timber log walls -->
+    <rect x="9" y="21" width="34" height="21" rx="1.6" fill="#78350f"/>
+    <line x1="9" y1="25.5" x2="43" y2="25.5" stroke="#5c280c" stroke-width="0.9"/>
+    <line x1="9" y1="30" x2="43" y2="30" stroke="#5c280c" stroke-width="0.9"/>
+    <line x1="9" y1="34.5" x2="43" y2="34.5" stroke="#5c280c" stroke-width="0.9"/>
+    <line x1="9" y1="39" x2="43" y2="39" stroke="#5c280c" stroke-width="0.9"/>
+    <!-- Gable timber roof -->
+    <polygon points="26,7 4,23.5 48,23.5" fill="#92400e"/>
+    <!-- Thick snowy roof cap -->
+    <path d="M26,5.5 L3.5,22.2 C2.8,22.8 3.2,24.4 4.8,24.4 L10.5,24.4 Q14,26.2 18,24.2 Q22,26 26,24.2 Q30,26 34,24.2 Q38,26.2 41.5,24.4 L47.2,24.4 C48.8,24.4 49.2,22.8 48.5,22.2 Z" fill="#f8fafc"/>
+    <path d="M26,5.5 L5,21.8 L10,21.8 L26,9.8 L42,21.8 L47,21.8 Z" fill="#e0f2fe" opacity="0.65"/>
+    <!-- Cozy arched front door -->
+    <path d="M15,42 L15,31.5 C15,28.8 17.2,27.5 19.5,27.5 C21.8,27.5 24,28.8 24,31.5 L24,42 Z" fill="#451a03"/>
+    <circle cx="21.8" cy="35.2" r="0.95" fill="#fde047"/>
+    <!-- Tiny holiday wreath on door -->
+    <circle cx="19.5" cy="31.5" r="2.2" stroke="#16a34a" stroke-width="1.3" fill="none"/>
+    <circle cx="19.5" cy="29.5" r="0.7" fill="#ef4444"/>
+    <!-- Glowing 4-pane window (toggles hearth light on click) -->
+    <g class="cfx-cabin-glow">
+      <rect x="27.2" y="26.8" width="11.6" height="10.4" rx="1.6" fill="rgba(253,224,71,0.34)"/>
+      <rect x="28.2" y="27.8" width="9.6" height="8.4" rx="1.1" fill="#f59e0b"/>
+      <rect x="29" y="28.6" width="3.6" height="3.1" rx="0.4" fill="#fef9c3"/>
+      <rect x="33.4" y="28.6" width="3.6" height="3.1" rx="0.4" fill="#fef08a"/>
+      <rect x="29" y="32.4" width="3.6" height="3.1" rx="0.4" fill="#fde047"/>
+      <rect x="33.4" y="32.4" width="3.6" height="3.1" rx="0.4" fill="#fef08a"/>
+    </g>
+    <!-- Window sill with snow -->
+    <rect x="27.2" y="36.2" width="11.6" height="1.8" rx="0.9" fill="#f1f5f9"/>
+  </svg>`;
+
+  const RUDOLPH = `<svg width="36" height="40" viewBox="0 0 38 42" fill="none" aria-hidden="true">
+    <ellipse cx="19" cy="39.4" rx="11" ry="2" fill="rgba(148,163,184,0.44)"/>
+    <!-- Antlers -->
+    <path d="M12.5,10.5 L10,4.5 M10,4.5 L7.5,5.5 M10,4.5 L11,2 M11.5,7.8 L8.5,7.8" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M17.5,10.5 L20,4.5 M20,4.5 L22.5,5.5 M20,4.5 L19,2 M18.5,7.8 L21.5,7.8" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Legs -->
+    <rect x="14.5" y="29" width="2.6" height="9.2" rx="1.1" fill="#78350f"/>
+    <rect x="19" y="29.5" width="2.5" height="8.7" rx="1.1" fill="#92400e"/>
+    <rect x="25.5" y="29" width="2.6" height="9.2" rx="1.1" fill="#78350f"/>
+    <rect x="29" y="29.5" width="2.5" height="8.7" rx="1.1" fill="#92400e"/>
+    <!-- Hooves -->
+    <rect x="14.3" y="36.8" width="3" height="2" rx="0.8" fill="#1e293b"/>
+    <rect x="18.8" y="36.8" width="2.9" height="2" rx="0.8" fill="#1e293b"/>
+    <rect x="25.3" y="36.8" width="3" height="2" rx="0.8" fill="#1e293b"/>
+    <rect x="28.8" y="36.8" width="2.9" height="2" rx="0.8" fill="#1e293b"/>
+    <!-- Little white tail -->
+    <ellipse cx="32.8" cy="23.5" rx="2.4" ry="1.8" fill="#fef3c7"/>
+    <!-- Body -->
+    <rect x="13" y="20.5" width="19" height="10.5" rx="5.2" fill="#92400e"/>
+    <ellipse cx="22.5" cy="28" rx="6.5" ry="2.4" fill="#b45309" opacity="0.65"/>
+    <!-- Neck -->
+    <rect x="12.5" y="14.5" width="6.5" height="9" rx="3" fill="#92400e"/>
+    <!-- Festive red scarf + gold jingle bell -->
+    <rect x="11.5" y="19.2" width="8.6" height="2.8" rx="1.2" fill="#dc2626"/>
+    <rect x="17.2" y="20.6" width="2.4" height="5" rx="1" fill="#dc2626"/>
+    <circle cx="14.6" cy="22.8" r="1.5" fill="#fde047"/>
+    <!-- Ears -->
+    <ellipse cx="18.8" cy="11.8" rx="2.6" ry="1.4" transform="rotate(-22 18.8 11.8)" fill="#78350f"/>
+    <!-- Head & muzzle -->
+    <circle cx="14.5" cy="13.5" r="4.6" fill="#b45309"/>
+    <ellipse cx="10.5" cy="15.2" rx="3.4" ry="2.5" fill="#d97706"/>
+    <!-- Eye -->
+    <circle cx="13.4" cy="12.4" r="1.05" fill="#0f172a"/>
+    <circle cx="13.1" cy="12" r="0.35" fill="#ffffff"/>
+    <!-- Glowing Rudolph red nose -->
+    <circle class="cfx-rudolph-nose-halo" cx="7.4" cy="14.8" r="3.8" fill="rgba(239,68,68,0.42)"/>
+    <circle class="cfx-rudolph-nose" cx="7.4" cy="14.8" r="2.1" fill="#ef4444"/>
+    <circle cx="6.8" cy="14.2" r="0.6" fill="#fecaca"/>
+  </svg>`;
+
   const GIFT_PILE = `<svg width="34" height="24" viewBox="0 0 34 24" fill="none" aria-hidden="true">
     <ellipse cx="17" cy="22" rx="13" ry="1.8" fill="rgba(148,163,184,0.4)"/>
     <!-- Larger gift left -->
@@ -310,6 +386,8 @@
     CHRISTMAS_TREE,
     getTreeTier,
     buildChristmasTree,
+    COZY_CABIN,
+    RUDOLPH,
     GIFT_PILE,
     SLEIGH,
     buildSnowbank,

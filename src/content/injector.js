@@ -7,6 +7,7 @@
   let snowEngine = null;
   let cellClickHandler = null;
   let cellHoverHandler = null;
+  let smokeResizeHandler = null;
   let observer = null;
   let mountTimer = null;
   let statsToastTimer = null;
@@ -64,6 +65,10 @@
     clearTimeout(statsToastTimer);
     dustTimers.forEach((id) => clearTimeout(id));
     dustTimers.clear();
+    if (smokeResizeHandler) {
+      window.removeEventListener('resize', smokeResizeHandler);
+      smokeResizeHandler = null;
+    }
     if (snowEngine) {
       snowEngine.destroy();
       snowEngine = null;
@@ -328,7 +333,7 @@
       });
     }
 
-    // 4. Pure scenic bottom snowbank: Snowman + Tree on left, Gift Pile on right
+    // 4. Pure scenic bottom snowbank with configurable Cozy Cabin, Rudolph, Snowman, Evolving Tree & Gift Pile
     let footer = stage.querySelector('.cfx-diorama-footer');
     if (settings.showDiorama) {
       if (!footer) {
@@ -338,67 +343,146 @@
       }
 
       const treeWasOff = footer.querySelector('.cfx-tree-btn.cfx-lights-off') !== null;
-      const stats = root.StatsParser ? root.StatsParser.parseGraphStats(stage) : { totalContributions: 250 };
+      const hearthWasOff = footer.querySelector('.cfx-cabin-btn.cfx-hearth-off') !== null;
+      const stats = parsedStats || { totalContributions: 250 };
       const treeTier = svgs.getTreeTier(stats.totalContributions);
       const treeSvg = svgs.buildChristmasTree(treeTier.tier);
       const treeTooltip = `CommitFX: ${treeTier.name} (Cấp ${treeTier.tier}/5 · ${stats.totalContributions.toLocaleString()} commits) — Click bật/tắt đèn`;
+      const scene = settings.dioramaScene || 'full';
+
+      const snowmanHtml = `<button type="button" class="cfx-prop-btn cfx-snowman-btn" title="CommitFX: Click để người tuyết tung tuyết!" aria-label="Người tuyết tương tác">${svgs.SNOWMAN}</button>`;
+      const treeHtml = `<button type="button" class="cfx-prop-btn cfx-tree-btn ${treeWasOff ? 'cfx-lights-off' : ''}" title="${treeTooltip}" aria-label="${treeTier.name}">${treeSvg}</button>`;
+      const rudolphHtml = `<button type="button" class="cfx-prop-btn cfx-rudolph-btn" title="CommitFX: Tuần lộc Rudolph mũi đỏ — Click để nhảy vui!" aria-label="Tuần lộc Rudolph">${svgs.RUDOLPH}</button>`;
+      const cabinHtml = `<button type="button" class="cfx-prop-btn cfx-cabin-btn ${hearthWasOff ? 'cfx-hearth-off' : ''}" title="CommitFX: Ngôi nhà gỗ tuyết — Click để bật/tắt lò sưởi & khói ống khói!" aria-label="Ngôi nhà gỗ tuyết">${svgs.COZY_CABIN}</button>`;
+      const giftsHtml = `<button type="button" class="cfx-prop-btn cfx-gifts-btn" title="CommitFX: Click để mở Thẻ tổng kết Noel!" aria-label="Cụm hộp quà Noel - mở thẻ tổng kết">${svgs.GIFT_PILE}</button>`;
+
+      let leftProps = '';
+      let rightProps = '';
+      if (scene === 'cabin') {
+        leftProps = `${cabinHtml}${treeHtml}`;
+        rightProps = `${giftsHtml}`;
+      } else if (scene === 'rudolph') {
+        leftProps = `${rudolphHtml}${treeHtml}`;
+        rightProps = `${giftsHtml}`;
+      } else if (scene === 'classic') {
+        leftProps = `${snowmanHtml}${treeHtml}`;
+        rightProps = `${giftsHtml}`;
+      } else {
+        // 'full': rich winter village across both snowbank sides
+        leftProps = `${snowmanHtml}${treeHtml}`;
+        rightProps = `${rudolphHtml}${cabinHtml}${giftsHtml}`;
+      }
 
       footer.innerHTML = `
         ${svgs.buildSnowbank(isLightMode)}
-        <div class="cfx-props-group">
-          <button type="button" class="cfx-prop-btn cfx-snowman-btn" title="CommitFX: Click để người tuyết tung tuyết!" aria-label="Người tuyết tương tác">
-            ${svgs.SNOWMAN}
-          </button>
-          <button type="button" class="cfx-prop-btn cfx-tree-btn ${treeWasOff ? 'cfx-lights-off' : ''}" title="${treeTooltip}" aria-label="${treeTier.name}">
-            ${treeSvg}
-          </button>
-        </div>
-        <div class="cfx-props-group">
-          <button type="button" class="cfx-prop-btn cfx-gifts-btn" title="CommitFX: Click để mở Thẻ tổng kết Noel!" aria-label="Cụm hộp quà Noel - mở thẻ tổng kết">
-            ${svgs.GIFT_PILE}
-          </button>
-        </div>
+        <div class="cfx-props-group">${leftProps}</div>
+        <div class="cfx-props-group">${rightProps}</div>
       `;
 
       const snowmanBtn = footer.querySelector('.cfx-snowman-btn');
-      snowmanBtn.addEventListener('click', () => {
-        snowmanBtn.classList.add('cfx-hop');
-        setTimeout(() => snowmanBtn.classList.remove('cfx-hop'), 260);
-        if (snowEngine) {
-          const sRect = stage.getBoundingClientRect();
-          const bRect = snowmanBtn.getBoundingClientRect();
-          snowEngine.spawnBurst(
-            bRect.left - sRect.left + bRect.width / 2,
-            bRect.top - sRect.top + 8,
-            preset.burstColors,
-            20
-          );
-        }
-      });
+      if (snowmanBtn) {
+        snowmanBtn.addEventListener('click', () => {
+          snowmanBtn.classList.add('cfx-hop');
+          setTimeout(() => snowmanBtn.classList.remove('cfx-hop'), 260);
+          if (snowEngine) {
+            const sRect = stage.getBoundingClientRect();
+            const bRect = snowmanBtn.getBoundingClientRect();
+            snowEngine.spawnBurst(
+              bRect.left - sRect.left + bRect.width / 2,
+              bRect.top - sRect.top + 8,
+              preset.burstColors,
+              20
+            );
+          }
+        });
+      }
 
       const treeBtn = footer.querySelector('.cfx-tree-btn');
-      treeBtn.addEventListener('click', () => {
-        treeBtn.classList.toggle('cfx-lights-off');
-      });
+      if (treeBtn) {
+        treeBtn.addEventListener('click', () => {
+          treeBtn.classList.toggle('cfx-lights-off');
+        });
+      }
+
+      const rudolphBtn = footer.querySelector('.cfx-rudolph-btn');
+      if (rudolphBtn) {
+        rudolphBtn.addEventListener('click', () => {
+          rudolphBtn.classList.add('cfx-hop');
+          setTimeout(() => rudolphBtn.classList.remove('cfx-hop'), 280);
+          if (snowEngine) {
+            const sRect = stage.getBoundingClientRect();
+            const bRect = rudolphBtn.getBoundingClientRect();
+            snowEngine.spawnBurst(
+              bRect.left - sRect.left + bRect.width * 0.22,
+              bRect.top - sRect.top + bRect.height * 0.36,
+              ['#ef4444', '#fde047', '#ffffff', '#fb7185'],
+              18
+            );
+          }
+        });
+      }
+
+      const syncCabinSmoke = () => {
+        if (!snowEngine) return;
+        const cabinBtn = footer.querySelector('.cfx-cabin-btn');
+        if (!cabinBtn || cabinBtn.classList.contains('cfx-hearth-off')) {
+          snowEngine.setSmokeOrigin(null);
+          return;
+        }
+        const sRect = stage.getBoundingClientRect();
+        const cRect = cabinBtn.getBoundingClientRect();
+        if (cRect.width > 0 && sRect.width > 0) {
+          snowEngine.setSmokeOrigin({
+            x: cRect.left - sRect.left + cRect.width * 0.72,
+            y: cRect.top - sRect.top + 4
+          });
+        }
+      };
+
+      const cabinBtn = footer.querySelector('.cfx-cabin-btn');
+      if (cabinBtn) {
+        cabinBtn.addEventListener('click', () => {
+          const turnedOff = cabinBtn.classList.toggle('cfx-hearth-off');
+          syncCabinSmoke();
+          if (!turnedOff && snowEngine) {
+            const sRect = stage.getBoundingClientRect();
+            const cRect = cabinBtn.getBoundingClientRect();
+            snowEngine.spawnSmokePuff(
+              cRect.left - sRect.left + cRect.width * 0.72,
+              cRect.top - sRect.top + 4,
+              4
+            );
+          }
+        });
+        requestAnimationFrame(syncCabinSmoke);
+        if (smokeResizeHandler) window.removeEventListener('resize', smokeResizeHandler);
+        smokeResizeHandler = syncCabinSmoke;
+        window.addEventListener('resize', smokeResizeHandler, { passive: true });
+      } else if (snowEngine) {
+        snowEngine.setSmokeOrigin(null);
+      }
 
       const giftsBtn = footer.querySelector('.cfx-gifts-btn');
-      giftsBtn.addEventListener('click', () => {
-        giftsBtn.classList.add('cfx-pop');
-        setTimeout(() => giftsBtn.classList.remove('cfx-pop'), 260);
-        if (snowEngine) {
-          const sRect = stage.getBoundingClientRect();
-          const bRect = giftsBtn.getBoundingClientRect();
-          snowEngine.spawnBurst(
-            bRect.left - sRect.left + bRect.width / 2,
-            bRect.top - sRect.top + 6,
-            preset.burstColors,
-            24
-          );
-        }
-        showHolidayStatsToast(stage, isLightMode);
-      });
-    } else if (footer) {
-      footer.remove();
+      if (giftsBtn) {
+        giftsBtn.addEventListener('click', () => {
+          giftsBtn.classList.add('cfx-pop');
+          setTimeout(() => giftsBtn.classList.remove('cfx-pop'), 260);
+          if (snowEngine) {
+            const sRect = stage.getBoundingClientRect();
+            const bRect = giftsBtn.getBoundingClientRect();
+            snowEngine.spawnBurst(
+              bRect.left - sRect.left + bRect.width / 2,
+              bRect.top - sRect.top + 6,
+              preset.burstColors,
+              24
+            );
+          }
+          showHolidayStatsToast(stage, isLightMode);
+        });
+      }
+    } else {
+      if (footer) footer.remove();
+      if (snowEngine) snowEngine.setSmokeOrigin(null);
     }
 
     // 5. Render quick controls cleanly OUTSIDE the contribution card

@@ -23,6 +23,9 @@
       this.flakes = [];
       this.stars = [];
       this.bursts = [];
+      this.smokeOrigin = null;
+      this.smokePuffs = [];
+      this.smokeTick = 0;
       this.rafId = null;
       this.width = 0;
       this.height = 0;
@@ -192,10 +195,38 @@
       this._syncLoop();
     }
 
+    setSmokeOrigin(origin) {
+      this.smokeOrigin = origin && typeof origin.x === 'number' && typeof origin.y === 'number'
+        ? { x: origin.x, y: origin.y }
+        : null;
+      if (!this.smokeOrigin) {
+        this.smokePuffs = [];
+      }
+      this._syncLoop();
+    }
+
+    spawnSmokePuff(x, y, count = 1) {
+      for (let i = 0; i < count; i++) {
+        this.smokePuffs.push({
+          x: x + (Math.random() - 0.5) * 3.5,
+          y: y - i * 2.5,
+          vx: (Math.random() - 0.5) * 0.16,
+          vy: -(0.34 + Math.random() * 0.22),
+          r: 2.0 + Math.random() * 1.1,
+          maxR: 6.5 + Math.random() * 3.2,
+          life: 1,
+          decay: 0.0085 + Math.random() * 0.004,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      this._syncLoop();
+    }
+
     _shouldRun() {
       const hasSnow = !this.paused && !this.reducedMotion && this.density !== 'off' && this.visible;
-      const hasBursts = this.bursts.length > 0 && this.visible;
-      return hasSnow || hasBursts;
+      const hasSmoke = !this.paused && !this.reducedMotion && Boolean(this.smokeOrigin) && this.visible;
+      const hasBursts = (this.bursts.length > 0 || this.smokePuffs.length > 0) && this.visible;
+      return hasSnow || hasSmoke || hasBursts;
     }
 
     _syncLoop() {
@@ -305,6 +336,39 @@
             ctx.fillStyle = `rgba(${snowRgb}, ${alpha})`;
             ctx.fill();
           }
+        }
+      }
+
+      // Emit & draw gentle rising chimney smoke from Cozy Cabin
+      if (!this.paused && !this.reducedMotion && this.smokeOrigin) {
+        this.smokeTick++;
+        if (this.smokeTick >= 22) {
+          this.smokeTick = 0;
+          this.spawnSmokePuff(this.smokeOrigin.x, this.smokeOrigin.y, 1);
+        }
+      }
+
+      if (this.smokePuffs.length > 0) {
+        const smokeRgb = this.isLightMode ? '148, 163, 184' : '226, 232, 240';
+        for (let i = this.smokePuffs.length - 1; i >= 0; i--) {
+          const p = this.smokePuffs[i];
+          p.phase += 0.035;
+          p.x += p.vx + this.windX * 0.45 + Math.sin(p.phase) * 0.22;
+          p.y += p.vy;
+          p.r = Math.min(p.maxR, p.r + 0.055);
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            this.smokePuffs.splice(i, 1);
+            continue;
+          }
+          const alpha = Math.sin(p.life * Math.PI) * (this.isLightMode ? 0.42 : 0.36);
+          const grad = ctx.createRadialGradient(p.x, p.y, p.r * 0.15, p.x, p.y, p.r);
+          grad.addColorStop(0, `rgba(${smokeRgb}, ${alpha})`);
+          grad.addColorStop(1, `rgba(${smokeRgb}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
 

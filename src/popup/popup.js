@@ -15,6 +15,7 @@
   const toggleBurst = document.getElementById('toggleBurst');
   const presetListEl = document.getElementById('presetList');
   const snowSegEl = document.getElementById('snowSegmented');
+  const sceneSegEl = document.getElementById('sceneSegmented');
   const btnExport = document.getElementById('btnExport');
   const exportLabel = document.getElementById('exportLabel');
   const exportStatus = document.getElementById('exportStatus');
@@ -211,6 +212,12 @@
       btn.classList.toggle('is-active', isAct);
       btn.setAttribute('aria-checked', isAct ? 'true' : 'false');
     });
+
+    sceneSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
+      const isAct = btn.dataset.scene === (settings.dioramaScene || 'full');
+      btn.classList.toggle('is-active', isAct);
+      btn.setAttribute('aria-checked', isAct ? 'true' : 'false');
+    });
   }
 
   function renderAll() {
@@ -267,6 +274,10 @@
 
   snowSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
     btn.addEventListener('click', () => updateSetting({ snowDensity: btn.dataset.density }));
+  });
+
+  sceneSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => updateSetting({ dioramaScene: btn.dataset.scene }));
   });
 
   btnPause.addEventListener('click', () => updateSetting({ paused: !settings.paused }));

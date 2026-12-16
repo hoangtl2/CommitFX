@@ -333,6 +333,98 @@
     ctx.restore();
   }
 
+  function drawCabinProp(ctx, x, y, isLightMode) {
+    ctx.save();
+    ctx.translate(x, y);
+    // Soft chimney smoke wisps rising into the night sky
+    const smokeRgb = isLightMode ? '148, 163, 184' : '226, 232, 240';
+    const puffs = [[36, 1, 3.2, 0.34], [39, -6, 4.6, 0.25], [43, -14, 6.2, 0.16], [47, -22, 7.4, 0.09]];
+    for (const [px, py, pr, alpha] of puffs) {
+      const grad = ctx.createRadialGradient(px, py, pr * 0.15, px, py, pr);
+      grad.addColorStop(0, `rgba(${smokeRgb}, ${alpha})`);
+      grad.addColorStop(1, `rgba(${smokeRgb}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+    }
+    // Ground shadow
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.44)';
+    ctx.beginPath(); ctx.ellipse(25, 41, 19, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+    // Chimney
+    ctx.fillStyle = '#991b1b'; roundRectPath(ctx, 32.5, 6.5, 6.2, 11.5, 1); ctx.fill();
+    ctx.fillStyle = '#dc2626'; roundRectPath(ctx, 31.6, 5.2, 8, 2.3, 0.8); ctx.fill();
+    ctx.fillStyle = '#f8fafc'; roundRectPath(ctx, 32, 4.8, 7.2, 1.2, 0.6); ctx.fill();
+    // Timber walls
+    ctx.fillStyle = '#78350f'; roundRectPath(ctx, 8.5, 20, 32.5, 20, 1.5); ctx.fill();
+    ctx.strokeStyle = '#5c280c'; ctx.lineWidth = 0.85;
+    for (let ly = 24.5; ly <= 37; ly += 4.2) {
+      ctx.beginPath(); ctx.moveTo(8.5, ly); ctx.lineTo(41, ly); ctx.stroke();
+    }
+    // Roof + snowy cap
+    ctx.fillStyle = '#92400e';
+    ctx.beginPath(); ctx.moveTo(24.8, 6.5); ctx.lineTo(3.8, 22.5); ctx.lineTo(45.8, 22.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath(); ctx.moveTo(24.8, 5); ctx.lineTo(3.2, 21.5); ctx.lineTo(46.4, 21.5); ctx.closePath(); ctx.fill();
+    // Door + wreath
+    ctx.fillStyle = '#451a03'; roundRectPath(ctx, 14, 27, 8.6, 13, 3.8); ctx.fill();
+    ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(18.3, 30.8, 2.1, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(18.3, 28.9, 0.7, 0, Math.PI * 2); ctx.fill();
+    // Glowing warm window
+    ctx.save();
+    ctx.shadowColor = 'rgba(253, 224, 71, 0.85)';
+    ctx.shadowBlur = 7;
+    ctx.fillStyle = '#f59e0b'; roundRectPath(ctx, 26.5, 26.8, 9.6, 8.2, 1.1); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#fef9c3';
+    ctx.fillRect(27.4, 27.6, 3.5, 3); ctx.fillRect(31.7, 27.6, 3.5, 3);
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(27.4, 31.3, 3.5, 3); ctx.fillRect(31.7, 31.3, 3.5, 3);
+    ctx.fillStyle = '#f1f5f9'; roundRectPath(ctx, 25.8, 34.8, 11, 1.8, 0.8); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRudolphProp(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.44)';
+    ctx.beginPath(); ctx.ellipse(18, 37.5, 10.5, 2, 0, 0, Math.PI * 2); ctx.fill();
+    // Antlers
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(12, 10); ctx.lineTo(9.5, 4); ctx.lineTo(7, 5);
+    ctx.moveTo(9.5, 4); ctx.lineTo(10.5, 1.8);
+    ctx.moveTo(16.8, 10); ctx.lineTo(19.2, 4); ctx.lineTo(21.6, 5);
+    ctx.moveTo(19.2, 4); ctx.lineTo(18.2, 1.8);
+    ctx.stroke();
+    // Legs
+    ctx.fillStyle = '#78350f';
+    roundRectPath(ctx, 14, 27.5, 2.4, 8.8, 1); ctx.fill();
+    roundRectPath(ctx, 24.5, 27.5, 2.4, 8.8, 1); ctx.fill();
+    ctx.fillStyle = '#92400e';
+    roundRectPath(ctx, 18.2, 28, 2.4, 8.3, 1); ctx.fill();
+    roundRectPath(ctx, 27.8, 28, 2.4, 8.3, 1); ctx.fill();
+    // Tail & Body & Neck
+    ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(31.5, 22.5, 2.2, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#92400e';
+    roundRectPath(ctx, 12.5, 19.5, 18.2, 10, 4.8); ctx.fill();
+    roundRectPath(ctx, 12, 14, 6.2, 8.5, 2.8); ctx.fill();
+    // Scarf & bell
+    ctx.fillStyle = '#dc2626';
+    roundRectPath(ctx, 11, 18.4, 8.2, 2.6, 1.1); ctx.fill();
+    roundRectPath(ctx, 16.5, 19.8, 2.2, 4.6, 0.9); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(14, 21.8, 1.4, 0, Math.PI * 2); ctx.fill();
+    // Head & muzzle
+    ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(14, 13, 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.ellipse(10, 14.5, 3.2, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(12.9, 12, 1, 0, Math.PI * 2); ctx.fill();
+    // Glowing red nose
+    ctx.save();
+    ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 8;
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(7.1, 14.2, 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+  }
+
   function drawGiftPileProp(ctx, x, y) {
     ctx.save();
     ctx.translate(x, y);
@@ -595,9 +687,28 @@
 
       const treeTier = root.NoelSVGs.getTreeTier(stats.totalContributions);
       const treeH = Math.round(34 * (0.92 + treeTier.tier * 0.14));
-      drawSnowmanProp(ctx, 22, H - 36);
-      drawTreeProp(ctx, 56, H - treeH - 3, treeTier.tier);
-      drawGiftPileProp(ctx, W - 64, H - 28);
+      const scene = settings.dioramaScene || 'full';
+
+      if (scene === 'cabin') {
+        drawCabinProp(ctx, 18, H - 43, isLightMode);
+        drawTreeProp(ctx, 70, H - treeH - 3, treeTier.tier);
+        drawGiftPileProp(ctx, W - 64, H - 28);
+      } else if (scene === 'rudolph') {
+        drawRudolphProp(ctx, 20, H - 40);
+        drawTreeProp(ctx, 62, H - treeH - 3, treeTier.tier);
+        drawGiftPileProp(ctx, W - 64, H - 28);
+      } else if (scene === 'classic') {
+        drawSnowmanProp(ctx, 22, H - 36);
+        drawTreeProp(ctx, 56, H - treeH - 3, treeTier.tier);
+        drawGiftPileProp(ctx, W - 64, H - 28);
+      } else {
+        // 'full': Snowman + Evolving Tree on left | Rudolph + Cozy Cabin + Gift Pile on right
+        drawSnowmanProp(ctx, 22, H - 36);
+        drawTreeProp(ctx, 56, H - treeH - 3, treeTier.tier);
+        drawRudolphProp(ctx, W - 154, H - 40);
+        drawCabinProp(ctx, W - 114, H - 43, isLightMode);
+        drawGiftPileProp(ctx, W - 62, H - 28);
+      }
     }
 
     // Subtle footer signature
