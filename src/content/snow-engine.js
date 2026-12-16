@@ -9,9 +9,9 @@
   };
 
   const TET_DENSITY_MAP = {
-    off: { lanterns: 0, petals: 0, motes: 0 },
-    light: { lanterns: 5, petals: 10, motes: 12 },
-    heavy: { lanterns: 11, petals: 18, motes: 26 }
+    off: { lanterns: 0, lixi: 0, petals: 0, motes: 0 },
+    light: { lanterns: 7, lixi: 7, petals: 28, motes: 18 },
+    heavy: { lanterns: 18, lixi: 18, petals: 72, motes: 44 }
   };
 
   class SnowEngine {
@@ -36,6 +36,7 @@
       this.flakes = [];
       this.stars = [];
       this.lanterns = [];
+      this.floatingLixi = [];
       this.petals = [];
       this.motes = [];
       this.confetti = [];
@@ -169,26 +170,43 @@
 
       // Upward-drifting glowing Sky Lanterns (Thiên Đăng — opposite gravity to Noel snow!)
       this.lanterns = Array.from({ length: spec.lanterns }, () => ({
-        x: 24 + Math.random() * Math.max(40, w - 48),
+        x: 20 + Math.random() * Math.max(40, w - 40),
         y: Math.random() * h,
-        size: 5.0 + Math.random() * 4.2,
-        speedY: -(0.2 + Math.random() * 0.26),
+        size: 4.4 + Math.random() * 4.2,
+        speedY: -(0.22 + Math.random() * 0.28),
         sway: Math.random() * Math.PI * 2,
-        alpha: 0.42 + Math.random() * 0.38
+        alpha: 0.36 + Math.random() * 0.4
       }));
 
-      // Diagonal wind-swept 5-petal blossoms
-      this.petals = Array.from({ length: spec.petals }, (_, i) => ({
-        x: Math.random() * w,
+      // Upward-drifting glowing mini Red Lì Xì Envelopes (Lộc Xuân bay lên!)
+      this.floatingLixi = Array.from({ length: spec.lixi }, () => ({
+        x: 20 + Math.random() * Math.max(40, w - 40),
         y: Math.random() * h,
-        r: 2.8 + Math.random() * 1.9,
-        vx: 0.38 + Math.random() * 0.42,
-        vy: 0.22 + Math.random() * 0.32,
-        rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.042,
-        color: this.petalColors[i % this.petalColors.length],
-        alpha: 0.58 + Math.random() * 0.34
+        size: 4.8 + Math.random() * 3.4,
+        speedY: -(0.26 + Math.random() * 0.32),
+        sway: Math.random() * Math.PI * 2,
+        tilt: (Math.random() - 0.5) * 0.32,
+        alpha: 0.44 + Math.random() * 0.38
       }));
+
+      // 4x Dense layered wind-swept 5-petal blossoms & 3D tumbling petals
+      this.petals = Array.from({ length: spec.petals }, (_, i) => {
+        const isFlower5 = i % 2 === 0;
+        const isFar = i % 3 === 0;
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: isFlower5 ? (isFar ? 2.1 + Math.random() * 1.1 : 3.0 + Math.random() * 1.9) : (1.8 + Math.random() * 1.7),
+          vx: (isFar ? 0.26 : 0.46) + Math.random() * 0.45,
+          vy: (isFar ? 0.18 : 0.28) + Math.random() * 0.36,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.052,
+          flipPhase: Math.random() * Math.PI * 2,
+          color: this.petalColors[i % this.petalColors.length],
+          alpha: isFar ? (0.34 + Math.random() * 0.26) : (0.62 + Math.random() * 0.34),
+          kind: isFlower5 ? 'flower5' : 'petal'
+        };
+      });
 
       this.motes = Array.from({ length: spec.motes }, () => ({
         x: Math.random() * w,
@@ -547,22 +565,66 @@
       ctx.restore();
     }
 
+    _drawFloatingLixi(ctx, item) {
+      const s = item.size;
+      const w = s * 1.15;
+      const h = s * 1.48;
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      ctx.rotate(item.tilt + Math.sin(item.sway) * 0.14);
+
+      // Soft golden halo
+      if (!this.isLightMode) {
+        ctx.fillStyle = `rgba(253, 224, 71, ${(item.alpha * 0.2).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = this.isLightMode ? item.alpha * 0.8 : item.alpha;
+      // Red envelope body + crisp gold border
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 0.7;
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.strokeRect(-w / 2, -h / 2, w, h);
+
+      // Gold flap V-line & center lucky coin dot
+      ctx.beginPath();
+      ctx.moveTo(-w / 2, -h * 0.26);
+      ctx.quadraticCurveTo(0, -h * 0.02, w / 2, -h * 0.26);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(0, -h * 0.05, s * 0.23, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     _drawFlower5(ctx, b) {
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.rotate(b.rot);
       ctx.globalAlpha = b.alpha;
       ctx.fillStyle = b.color;
-      for (let k = 0; k < 5; k++) {
-        const a = (k * Math.PI * 2) / 5;
+      if (b.kind === 'petal') {
+        ctx.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(b.flipPhase)));
         ctx.beginPath();
-        ctx.arc(Math.cos(a) * b.r * 0.55, Math.sin(a) * b.r * 0.55, b.r * 0.48, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, b.r * 1.3, b.r * 0.74, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        for (let k = 0; k < 5; k++) {
+          const a = (k * Math.PI * 2) / 5;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * b.r * 0.55, Math.sin(a) * b.r * 0.55, b.r * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r * 0.26, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.fillStyle = '#dc2626';
-      ctx.beginPath();
-      ctx.arc(0, 0, b.r * 0.26, 0, Math.PI * 2);
-      ctx.fill();
       ctx.restore();
     }
 
@@ -691,25 +753,39 @@
         ctx.fill();
       }
 
-      // Layer 2: Upward-drifting Sky Lanterns (Thiên Đăng)
+      // Layer 2: Upward-drifting Sky Lanterns (Thiên Đăng) & Glowing Mini Lì Xì Envelopes
       for (const l of this.lanterns) {
         l.y += l.speedY;
-        l.sway += 0.02;
-        l.x += Math.sin(l.sway) * 0.24 + this.windX * 0.18;
+        l.sway += 0.022;
+        l.x += Math.sin(l.sway) * 0.26 + this.windX * 0.2;
         if (l.y < -18) {
           l.y = h + 14;
-          l.x = 24 + Math.random() * Math.max(40, w - 48);
+          l.x = 20 + Math.random() * Math.max(40, w - 40);
         }
         if (l.x > w + 14) l.x = -14;
         if (l.x < -14) l.x = w + 14;
         this._drawSkyLantern(ctx, l);
       }
 
-      // Layer 3: Diagonal wind-swept 5-petal blossoms
+      for (const lx of this.floatingLixi) {
+        lx.y += lx.speedY;
+        lx.sway += 0.028;
+        lx.x += Math.sin(lx.sway) * 0.3 + this.windX * 0.22;
+        if (lx.y < -18) {
+          lx.y = h + 14;
+          lx.x = 20 + Math.random() * Math.max(40, w - 40);
+        }
+        if (lx.x > w + 14) lx.x = -14;
+        if (lx.x < -14) lx.x = w + 14;
+        this._drawFloatingLixi(ctx, lx);
+      }
+
+      // Layer 3: 4x Dense diagonal wind-swept 5-petal blossoms & tumbling petals
       for (const p of this.petals) {
-        p.x += p.vx + this.windX * 0.45;
+        p.x += p.vx + this.windX * 0.5;
         p.y += p.vy;
         p.rot += p.rotSpeed;
+        p.flipPhase += 0.05;
         if (p.x > w + 10) p.x = -10;
         if (p.x < -10) p.x = w + 10;
         if (p.y > h + 10) {
