@@ -122,12 +122,14 @@
     activeSvg = svg;
     activeCard = card;
 
+    const isTet = settings.theme === 'tet';
     const palette = isLightMode ? preset.light : preset.dark;
     const rTok = palette.radar;
     if (!rTok) return;
 
     // Apply card styling & aurora wash
     card.classList.add('cfx-radar-card');
+    card.classList.toggle('cfx-theme-tet', isTet);
     card.classList.toggle('cfx-paused', Boolean(settings.paused));
     card.classList.toggle('cfx-light', Boolean(isLightMode));
     card.style.setProperty('--cfx-radar-primary', rTok.primary);
@@ -250,22 +252,49 @@
       stroke: rTok.ring, 'stroke-width': '0.85', 'stroke-dasharray': '2 5', opacity: '0.65'
     }));
 
-    // Precision 15-degree compass ticks along the outer ring
-    for (let deg = 0; deg < 360; deg += 15) {
-      if (deg % 90 === 0) continue; // skip main axes
-      const rad = (deg * Math.PI) / 180;
-      const isMajor = deg % 45 === 0;
-      const innerR = R - (isMajor ? 5 : 2.6);
-      backGroup.appendChild(svgEl('line', {
-        x1: (cx + Math.cos(rad) * innerR).toFixed(1),
-        y1: (cy + Math.sin(rad) * innerR).toFixed(1),
-        x2: (cx + Math.cos(rad) * R).toFixed(1),
-        y2: (cy + Math.sin(rad) * R).toFixed(1),
-        stroke: isMajor ? rTok.axis : rTok.ring,
-        'stroke-width': isMajor ? '1.15' : '0.85',
-        'stroke-linecap': 'round',
-        opacity: isMajor ? '0.75' : '0.6'
+    // Outer ring ornament: Đông Sơn 36-tooth sawtooth border in Tet mode vs 15-deg compass ticks in Noel
+    if (isTet) {
+      backGroup.appendChild(svgEl('circle', {
+        cx, cy, r: (R - 4.5).toFixed(1),
+        fill: 'none', stroke: rTok.ring, 'stroke-width': '0.95'
       }));
+      for (let i = 0; i < 36; i++) {
+        const a1 = (i * 10 * Math.PI) / 180;
+        const aMid = ((i * 10 + 5) * Math.PI) / 180;
+        const a2 = ((i * 10 + 10) * Math.PI) / 180;
+        const pts = [
+          `${(cx + Math.cos(a1) * (R - 4.5)).toFixed(1)},${(cy + Math.sin(a1) * (R - 4.5)).toFixed(1)}`,
+          `${(cx + Math.cos(aMid) * (R + 1.5)).toFixed(1)},${(cy + Math.sin(aMid) * (R + 1.5)).toFixed(1)}`,
+          `${(cx + Math.cos(a2) * (R - 4.5)).toFixed(1)},${(cy + Math.sin(a2) * (R - 4.5)).toFixed(1)}`
+        ].join(' ');
+        backGroup.appendChild(svgEl('polyline', {
+          points: pts,
+          fill: 'none',
+          stroke: rTok.ring,
+          'stroke-width': '0.95'
+        }));
+      }
+      backGroup.appendChild(svgEl('circle', {
+        cx, cy, r: (R + 1.6).toFixed(1),
+        fill: 'none', stroke: rTok.axis, 'stroke-width': '1.05', opacity: '0.7'
+      }));
+    } else {
+      for (let deg = 0; deg < 360; deg += 15) {
+        if (deg % 90 === 0) continue; // skip main axes
+        const rad = (deg * Math.PI) / 180;
+        const isMajor = deg % 45 === 0;
+        const innerR = R - (isMajor ? 5 : 2.6);
+        backGroup.appendChild(svgEl('line', {
+          x1: (cx + Math.cos(rad) * innerR).toFixed(1),
+          y1: (cy + Math.sin(rad) * innerR).toFixed(1),
+          x2: (cx + Math.cos(rad) * R).toFixed(1),
+          y2: (cy + Math.sin(rad) * R).toFixed(1),
+          stroke: isMajor ? rTok.axis : rTok.ring,
+          'stroke-width': isMajor ? '1.15' : '0.85',
+          'stroke-linecap': 'round',
+          opacity: isMajor ? '0.75' : '0.6'
+        }));
+      }
     }
 
     // Expanding sonar ping ring from center
@@ -356,52 +385,101 @@
       halo.style.transformOrigin = `${pt.x}px ${pt.y}px`;
       frontGroup.appendChild(halo);
 
-      const s = pt.dist > R * 0.45 ? 5.6 : 4.2;
-      const inner = s * 0.34;
-      const starPts = [
-        `${pt.x},${pt.y - s}`,
-        `${pt.x + inner},${pt.y - inner}`,
-        `${pt.x + s},${pt.y}`,
-        `${pt.x + inner},${pt.y + inner}`,
-        `${pt.x},${pt.y + s}`,
-        `${pt.x - inner},${pt.y + inner}`,
-        `${pt.x - s},${pt.y}`,
-        `${pt.x - inner},${pt.y - inner}`
-      ].join(' ');
+      if (isTet) {
+        // 5-petal golden blossom beacon at active vertex
+        const blossomG = svgEl('g', { filter: 'url(#cfxRadarGlow)' });
+        const pr = pt.dist > R * 0.45 ? 2.3 : 1.85;
+        const distP = pt.dist > R * 0.45 ? 2.8 : 2.2;
+        for (let b = 0; b < 5; b++) {
+          const ang = (b * Math.PI * 2) / 5 - Math.PI / 2;
+          blossomG.appendChild(svgEl('circle', {
+            cx: (pt.x + Math.cos(ang) * distP).toFixed(1),
+            cy: (pt.y + Math.sin(ang) * distP).toFixed(1),
+            r: pr.toFixed(1),
+            fill: rTok.bright
+          }));
+        }
+        blossomG.appendChild(svgEl('circle', {
+          cx: pt.x.toFixed(1),
+          cy: pt.y.toFixed(1),
+          r: '1.5',
+          fill: '#dc2626'
+        }));
+        frontGroup.appendChild(blossomG);
+      } else {
+        const s = pt.dist > R * 0.45 ? 5.6 : 4.2;
+        const inner = s * 0.34;
+        const starPts = [
+          `${pt.x},${pt.y - s}`,
+          `${pt.x + inner},${pt.y - inner}`,
+          `${pt.x + s},${pt.y}`,
+          `${pt.x + inner},${pt.y + inner}`,
+          `${pt.x},${pt.y + s}`,
+          `${pt.x - inner},${pt.y + inner}`,
+          `${pt.x - s},${pt.y}`,
+          `${pt.x - inner},${pt.y - inner}`
+        ].join(' ');
 
-      frontGroup.appendChild(svgEl('polygon', {
-        points: starPts,
-        fill: '#ffffff',
-        stroke: rTok.bright,
-        'stroke-width': '0.7',
-        filter: 'url(#cfxRadarGlow)'
-      }));
+        frontGroup.appendChild(svgEl('polygon', {
+          points: starPts,
+          fill: '#ffffff',
+          stroke: rTok.bright,
+          'stroke-width': '0.7',
+          filter: 'url(#cfxRadarGlow)'
+        }));
+      }
     });
 
-    // Rotating crystalline frost core at center (0, 0)
+    // Center hub: Rotating 12-ray Đông Sơn Sun Star (Tet) vs Crystalline Frost Core (Noel)
     const centerHub = svgEl('g', { class: 'cfx-radar-core' });
     centerHub.style.transformOrigin = `${cx}px ${cy}px`;
-    const cr = 5.5;
-    for (let i = 0; i < 3; i++) {
-      const a = (i * Math.PI) / 3;
-      centerHub.appendChild(svgEl('line', {
-        x1: (cx - Math.cos(a) * cr).toFixed(1),
-        y1: (cy - Math.sin(a) * cr).toFixed(1),
-        x2: (cx + Math.cos(a) * cr).toFixed(1),
-        y2: (cy + Math.sin(a) * cr).toFixed(1),
-        stroke: rTok.bright,
-        'stroke-width': '1',
-        'stroke-linecap': 'round',
-        opacity: '0.85'
+    if (isTet) {
+      for (let i = 0; i < 12; i++) {
+        const a = (i * 30 * Math.PI) / 180;
+        const aL = ((i * 30 - 11) * Math.PI) / 180;
+        const aR = ((i * 30 + 11) * Math.PI) / 180;
+        const rayPts = [
+          `${(cx + Math.cos(aL) * 4.2).toFixed(1)},${(cy + Math.sin(aL) * 4.2).toFixed(1)}`,
+          `${(cx + Math.cos(a) * 11.2).toFixed(1)},${(cy + Math.sin(a) * 11.2).toFixed(1)}`,
+          `${(cx + Math.cos(aR) * 4.2).toFixed(1)},${(cy + Math.sin(aR) * 4.2).toFixed(1)}`
+        ].join(' ');
+        centerHub.appendChild(svgEl('polygon', {
+          points: rayPts,
+          fill: rTok.bright,
+          opacity: '0.92'
+        }));
+      }
+      centerHub.appendChild(svgEl('circle', {
+        cx: cx.toFixed(1),
+        cy: cy.toFixed(1),
+        r: '4.1',
+        fill: '#dc2626',
+        stroke: '#fde047',
+        'stroke-width': '1'
+      }));
+    } else {
+      const cr = 5.5;
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        centerHub.appendChild(svgEl('line', {
+          x1: (cx - Math.cos(a) * cr).toFixed(1),
+          y1: (cy - Math.sin(a) * cr).toFixed(1),
+          x2: (cx + Math.cos(a) * cr).toFixed(1),
+          y2: (cy + Math.sin(a) * cr).toFixed(1),
+          stroke: rTok.bright,
+          'stroke-width': '1',
+          'stroke-linecap': 'round',
+          opacity: '0.85'
+        }));
+      }
+      centerHub.appendChild(svgEl('circle', {
+        cx: cx.toFixed(1),
+        cy: cy.toFixed(1),
+        r: '2.4',
+        fill: '#ffffff',
+        filter: 'url(#cfxRadarGlow)'
       }));
     }
-    centerHub.appendChild(svgEl('circle', {
-      cx: cx.toFixed(1),
-      cy: cy.toFixed(1),
-      r: '2.4',
-      fill: '#ffffff',
-      filter: 'url(#cfxRadarGlow)'
-    }));
     frontGroup.appendChild(centerHub);
 
     parentGroup.appendChild(frontGroup);
