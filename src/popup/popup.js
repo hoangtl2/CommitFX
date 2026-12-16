@@ -119,10 +119,10 @@
     const pal = preset.dark;
     const auroraBg = settings.showAurora ? `${pal.auroraPrimary}, ${pal.auroraSecondary}, ` : '';
     previewStage.style.background = `${auroraBg}${pal.stageBg}`;
-    previewRoofline.innerHTML = settings.showLights ? theme.svgs.buildRoofline(preset.bulbs, false) : '';
-    previewSnowbank.innerHTML = settings.showDiorama ? theme.svgs.buildSnowbank(false) : '';
+    theme.svgs.setSvgContent(previewRoofline, settings.showLights ? theme.svgs.buildRoofline(preset.bulbs, false) : '');
+    theme.svgs.setSvgContent(previewSnowbank, settings.showDiorama ? theme.svgs.buildSnowbank(false) : '');
 
-    previewGrid.innerHTML = '';
+    previewGrid.replaceChildren();
     PREVIEW_CELLS.forEach((cell, idx) => {
       const el = document.createElement('div');
       el.className = 'preview-cell';
@@ -153,7 +153,7 @@
   }
 
   function renderPresets() {
-    presetListEl.innerHTML = '';
+    presetListEl.replaceChildren();
     presets.forEach((preset) => {
       const active = settings.preset === preset.id;
       const btn = document.createElement('button');

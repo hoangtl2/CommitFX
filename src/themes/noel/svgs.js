@@ -7,6 +7,23 @@
     return `url('data:image/svg+xml,${encoded}')`;
   }
 
+  function parseSvgNode(svgString) {
+    if (!svgString) return null;
+    const withNs = svgString.includes('xmlns=')
+      ? svgString
+      : svgString.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const doc = new DOMParser().parseFromString(withNs, 'image/svg+xml');
+    const svgEl = doc.documentElement;
+    if (!svgEl || svgEl.nodeName.toLowerCase() !== 'svg') return null;
+    return document.importNode(svgEl, true);
+  }
+
+  function setSvgContent(container, svgString) {
+    container.replaceChildren();
+    const node = parseSvgNode(svgString);
+    if (node) container.appendChild(node);
+  }
+
   // Crafted 12x12 commit cell SVGs (rendered via CSS background-image so GitHub <td> tooltips remain intact)
   const GIFT_EVERGREEN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
     <path d="M6 3 C4.4 0.8 2.8 2.2 4.6 3.2 Z" fill="#fef9c3"/>
@@ -441,6 +458,8 @@
 
   root.NoelSVGs = {
     toDataUri,
+    parseSvgNode,
+    setSvgContent,
     GIFT_EVERGREEN,
     ORNAMENT_DOT,
     ICE_CRYSTAL,

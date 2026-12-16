@@ -147,44 +147,74 @@
     const toast = document.createElement('div');
     toast.className = `cfx-stats-toast cfx-injected ${isLightMode ? 'cfx-light' : ''}`;
     toast.setAttribute('role', 'status');
-    toast.innerHTML = `
-      <div class="cfx-stats-head">
-        <div class="cfx-stats-title">
-          <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M6 3 C4.4 0.8 2.8 2.2 4.6 3.2 Z" fill="#fef08a"/>
-            <path d="M6 3 C7.6 0.8 9.2 2.2 7.4 3.2 Z" fill="#fef08a"/>
-            <rect x="1.4" y="4.8" width="9.2" height="6.4" rx="1.2" fill="#0d9488"/>
-            <rect x="0.8" y="3" width="10.4" height="2.4" rx="0.8" fill="#2dd4bf"/>
-            <rect x="5.2" y="3" width="1.6" height="8.2" fill="#fde68a"/>
-          </svg>
-          <span>Holiday Recap · ${stats.year}</span>
-        </div>
-        <button type="button" class="cfx-stats-close" aria-label="Close holiday recap">&times;</button>
-      </div>
-      <div class="cfx-stats-grid">
-        <div class="cfx-stat-box">
-          <div class="cfx-stat-label">Peak Day</div>
-          <div class="cfx-stat-value">${peakVal}</div>
-          <div class="cfx-stat-sub">${peakSub}</div>
-        </div>
-        <div class="cfx-stat-box">
-          <div class="cfx-stat-label">Longest Streak</div>
-          <div class="cfx-stat-value">${streakVal}</div>
-          <div class="cfx-stat-sub">${streakSub}</div>
-        </div>
-      </div>
-      <div class="cfx-stats-tier-banner">
-        <span class="cfx-tier-name">${treeTier.name}</span>
-        <span class="cfx-tier-meta">${tierHint}</span>
-      </div>
-    `;
+
+    const head = document.createElement('div');
+    head.className = 'cfx-stats-head';
+
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'cfx-stats-title';
+    const giftIconNode = root.NoelSVGs.parseSvgNode(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true">' +
+        '<path d="M6 3 C4.4 0.8 2.8 2.2 4.6 3.2 Z" fill="#fef08a"/>' +
+        '<path d="M6 3 C7.6 0.8 9.2 2.2 7.4 3.2 Z" fill="#fef08a"/>' +
+        '<rect x="1.4" y="4.8" width="9.2" height="6.4" rx="1.2" fill="#0d9488"/>' +
+        '<rect x="0.8" y="3" width="10.4" height="2.4" rx="0.8" fill="#2dd4bf"/>' +
+        '<rect x="5.2" y="3" width="1.6" height="8.2" fill="#fde68a"/>' +
+      '</svg>'
+    );
+    if (giftIconNode) titleWrap.appendChild(giftIconNode);
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = `Holiday Recap · ${stats.year}`;
+    titleWrap.appendChild(titleSpan);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'cfx-stats-close';
+    closeBtn.setAttribute('aria-label', 'Close holiday recap');
+    closeBtn.textContent = '\u00D7';
+    head.append(titleWrap, closeBtn);
+
+    function createStatBox(label, value, sub) {
+      const box = document.createElement('div');
+      box.className = 'cfx-stat-box';
+      const lEl = document.createElement('div');
+      lEl.className = 'cfx-stat-label';
+      lEl.textContent = label;
+      const vEl = document.createElement('div');
+      vEl.className = 'cfx-stat-value';
+      vEl.textContent = value;
+      const sEl = document.createElement('div');
+      sEl.className = 'cfx-stat-sub';
+      sEl.textContent = sub;
+      box.append(lEl, vEl, sEl);
+      return box;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'cfx-stats-grid';
+    grid.append(
+      createStatBox('Peak Day', peakVal, peakSub),
+      createStatBox('Longest Streak', streakVal, streakSub)
+    );
+
+    const tierBanner = document.createElement('div');
+    tierBanner.className = 'cfx-stats-tier-banner';
+    const tierNameEl = document.createElement('span');
+    tierNameEl.className = 'cfx-tier-name';
+    tierNameEl.textContent = treeTier.name;
+    const tierMetaEl = document.createElement('span');
+    tierMetaEl.className = 'cfx-tier-meta';
+    tierMetaEl.textContent = tierHint;
+    tierBanner.append(tierNameEl, tierMetaEl);
+
+    toast.append(head, grid, tierBanner);
 
     const dismiss = () => {
       clearTimeout(statsToastTimer);
       toast.remove();
     };
 
-    toast.querySelector('.cfx-stats-close').addEventListener('click', dismiss);
+    closeBtn.addEventListener('click', dismiss);
     toast.addEventListener('mouseenter', () => clearTimeout(statsToastTimer));
     toast.addEventListener('mouseleave', () => {
       statsToastTimer = setTimeout(dismiss, 4000);
@@ -212,28 +242,41 @@
     }
 
     externalBar.classList.toggle('cfx-light', isLightMode);
-    externalBar.innerHTML = `
-      <div class="cfx-stage-controls" role="toolbar" aria-label="CommitFX quick controls">
-        <button type="button" class="cfx-ctrl-btn cfx-sleigh-trigger" title="Summon reindeer sleigh flyby">
-          Sleigh
-        </button>
-        <span class="cfx-ctrl-sep" aria-hidden="true"></span>
-        <button type="button" class="cfx-ctrl-btn cfx-pause-trigger" aria-pressed="${settings.paused ? 'true' : 'false'}">
-          ${settings.paused ? 'Resume' : 'Pause'}
-        </button>
-      </div>
-    `;
+    externalBar.replaceChildren();
 
-    externalBar.querySelector('.cfx-sleigh-trigger').addEventListener('click', triggerSleigh);
-      externalBar.querySelector('.cfx-pause-trigger').addEventListener('click', () => {
-        const nextPaused = !settings.paused;
-        settings.paused = nextPaused;
-        root.Storage.saveSettings({ paused: nextPaused });
-        renderStageContents(stage);
-        if (root.RadarFX) {
-          root.RadarFX.mountOrUpdate(settings, getActivePreset(), detectLightMode());
-        }
-      });
+    const toolbar = document.createElement('div');
+    toolbar.className = 'cfx-stage-controls';
+    toolbar.setAttribute('role', 'toolbar');
+    toolbar.setAttribute('aria-label', 'CommitFX quick controls');
+
+    const sleighBtn = document.createElement('button');
+    sleighBtn.type = 'button';
+    sleighBtn.className = 'cfx-ctrl-btn cfx-sleigh-trigger';
+    sleighBtn.title = 'Summon reindeer sleigh flyby';
+    sleighBtn.textContent = 'Sleigh';
+    sleighBtn.addEventListener('click', triggerSleigh);
+
+    const sep = document.createElement('span');
+    sep.className = 'cfx-ctrl-sep';
+    sep.setAttribute('aria-hidden', 'true');
+
+    const pauseBtn = document.createElement('button');
+    pauseBtn.type = 'button';
+    pauseBtn.className = 'cfx-ctrl-btn cfx-pause-trigger';
+    pauseBtn.setAttribute('aria-pressed', settings.paused ? 'true' : 'false');
+    pauseBtn.textContent = settings.paused ? 'Resume' : 'Pause';
+    pauseBtn.addEventListener('click', () => {
+      const nextPaused = !settings.paused;
+      settings.paused = nextPaused;
+      root.Storage.saveSettings({ paused: nextPaused });
+      renderStageContents(stage);
+      if (root.RadarFX) {
+        root.RadarFX.mountOrUpdate(settings, getActivePreset(), detectLightMode());
+      }
+    });
+
+    toolbar.append(sleighBtn, sep, pauseBtn);
+    externalBar.appendChild(toolbar);
   }
 
   function renderStageContents(stage) {
@@ -258,7 +301,11 @@
         aurora = document.createElement('div');
         aurora.className = 'cfx-aurora-layer cfx-injected';
         aurora.setAttribute('aria-hidden', 'true');
-        aurora.innerHTML = '<div class="cfx-aurora-ribbon cfx-aurora-ribbon-1"></div><div class="cfx-aurora-ribbon cfx-aurora-ribbon-2"></div>';
+        const r1 = document.createElement('div');
+        r1.className = 'cfx-aurora-ribbon cfx-aurora-ribbon-1';
+        const r2 = document.createElement('div');
+        r2.className = 'cfx-aurora-ribbon cfx-aurora-ribbon-2';
+        aurora.append(r1, r2);
         stage.prepend(aurora);
       }
     } else if (aurora) {
@@ -284,7 +331,7 @@
         roofline.className = 'cfx-roofline cfx-injected';
         stage.prepend(roofline);
       }
-      roofline.innerHTML = svgs.buildRoofline(preset.bulbs, isLightMode);
+      svgs.setSvgContent(roofline, svgs.buildRoofline(preset.bulbs, isLightMode));
     } else if (roofline) {
       roofline.remove();
     }
@@ -294,7 +341,7 @@
     if (!sleigh) {
       sleigh = document.createElement('div');
       sleigh.className = 'cfx-sleigh cfx-injected';
-      sleigh.innerHTML = svgs.SLEIGH;
+      svgs.setSvgContent(sleigh, svgs.SLEIGH);
       stage.appendChild(sleigh);
     }
 
@@ -338,34 +385,46 @@
       const treeTooltip = `CommitFX: ${treeTier.name} (Lv.${treeTier.tier}/5 · ${stats.totalContributions.toLocaleString()} commits) — Click to toggle lights`;
       const scene = settings.dioramaScene || 'full';
 
-      const snowmanHtml = `<button type="button" class="cfx-prop-btn cfx-snowman-btn" title="CommitFX: Click Snowman for a snow burst!" aria-label="Interactive Snowman">${svgs.SNOWMAN}</button>`;
-      const treeHtml = `<button type="button" class="cfx-prop-btn cfx-tree-btn ${treeWasOff ? 'cfx-lights-off' : ''}" title="${treeTooltip}" aria-label="${treeTier.name}">${treeSvg}</button>`;
-      const rudolphHtml = `<button type="button" class="cfx-prop-btn cfx-rudolph-btn" title="CommitFX: Rudolph the Red-Nosed Reindeer — Click to hop!" aria-label="Rudolph Reindeer">${svgs.RUDOLPH}</button>`;
-      const cabinHtml = `<button type="button" class="cfx-prop-btn cfx-cabin-btn ${hearthWasOff ? 'cfx-hearth-off' : ''}" title="CommitFX: Nordic A-Frame Chalet — Click to toggle hearth light &amp; chimney smoke!" aria-label="Nordic A-Frame Chalet">${svgs.COZY_CABIN}</button>`;
-      const giftsHtml = `<button type="button" class="cfx-prop-btn cfx-gifts-btn" title="CommitFX: Click to open Holiday Recap!" aria-label="Holiday Gift Pile — open recap">${svgs.GIFT_PILE}</button>`;
-
-      let leftProps = '';
-      let rightProps = '';
-      if (scene === 'cabin') {
-        leftProps = `${cabinHtml}${treeHtml}`;
-        rightProps = `${giftsHtml}`;
-      } else if (scene === 'rudolph') {
-        leftProps = `${rudolphHtml}${treeHtml}`;
-        rightProps = `${giftsHtml}`;
-      } else if (scene === 'classic') {
-        leftProps = `${snowmanHtml}${treeHtml}`;
-        rightProps = `${giftsHtml}`;
-      } else {
-        // 'full': rich winter village across both snowbank sides
-        leftProps = `${snowmanHtml}${treeHtml}`;
-        rightProps = `${rudolphHtml}${cabinHtml}${giftsHtml}`;
+      function makePropBtn(cls, title, ariaLabel, svgMarkup) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cfx-prop-btn ${cls}`;
+        btn.title = title;
+        btn.setAttribute('aria-label', ariaLabel);
+        svgs.setSvgContent(btn, svgMarkup);
+        return btn;
       }
 
-      footer.innerHTML = `
-        ${svgs.buildSnowbank(isLightMode)}
-        <div class="cfx-props-group">${leftProps}</div>
-        <div class="cfx-props-group">${rightProps}</div>
-      `;
+      const createSnowman = () => makePropBtn('cfx-snowman-btn', 'CommitFX: Click Snowman for a snow burst!', 'Interactive Snowman', svgs.SNOWMAN);
+      const createTree = () => makePropBtn(`cfx-tree-btn ${treeWasOff ? 'cfx-lights-off' : ''}`, treeTooltip, treeTier.name, treeSvg);
+      const createRudolph = () => makePropBtn('cfx-rudolph-btn', 'CommitFX: Rudolph the Red-Nosed Reindeer — Click to hop!', 'Rudolph Reindeer', svgs.RUDOLPH);
+      const createCabin = () => makePropBtn(`cfx-cabin-btn ${hearthWasOff ? 'cfx-hearth-off' : ''}`, 'CommitFX: Nordic A-Frame Chalet — Click to toggle hearth light & chimney smoke!', 'Nordic A-Frame Chalet', svgs.COZY_CABIN);
+      const createGifts = () => makePropBtn('cfx-gifts-btn', 'CommitFX: Click to open Holiday Recap!', 'Holiday Gift Pile — open recap', svgs.GIFT_PILE);
+
+      footer.replaceChildren();
+      const snowbankNode = svgs.parseSvgNode(svgs.buildSnowbank(isLightMode));
+      if (snowbankNode) footer.appendChild(snowbankNode);
+
+      const leftGroup = document.createElement('div');
+      leftGroup.className = 'cfx-props-group';
+      const rightGroup = document.createElement('div');
+      rightGroup.className = 'cfx-props-group';
+
+      if (scene === 'cabin') {
+        leftGroup.append(createCabin(), createTree());
+        rightGroup.append(createGifts());
+      } else if (scene === 'rudolph') {
+        leftGroup.append(createRudolph(), createTree());
+        rightGroup.append(createGifts());
+      } else if (scene === 'classic') {
+        leftGroup.append(createSnowman(), createTree());
+        rightGroup.append(createGifts());
+      } else {
+        leftGroup.append(createSnowman(), createTree());
+        rightGroup.append(createRudolph(), createCabin(), createGifts());
+      }
+
+      footer.append(leftGroup, rightGroup);
 
       const snowmanBtn = footer.querySelector('.cfx-snowman-btn');
       if (snowmanBtn) {
