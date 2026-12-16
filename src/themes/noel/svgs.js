@@ -9,13 +9,13 @@
 
   // Crafted 12x12 commit cell SVGs (rendered via CSS background-image so GitHub <td> tooltips remain intact)
   const GIFT_EVERGREEN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
-    <path d="M6 3 C4.4 0.8 2.8 2.2 4.6 3.2 Z" fill="#fef08a"/>
-    <path d="M6 3 C7.6 0.8 9.2 2.2 7.4 3.2 Z" fill="#fef08a"/>
-    <rect x="1.4" y="4.8" width="9.2" height="6.4" rx="1.2" fill="#0f766e"/>
-    <rect x="0.8" y="3" width="10.4" height="2.4" rx="0.8" fill="#14b8a6"/>
-    <rect x="1.4" y="5.3" width="9.2" height="0.8" fill="rgba(0,0,0,0.28)"/>
-    <rect x="5.2" y="3" width="1.6" height="8.2" fill="#fde68a"/>
-    <circle cx="6" cy="3.1" r="0.95" fill="#f59e0b"/>
+    <path d="M6 3 C4.4 0.8 2.8 2.2 4.6 3.2 Z" fill="#fef9c3"/>
+    <path d="M6 3 C7.6 0.8 9.2 2.2 7.4 3.2 Z" fill="#fef9c3"/>
+    <rect x="1.4" y="4.8" width="9.2" height="6.4" rx="1.2" fill="#0d9488"/>
+    <rect x="0.8" y="3" width="10.4" height="2.4" rx="0.8" fill="#2dd4bf"/>
+    <rect x="1.4" y="5.3" width="9.2" height="0.8" fill="rgba(0,0,0,0.22)"/>
+    <rect x="5.2" y="3" width="1.6" height="8.2" fill="#fef08a"/>
+    <circle cx="6" cy="3.1" r="0.95" fill="#fbbf24"/>
   </svg>`;
 
   const ORNAMENT_DOT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
@@ -104,6 +104,22 @@
     <path d="M47.5 6.2 L46.3 3.5 M49 6.2 L50.2 3.5" stroke="#fde68a" stroke-width="0.95" stroke-linecap="round"/>
   </svg>`;
 
+  const GIFT_PILE = `<svg width="34" height="24" viewBox="0 0 34 24" fill="none" aria-hidden="true">
+    <ellipse cx="17" cy="22" rx="13" ry="1.8" fill="rgba(148,163,184,0.4)"/>
+    <!-- Larger gift left -->
+    <path d="M11 8.5 C9.2 6 7.4 7.6 9.6 8.8 Z" fill="#fef08a"/>
+    <path d="M11 8.5 C12.8 6 14.6 7.6 12.4 8.8 Z" fill="#fef08a"/>
+    <rect x="5" y="11" width="12" height="10" rx="1.4" fill="#dc2626"/>
+    <rect x="4" y="8.5" width="14" height="3" rx="0.9" fill="#ef4444"/>
+    <rect x="10.1" y="8.5" width="1.8" height="12.5" fill="#fde68a"/>
+    <!-- Smaller gift right -->
+    <path d="M23.5 12.5 C22.1 10.6 20.8 11.8 22.4 12.7 Z" fill="#e0f2fe"/>
+    <path d="M23.5 12.5 C24.9 10.6 26.2 11.8 24.6 12.7 Z" fill="#e0f2fe"/>
+    <rect x="18.5" y="14.5" width="10" height="6.8" rx="1.2" fill="#0284c7"/>
+    <rect x="17.8" y="12.5" width="11.4" height="2.4" rx="0.8" fill="#38bdf8"/>
+    <rect x="22.8" y="12.5" width="1.4" height="8.8" fill="#e0f2fe"/>
+  </svg>`;
+
   // Sleek, slightly thinner 2-layer bottom snowbank (per user feedback: lighter ground drift)
   function buildSnowbank(isLightMode) {
     const backFill = isLightMode ? 'rgba(125, 211, 252, 0.34)' : 'rgba(186, 230, 253, 0.28)';
@@ -145,6 +161,7 @@
     XMAS_STAR,
     SNOWMAN,
     CHRISTMAS_TREE,
+    GIFT_PILE,
     SLEIGH,
     buildSnowbank,
     buildRoofline

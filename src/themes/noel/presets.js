@@ -7,18 +7,24 @@
       id: 'evergreen',
       name: 'Rừng thông & Quà 3D',
       shortName: 'Evergreen',
-      description: 'Xanh thông liền mạch, đèn vàng ấm và hộp quà 3D nổi',
+      description: 'Xanh thông rực rỡ, đèn vàng ấm và hộp quà 3D nổi',
       dark: {
-        stageBg: 'linear-gradient(180deg, #0b141a 0%, #0d1117 65%, #101b22 100%)',
-        levels: ['#141c24', '#133a2c', '#1c6348', '#258f63', 'transparent'],
-        glow3: 'rgba(253, 224, 71, 0.38)',
-        glow4: 'rgba(45, 212, 191, 0.52)'
+        stageBg: 'linear-gradient(180deg, #0c1b22 0%, #0d131a 58%, #102029 100%)',
+        aurora: 'radial-gradient(ellipse 72% 48% at 50% 0%, rgba(45, 212, 191, 0.24) 0%, rgba(16, 185, 129, 0.1) 45%, transparent 78%)',
+        levels: ['#151e29', '#1b6b4c', '#26a06c', '#35d18c', 'transparent'],
+        glow1: 'rgba(45, 212, 191, 0.28)',
+        glow2: 'rgba(52, 211, 153, 0.45)',
+        glow3: 'rgba(253, 224, 71, 0.58)',
+        glow4: 'rgba(45, 212, 191, 0.8)'
       },
       light: {
-        stageBg: 'linear-gradient(180deg, #eef6f7 0%, #f8fafc 70%, #e6f2f0 100%)',
-        levels: ['#e2e8f0', '#99d5bd', '#4da983', '#1f7a55', 'transparent'],
+        stageBg: 'linear-gradient(180deg, #e8f7f5 0%, #f8fafc 70%, #e4f3ef 100%)',
+        aurora: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(20, 184, 166, 0.16) 0%, transparent 75%)',
+        levels: ['#e2e8f0', '#6ee7b7', '#34d399', '#10b981', 'transparent'],
+        glow1: 'rgba(16, 185, 129, 0.16)',
+        glow2: 'rgba(16, 185, 129, 0.25)',
         glow3: 'rgba(217, 119, 6, 0.35)',
-        glow4: 'rgba(20, 184, 166, 0.45)'
+        glow4: 'rgba(20, 184, 166, 0.5)'
       },
       bulbs: ['#fde047', '#34d399', '#fb7185', '#38bdf8'],
       burstColors: ['#fde047', '#2dd4bf', '#34d399', '#ffffff', '#fb7185'],
@@ -33,20 +39,26 @@
       id: 'nordic',
       name: 'Băng giá Bắc Âu',
       shortName: 'Nordic',
-      description: 'Đêm Bắc Cực chuyển sắc băng lam đến pha lê tuyết 6 cánh',
+      description: 'Đêm Bắc Cực phát sáng băng lam đến pha lê tuyết 6 cánh',
       dark: {
-        stageBg: 'linear-gradient(180deg, #091322 0%, #0d1117 65%, #0f1c2e 100%)',
-        levels: ['#131b26', '#183754', '#225e8c', '#45a6de', '#7dd3fc'],
-        glow3: 'rgba(56, 189, 248, 0.42)',
-        glow4: 'rgba(186, 230, 253, 0.72)'
+        stageBg: 'linear-gradient(180deg, #0b182e 0%, #0d131f 58%, #102138 100%)',
+        aurora: 'radial-gradient(ellipse 76% 50% at 50% 0%, rgba(56, 189, 248, 0.28) 0%, rgba(125, 211, 252, 0.11) 48%, transparent 80%)',
+        levels: ['#151f2e', '#1f5a94', '#2c89d4', '#52c5ff', '#9be7ff'],
+        glow1: 'rgba(56, 189, 248, 0.3)',
+        glow2: 'rgba(56, 189, 248, 0.48)',
+        glow3: 'rgba(82, 197, 255, 0.68)',
+        glow4: 'rgba(186, 230, 253, 0.9)'
       },
       light: {
-        stageBg: 'linear-gradient(180deg, #edf6ff 0%, #f8fbff 70%, #e2effc 100%)',
-        levels: ['#e2e8f0', '#bae6fd', '#60a5fa', '#2563eb', '#0284c7'],
-        glow3: 'rgba(37, 99, 235, 0.3)',
-        glow4: 'rgba(2, 132, 199, 0.45)'
+        stageBg: 'linear-gradient(180deg, #e8f4ff 0%, #f8fbff 70%, #dfeefc 100%)',
+        aurora: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(56, 189, 248, 0.18) 0%, transparent 75%)',
+        levels: ['#e2e8f0', '#93c5fd', '#3b82f6', '#0ea5e9', '#0284c7'],
+        glow1: 'rgba(59, 130, 246, 0.16)',
+        glow2: 'rgba(14, 165, 233, 0.26)',
+        glow3: 'rgba(14, 165, 233, 0.38)',
+        glow4: 'rgba(2, 132, 199, 0.52)'
       },
-      bulbs: ['#e0f2fe', '#7dd3fc', '#38bdf8', '#ffffff'],
+      bulbs: ['#ffffff', '#7dd3fc', '#38bdf8', '#e0f2fe'],
       burstColors: ['#e0f2fe', '#7dd3fc', '#38bdf8', '#ffffff', '#bae6fd'],
       lv3Svg: svgs.SNOWFLAKE_SUBTLE,
       lv4Svg: svgs.ICE_CRYSTAL,
@@ -59,20 +71,26 @@
       id: 'village',
       name: 'Cửa sổ Làng tuyết',
       shortName: 'Village',
-      description: 'Ô cửa sổ mùa đông bật đèn từ tối đến sáng ấm kèm bệ tuyết',
+      description: 'Ô cửa sổ mùa đông sáng ấm áp kèm ánh lò sưởi & bệ tuyết',
       dark: {
-        stageBg: 'linear-gradient(180deg, #13121c 0%, #0d1117 65%, #1c1614 100%)',
-        levels: ['#151a24', '#3b2a1e', '#78441e', '#c26d24', 'transparent'],
-        glow3: 'rgba(245, 158, 11, 0.44)',
-        glow4: 'rgba(253, 224, 71, 0.68)'
+        stageBg: 'linear-gradient(180deg, #1a1524 0%, #10121b 58%, #211815 100%)',
+        aurora: 'radial-gradient(ellipse 72% 48% at 50% 0%, rgba(251, 191, 36, 0.22) 0%, rgba(249, 115, 22, 0.1) 46%, transparent 78%)',
+        levels: ['#171c29', '#73451d', '#bd6a1c', '#f59e0b', 'transparent'],
+        glow1: 'rgba(245, 158, 11, 0.28)',
+        glow2: 'rgba(245, 158, 11, 0.46)',
+        glow3: 'rgba(251, 191, 36, 0.65)',
+        glow4: 'rgba(254, 240, 138, 0.88)'
       },
       light: {
-        stageBg: 'linear-gradient(180deg, #fef6eb 0%, #fffaf2 70%, #f5ece0 100%)',
-        levels: ['#e5e7eb', '#fed7aa', '#fb923c', '#d97706', 'transparent'],
-        glow3: 'rgba(217, 119, 6, 0.32)',
-        glow4: 'rgba(245, 158, 11, 0.48)'
+        stageBg: 'linear-gradient(180deg, #fef4e6 0%, #fffaf2 70%, #f6ebdc 100%)',
+        aurora: 'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(245, 158, 11, 0.16) 0%, transparent 75%)',
+        levels: ['#e5e7eb', '#fdba74', '#fb923c', '#f59e0b', 'transparent'],
+        glow1: 'rgba(245, 158, 11, 0.16)',
+        glow2: 'rgba(245, 158, 11, 0.25)',
+        glow3: 'rgba(217, 119, 6, 0.36)',
+        glow4: 'rgba(245, 158, 11, 0.5)'
       },
-      bulbs: ['#fde68a', '#fbbf24', '#f97316', '#fef3c7'],
+      bulbs: ['#fef08a', '#fbbf24', '#fb923c', '#ffffff'],
       burstColors: ['#fde68a', '#fbbf24', '#f97316', '#ffffff', '#fef08a'],
       lv3Svg: svgs.WINDOW_WARM,
       lv4Svg: svgs.WINDOW_LIT,

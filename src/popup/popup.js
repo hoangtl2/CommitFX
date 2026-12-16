@@ -99,7 +99,7 @@
     if (!preset) return;
 
     const pal = preset.dark;
-    previewStage.style.background = pal.stageBg;
+    previewStage.style.background = `${pal.aurora}, ${pal.stageBg}`;
     previewRoofline.innerHTML = settings.showLights ? theme.svgs.buildRoofline(preset.bulbs, false) : '';
     previewSnowbank.innerHTML = settings.showDiorama ? theme.svgs.buildSnowbank(false) : '';
 
@@ -108,17 +108,21 @@
       const el = document.createElement('div');
       el.className = 'preview-cell';
       if (cell.isXmas) {
-        el.style.backgroundColor = '#14532d';
+        el.style.backgroundColor = '#15803d';
         el.style.backgroundImage = preset.xmasBg;
-        el.style.boxShadow = '0 0 6px rgba(253, 224, 71, 0.8)';
+        el.style.boxShadow = '0 0 8px rgba(253, 224, 71, 0.9)';
       } else {
         el.style.backgroundColor = pal.levels[cell.level];
-        if (cell.level === 3) {
+        if (cell.level === 1) {
+          el.style.boxShadow = `0 0 3px ${pal.glow1}`;
+        } else if (cell.level === 2) {
+          el.style.boxShadow = `0 0 5px ${pal.glow2}`;
+        } else if (cell.level === 3) {
           el.style.backgroundImage = preset.lv3Bg;
-          el.style.boxShadow = `0 0 5px ${pal.glow3}`;
+          el.style.boxShadow = `0 0 7px ${pal.glow3}`;
         } else if (cell.level === 4) {
           el.style.backgroundImage = preset.lv4Bg;
-          el.style.boxShadow = `0 0 6px ${pal.glow4}`;
+          el.style.boxShadow = `0 0 9px ${pal.glow4}`;
         }
       }
       previewGrid.appendChild(el);

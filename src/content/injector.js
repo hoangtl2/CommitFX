@@ -3,6 +3,7 @@
 
   let settings = { ...root.DEFAULT_SETTINGS };
   let activeStage = null;
+  let externalBar = null;
   let snowEngine = null;
   let cellClickHandler = null;
   let observer = null;
@@ -13,7 +14,6 @@
     const mode = html.getAttribute('data-color-mode');
     if (mode === 'light') return true;
     if (mode === 'dark') return false;
-    // 'auto' mode: inspect system preference or computed body background luminance
     if (mode === 'auto') {
       return window.matchMedia('(prefers-color-scheme: light)').matches;
     }
@@ -28,7 +28,6 @@
   function findGraphStageElement() {
     const calendarGraph = document.querySelector('.js-calendar-graph');
     if (!calendarGraph) return null;
-    // Prefer GitHub's outer bordered graph card so snow & lights align neatly with card edges
     const card =
       calendarGraph.closest('.graph-before-activity-overview') ||
       calendarGraph.parentElement;
@@ -38,11 +37,14 @@
   function clearCssVars(el) {
     const vars = [
       '--cfx-stage-bg',
+      '--cfx-aurora',
       '--cfx-bg-0',
       '--cfx-bg-1',
       '--cfx-bg-2',
       '--cfx-bg-3',
       '--cfx-bg-4',
+      '--cfx-glow-1',
+      '--cfx-glow-2',
       '--cfx-glow-3',
       '--cfx-glow-4',
       '--cfx-img-3',
@@ -59,6 +61,11 @@
       snowEngine.destroy();
       snowEngine = null;
     }
+    if (externalBar) {
+      externalBar.remove();
+      externalBar = null;
+    }
+    document.querySelectorAll('.cfx-external-bar').forEach((node) => node.remove());
     if (activeStage) {
       if (cellClickHandler) {
         activeStage.removeEventListener('click', cellClickHandler);
@@ -78,11 +85,14 @@
   function applyThemeVars(stage, preset, isLightMode) {
     const palette = isLightMode ? preset.light : preset.dark;
     stage.style.setProperty('--cfx-stage-bg', palette.stageBg);
+    stage.style.setProperty('--cfx-aurora', palette.aurora);
     stage.style.setProperty('--cfx-bg-0', palette.levels[0]);
     stage.style.setProperty('--cfx-bg-1', palette.levels[1]);
     stage.style.setProperty('--cfx-bg-2', palette.levels[2]);
     stage.style.setProperty('--cfx-bg-3', palette.levels[3]);
     stage.style.setProperty('--cfx-bg-4', palette.levels[4]);
+    stage.style.setProperty('--cfx-glow-1', palette.glow1);
+    stage.style.setProperty('--cfx-glow-2', palette.glow2);
     stage.style.setProperty('--cfx-glow-3', palette.glow3);
     stage.style.setProperty('--cfx-glow-4', palette.glow4);
     stage.style.setProperty('--cfx-img-3', preset.lv3Bg);
@@ -99,6 +109,36 @@
     sleigh.classList.add('cfx-flying');
   }
 
+  function renderExternalControls(stage, isLightMode) {
+    if (!externalBar || !externalBar.isConnected) {
+      document.querySelectorAll('.cfx-external-bar').forEach((node) => node.remove());
+      externalBar = document.createElement('div');
+      externalBar.className = 'cfx-external-bar';
+      stage.insertAdjacentElement('afterend', externalBar);
+    }
+
+    externalBar.classList.toggle('cfx-light', isLightMode);
+    externalBar.innerHTML = `
+      <div class="cfx-stage-controls" role="toolbar" aria-label="CommitFX quick controls">
+        <button type="button" class="cfx-ctrl-btn cfx-sleigh-trigger" title="Gọi xe tuần lộc bay ngang">
+          Tuần lộc
+        </button>
+        <span class="cfx-ctrl-sep" aria-hidden="true"></span>
+        <button type="button" class="cfx-ctrl-btn cfx-pause-trigger" aria-pressed="${settings.paused ? 'true' : 'false'}">
+          ${settings.paused ? 'Tiếp tục' : 'Tạm dừng'}
+        </button>
+      </div>
+    `;
+
+    externalBar.querySelector('.cfx-sleigh-trigger').addEventListener('click', triggerSleigh);
+    externalBar.querySelector('.cfx-pause-trigger').addEventListener('click', () => {
+      const nextPaused = !settings.paused;
+      settings.paused = nextPaused;
+      root.Storage.saveSettings({ paused: nextPaused });
+      renderStageContents(stage);
+    });
+  }
+
   function renderStageContents(stage) {
     const theme = root.ThemeRegistry.get(settings.theme);
     const preset = getActivePreset();
@@ -112,6 +152,15 @@
     stage.classList.toggle('cfx-no-lights', !settings.showLights);
     stage.classList.toggle('cfx-no-diorama', !settings.showDiorama);
     applyThemeVars(stage, preset, isLightMode);
+
+    // 0. Soft vibrant Aurora Borealis glow behind graph
+    let aurora = stage.querySelector('.cfx-aurora');
+    if (!aurora) {
+      aurora = document.createElement('div');
+      aurora.className = 'cfx-aurora cfx-injected';
+      aurora.setAttribute('aria-hidden', 'true');
+      stage.prepend(aurora);
+    }
 
     // 1. Roofline fairy lights + snow overhang
     let roofline = stage.querySelector('.cfx-roofline');
@@ -158,7 +207,7 @@
       });
     }
 
-    // 4. Sleek bottom snowbank + interactive Snowman, Tree, and quick controls
+    // 4. Pure scenic bottom snowbank: Snowman + Tree on left, Gift Pile on right
     let footer = stage.querySelector('.cfx-diorama-footer');
     if (settings.showDiorama) {
       if (!footer) {
@@ -179,13 +228,9 @@
             ${svgs.CHRISTMAS_TREE}
           </button>
         </div>
-        <div class="cfx-stage-controls">
-          <button type="button" class="cfx-ctrl-btn cfx-sleigh-trigger" title="Gọi xe tuần lộc bay ngang">
-            Tuần lộc
-          </button>
-          <span class="cfx-ctrl-sep" aria-hidden="true"></span>
-          <button type="button" class="cfx-ctrl-btn cfx-pause-trigger" aria-pressed="${settings.paused ? 'true' : 'false'}">
-            ${settings.paused ? 'Tiếp tục' : 'Tạm dừng'}
+        <div class="cfx-props-group">
+          <button type="button" class="cfx-prop-btn cfx-gifts-btn" title="CommitFX: Click để mở hộp quà!" aria-label="Cụm hộp quà Noel">
+            ${svgs.GIFT_PILE}
           </button>
         </div>
       `;
@@ -201,7 +246,7 @@
             bRect.left - sRect.left + bRect.width / 2,
             bRect.top - sRect.top + 8,
             preset.burstColors,
-            18
+            20
           );
         }
       });
@@ -211,18 +256,29 @@
         treeBtn.classList.toggle('cfx-lights-off');
       });
 
-      footer.querySelector('.cfx-sleigh-trigger').addEventListener('click', triggerSleigh);
-      footer.querySelector('.cfx-pause-trigger').addEventListener('click', () => {
-        const nextPaused = !settings.paused;
-        settings.paused = nextPaused;
-        root.Storage.saveSettings({ paused: nextPaused });
-        renderStageContents(stage);
+      const giftsBtn = footer.querySelector('.cfx-gifts-btn');
+      giftsBtn.addEventListener('click', () => {
+        giftsBtn.classList.add('cfx-pop');
+        setTimeout(() => giftsBtn.classList.remove('cfx-pop'), 260);
+        if (snowEngine) {
+          const sRect = stage.getBoundingClientRect();
+          const bRect = giftsBtn.getBoundingClientRect();
+          snowEngine.spawnBurst(
+            bRect.left - sRect.left + bRect.width / 2,
+            bRect.top - sRect.top + 6,
+            preset.burstColors,
+            24
+          );
+        }
       });
     } else if (footer) {
       footer.remove();
     }
 
-    // 5. Click burst on contribution cells
+    // 5. Render quick controls cleanly OUTSIDE the contribution card
+    renderExternalControls(stage, isLightMode);
+
+    // 6. Click burst on contribution cells
     if (!cellClickHandler) {
       cellClickHandler = (event) => {
         if (!settings.showClickBurst || !snowEngine) return;
@@ -269,12 +325,10 @@
   }
 
   function startObservers() {
-    // Handle GitHub Turbo SPA navigation and dynamic year-switching <include-fragment>
     document.addEventListener('turbo:load', scheduleMount);
     document.addEventListener('turbo:render', scheduleMount);
     document.addEventListener('turbo:frame-load', scheduleMount);
 
-    // Watch DOM for lazy-loaded contribution graphs & GitHub Dark/Light theme switches
     observer = new MutationObserver((mutations) => {
       for (const m of mutations) {
         if (m.type === 'attributes' && m.target === document.documentElement) {
