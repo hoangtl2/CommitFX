@@ -12,7 +12,9 @@
   let mountTimer = null;
   let statsToastTimer = null;
   let fortuneIndex = Math.floor(Math.random() * 6);
+  let crackerBurning = false;
   const dustTimers = new Set();
+  const crackerTimers = new Set();
 
   function isTetTheme() {
     return settings.theme === 'tet';
@@ -46,8 +48,16 @@
   function clearCssVars(el) {
     const vars = [
       '--cfx-stage-bg',
+      '--cfx-stage-border',
+      '--cfx-stage-shadow',
       '--cfx-aurora-1',
       '--cfx-aurora-2',
+      '--cfx-sun-opacity',
+      '--cfx-plaque-bg',
+      '--cfx-plaque-text',
+      '--cfx-scroll-bg',
+      '--cfx-scroll-text',
+      '--cfx-gold-border',
       '--cfx-bg-0',
       '--cfx-bg-1',
       '--cfx-bg-2',
@@ -66,8 +76,15 @@
     }
   }
 
+  function clearCrackerTimers() {
+    crackerTimers.forEach((id) => clearTimeout(id));
+    crackerTimers.clear();
+    crackerBurning = false;
+  }
+
   function teardown() {
     clearTimeout(statsToastTimer);
+    clearCrackerTimers();
     dustTimers.forEach((id) => clearTimeout(id));
     dustTimers.clear();
     if (smokeResizeHandler) {
@@ -106,6 +123,7 @@
       activeStage.classList.remove(
         'cfx-stage',
         'cfx-theme-tet',
+        'cfx-has-scrolls',
         'cfx-paused',
         'cfx-no-lights',
         'cfx-no-diorama',
@@ -120,11 +138,27 @@
     return root.ThemeRegistry.getPreset(settings.theme, settings.preset);
   }
 
+  function setOrRemoveVar(el, name, value) {
+    if (value !== undefined && value !== null) {
+      el.style.setProperty(name, String(value));
+    } else {
+      el.style.removeProperty(name);
+    }
+  }
+
   function applyThemeVars(stage, preset, isLightMode) {
     const palette = isLightMode ? preset.light : preset.dark;
     stage.style.setProperty('--cfx-stage-bg', palette.stageBg);
+    setOrRemoveVar(stage, '--cfx-stage-border', palette.stageBorder);
+    setOrRemoveVar(stage, '--cfx-stage-shadow', palette.stageShadow);
     stage.style.setProperty('--cfx-aurora-1', palette.auroraPrimary);
     stage.style.setProperty('--cfx-aurora-2', palette.auroraSecondary);
+    setOrRemoveVar(stage, '--cfx-sun-opacity', palette.sunOpacity);
+    setOrRemoveVar(stage, '--cfx-plaque-bg', palette.plaqueBg);
+    setOrRemoveVar(stage, '--cfx-plaque-text', palette.plaqueText);
+    setOrRemoveVar(stage, '--cfx-scroll-bg', palette.scrollBg);
+    setOrRemoveVar(stage, '--cfx-scroll-text', palette.scrollText);
+    setOrRemoveVar(stage, '--cfx-gold-border', palette.goldBorder);
     stage.style.setProperty('--cfx-bg-0', palette.levels[0]);
     stage.style.setProperty('--cfx-bg-1', palette.levels[1]);
     stage.style.setProperty('--cfx-bg-2', palette.levels[2]);
@@ -284,6 +318,61 @@
     snowEngine.launchFireworksShow(preset ? preset.burstColors : null);
   }
 
+  function triggerDragon() {
+    if (!snowEngine) return;
+    snowEngine.launchGoldenDragon();
+  }
+
+  function igniteFirecracker() {
+    if (!activeStage || !snowEngine) return;
+    const preset = getActivePreset();
+    const svgs = root.TetSVGs;
+    const crackerBtn = activeStage.querySelector('.cfx-firecracker-btn');
+
+    if (!crackerBtn || !svgs) {
+      triggerFireworks();
+      return;
+    }
+    if (crackerBurning) return;
+    crackerBurning = true;
+    crackerBtn.classList.add('cfx-burning');
+
+    const sRect = activeStage.getBoundingClientRect();
+    const fRect = crackerBtn.getBoundingClientRect();
+    const baseX = fRect.width > 0 ? (fRect.left - sRect.left + fRect.width / 2) : (sRect.width - 52);
+    const baseY = fRect.height > 0 ? (fRect.top - sRect.top + fRect.height - 6) : 95;
+
+    for (let step = 1; step <= 7; step++) {
+      const tid = setTimeout(() => {
+        crackerTimers.delete(tid);
+        if (!activeStage || !crackerBtn.isConnected) return;
+        svgs.setSvgContent(crackerBtn, svgs.buildFirecrackerString(step));
+        if (snowEngine) {
+          snowEngine.spawnConfettiBurst(baseX, baseY - step * 7.5, 16);
+        }
+      }, step * 135);
+      crackerTimers.add(tid);
+    }
+
+    const finTid = setTimeout(() => {
+      crackerTimers.delete(finTid);
+      if (crackerBtn.isConnected) crackerBtn.classList.remove('cfx-burning');
+      if (snowEngine) {
+        snowEngine.launchFireworksShow(preset ? preset.burstColors : null);
+      }
+    }, 7 * 135 + 140);
+    crackerTimers.add(finTid);
+
+    const resetTid = setTimeout(() => {
+      crackerTimers.delete(resetTid);
+      crackerBurning = false;
+      if (crackerBtn.isConnected && svgs) {
+        svgs.setSvgContent(crackerBtn, svgs.buildFirecrackerString(0));
+      }
+    }, 2600);
+    crackerTimers.add(resetTid);
+  }
+
   function renderExternalControls(stage, isLightMode) {
     if (!externalBar || !externalBar.isConnected) {
       document.querySelectorAll('.cfx-external-bar').forEach((node) => node.remove());
@@ -300,17 +389,39 @@
     toolbar.setAttribute('role', 'toolbar');
     toolbar.setAttribute('aria-label', 'CommitFX quick controls');
 
-    const isTet = isTetTheme();
-    const actionBtn = document.createElement('button');
-    actionBtn.type = 'button';
-    actionBtn.className = isTet ? 'cfx-ctrl-btn cfx-fireworks-trigger' : 'cfx-ctrl-btn cfx-sleigh-trigger';
-    actionBtn.title = isTet ? 'Launch Giao Thừa fireworks show' : 'Summon reindeer sleigh flyby';
-    actionBtn.textContent = isTet ? 'Pháo Hoa' : 'Sleigh';
-    actionBtn.addEventListener('click', isTet ? triggerFireworks : triggerSleigh);
+    const makeSep = () => {
+      const sep = document.createElement('span');
+      sep.className = 'cfx-ctrl-sep';
+      sep.setAttribute('aria-hidden', 'true');
+      return sep;
+    };
 
-    const sep = document.createElement('span');
-    sep.className = 'cfx-ctrl-sep';
-    sep.setAttribute('aria-hidden', 'true');
+    const isTet = isTetTheme();
+    if (isTet) {
+      const crackerCtrl = document.createElement('button');
+      crackerCtrl.type = 'button';
+      crackerCtrl.className = 'cfx-ctrl-btn cfx-fireworks-trigger';
+      crackerCtrl.title = 'Ignite Tràng Pháo Đỏ & Giao Thừa Fireworks';
+      crackerCtrl.textContent = 'Đốt Pháo';
+      crackerCtrl.addEventListener('click', igniteFirecracker);
+
+      const dragonCtrl = document.createElement('button');
+      dragonCtrl.type = 'button';
+      dragonCtrl.className = 'cfx-ctrl-btn cfx-dragon-trigger';
+      dragonCtrl.title = 'Summon Golden Imperial Dragon flyby';
+      dragonCtrl.textContent = 'Rồng Vàng';
+      dragonCtrl.addEventListener('click', triggerDragon);
+
+      toolbar.append(crackerCtrl, makeSep(), dragonCtrl, makeSep());
+    } else {
+      const sleighBtn = document.createElement('button');
+      sleighBtn.type = 'button';
+      sleighBtn.className = 'cfx-ctrl-btn cfx-sleigh-trigger';
+      sleighBtn.title = 'Summon reindeer sleigh flyby';
+      sleighBtn.textContent = 'Sleigh';
+      sleighBtn.addEventListener('click', triggerSleigh);
+      toolbar.append(sleighBtn, makeSep());
+    }
 
     const pauseBtn = document.createElement('button');
     pauseBtn.type = 'button';
@@ -327,7 +438,7 @@
       }
     });
 
-    toolbar.append(actionBtn, sep, pauseBtn);
+    toolbar.append(pauseBtn);
     externalBar.appendChild(toolbar);
   }
 
@@ -339,9 +450,13 @@
     const isTet = theme.id === 'tet';
     const svgs = theme.svgs;
     const isLightMode = detectLightMode();
+    const palette = isLightMode ? preset.light : preset.dark;
+    const scene = settings.dioramaScene || 'full';
+    const showScrolls = isTet && settings.showLights && scene !== 'minimal' && scene !== 'classic';
 
     stage.classList.add('cfx-stage');
     stage.classList.toggle('cfx-theme-tet', isTet);
+    stage.classList.toggle('cfx-has-scrolls', showScrolls);
     stage.classList.toggle('cfx-paused', Boolean(settings.paused));
     stage.classList.toggle('cfx-no-lights', !settings.showLights);
     stage.classList.toggle('cfx-no-diorama', !settings.showDiorama);
@@ -358,22 +473,45 @@
       }
     });
 
-    // 0. Animated 2-ribbon atmospheric glow behind graph (Aurora in Noel / Giao Thừa glow in Tet)
+    // 0. Backdrop Atmosphere: Rotating Đông Sơn Sunburst (Tet) OR 2-Ribbon Aurora (Noel)
     let aurora = stage.querySelector('.cfx-aurora-layer');
-    if (settings.showAurora) {
-      if (!aurora) {
-        aurora = document.createElement('div');
-        aurora.className = 'cfx-aurora-layer cfx-injected';
-        aurora.setAttribute('aria-hidden', 'true');
-        const r1 = document.createElement('div');
-        r1.className = 'cfx-aurora-ribbon cfx-aurora-ribbon-1';
-        const r2 = document.createElement('div');
-        r2.className = 'cfx-aurora-ribbon cfx-aurora-ribbon-2';
-        aurora.append(r1, r2);
-        stage.prepend(aurora);
+    let dongSon = stage.querySelector('.cfx-dongson-layer');
+
+    if (isTet) {
+      if (aurora) aurora.remove();
+      if (settings.showAurora) {
+        if (!dongSon) {
+          dongSon = document.createElement('div');
+          dongSon.className = 'cfx-dongson-layer cfx-injected';
+          dongSon.setAttribute('aria-hidden', 'true');
+          stage.prepend(dongSon);
+        }
+        dongSon.replaceChildren();
+        const halo = document.createElement('div');
+        halo.className = 'cfx-dongson-halo';
+        const sunMount = document.createElement('div');
+        svgs.setSvgContent(sunMount, svgs.buildDongSonBackdrop(palette.sunColor || '#fde047'));
+        dongSon.append(halo, sunMount);
+      } else if (dongSon) {
+        dongSon.remove();
       }
-    } else if (aurora) {
-      aurora.remove();
+    } else {
+      if (dongSon) dongSon.remove();
+      if (settings.showAurora) {
+        if (!aurora) {
+          aurora = document.createElement('div');
+          aurora.className = 'cfx-aurora-layer cfx-injected';
+          aurora.setAttribute('aria-hidden', 'true');
+          const r1 = document.createElement('div');
+          r1.className = 'cfx-aurora-ribbon cfx-aurora-ribbon-1';
+          const r2 = document.createElement('div');
+          r2.className = 'cfx-aurora-ribbon cfx-aurora-ribbon-2';
+          aurora.append(r1, r2);
+          stage.prepend(aurora);
+        }
+      } else if (aurora) {
+        aurora.remove();
+      }
     }
 
     // Subtle staggered shimmer on a tasteful subset of Level 4 cells
@@ -387,9 +525,75 @@
 
     const parsedStats = root.StatsParser ? root.StatsParser.parseGraphStats(stage) : null;
 
-    // 1. Roofline (Noel fairy lights + snow overhang OR Tet swaying lanterns)
+    // 1. Architectural Frame: Tet 4-corner Chữ Vạn + Corner Branches + Hoành Phi + Scrolls + Firecracker OR Noel Roofline
     let roofline = stage.querySelector('.cfx-roofline');
-    if (settings.showLights) {
+    stage.querySelectorAll('.cfx-tet-arch').forEach((n) => n.remove());
+
+    if (isTet) {
+      if (roofline) roofline.remove();
+      if (settings.showLights) {
+        // 4-Corner Gold Meander Filigree
+        const filigreeSvg = svgs.buildCornerFiligree(palette.goldBorder || 'rgba(253,224,71,0.58)');
+        for (const pos of ['tl', 'tr', 'bl', 'br']) {
+          const corner = document.createElement('div');
+          corner.className = `cfx-tet-filigree cfx-tet-filigree-${pos} cfx-tet-arch cfx-injected`;
+          corner.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(corner, filigreeSvg);
+          stage.prepend(corner);
+        }
+
+        // Top Asymmetric Corner Blossom Branches + Centered Hoành Phi Plaque
+        const topFrame = document.createElement('div');
+        topFrame.className = 'cfx-tet-top-frame cfx-tet-arch cfx-injected';
+        topFrame.setAttribute('aria-hidden', 'true');
+
+        const bLeft = document.createElement('div');
+        bLeft.className = 'cfx-tet-branch-left';
+        svgs.setSvgContent(bLeft, svgs.buildCornerBranch('left', preset.blossomA, preset.blossomB, preset.isHoiAn));
+
+        const plaque = document.createElement('div');
+        plaque.className = 'cfx-tet-hoanh-phi';
+        plaque.textContent = preset.plaque || 'VẠN SỰ NHƯ Ý';
+
+        const bRight = document.createElement('div');
+        bRight.className = 'cfx-tet-branch-right';
+        svgs.setSvgContent(bRight, svgs.buildCornerBranch('right', preset.blossomA, preset.blossomB, preset.isHoiAn));
+
+        topFrame.append(bLeft, plaque, bRight);
+        stage.prepend(topFrame);
+
+        // Slim Left & Right Vertical Calligraphic Scrolls (hidden on narrow screens & minimal scene)
+        if (showScrolls) {
+          const sLeft = document.createElement('div');
+          sLeft.className = 'cfx-tet-scroll cfx-tet-scroll-left cfx-tet-arch cfx-injected';
+          sLeft.setAttribute('aria-hidden', 'true');
+          const sLeftText = document.createElement('span');
+          sLeftText.className = 'cfx-tet-scroll-text';
+          sLeftText.textContent = 'XUÂN AN KHANG';
+          sLeft.appendChild(sLeftText);
+
+          const sRight = document.createElement('div');
+          sRight.className = 'cfx-tet-scroll cfx-tet-scroll-right cfx-tet-arch cfx-injected';
+          sRight.setAttribute('aria-hidden', 'true');
+          const sRightText = document.createElement('span');
+          sRightText.className = 'cfx-tet-scroll-text';
+          sRightText.textContent = 'TẾT THỊNH VƯỢNG';
+          sRight.appendChild(sRightText);
+
+          stage.append(sLeft, sRight);
+        }
+
+        // Interactive Clickable Braided Red Firecracker String
+        const crackerBtn = document.createElement('button');
+        crackerBtn.type = 'button';
+        crackerBtn.className = 'cfx-firecracker-btn cfx-tet-arch cfx-injected';
+        crackerBtn.title = 'CommitFX: Click để đốt Tràng Pháo Đỏ — tung xác pháo & bắn pháo hoa Giao Thừa!';
+        crackerBtn.setAttribute('aria-label', 'Ignite Red Firecracker String');
+        svgs.setSvgContent(crackerBtn, svgs.buildFirecrackerString(0));
+        crackerBtn.addEventListener('click', igniteFirecracker);
+        stage.appendChild(crackerBtn);
+      }
+    } else if (settings.showLights) {
       if (!roofline) {
         roofline = document.createElement('div');
         roofline.className = 'cfx-roofline cfx-injected';
@@ -413,7 +617,7 @@
       sleigh.remove();
     }
 
-    // 3. Snow / Petals & Fireworks particles canvas
+    // 3. Snow / Sky Lanterns & Blossoms & Fireworks & Dragon canvas
     let canvas = stage.querySelector('.cfx-snow-canvas');
     if (!canvas) {
       canvas = document.createElement('canvas');
@@ -437,7 +641,7 @@
       snowEngine.updateConfig(engineConfig);
     }
 
-    // 4. Scenic bottom diorama (Noel winter snowbank OR Tet auspicious cloud carpet)
+    // 4. Scenic bottom diorama (Tet gilded crimson balustrade OR Noel winter snowbank)
     let footer = stage.querySelector('.cfx-diorama-footer');
     if (settings.showDiorama) {
       if (!footer) {
@@ -449,7 +653,6 @@
       const treeWasOff = footer.querySelector('.cfx-tree-btn.cfx-lights-off') !== null;
       const hearthWasOff = footer.querySelector('.cfx-cabin-btn.cfx-hearth-off, .cfx-tea-btn.cfx-hearth-off') !== null;
       const stats = parsedStats || { totalContributions: 250 };
-      const scene = settings.dioramaScene || 'full';
 
       function makePropBtn(cls, title, ariaLabel, svgMarkup) {
         const btn = document.createElement('button');
@@ -463,7 +666,7 @@
 
       footer.replaceChildren();
       const groundNode = svgs.parseSvgNode(
-        isTet ? svgs.buildSnowbank(isLightMode, preset.id) : svgs.buildSnowbank(isLightMode)
+        isTet ? svgs.buildBalustrade(isLightMode) : svgs.buildSnowbank(isLightMode)
       );
       if (groundNode) footer.appendChild(groundNode);
 
@@ -475,9 +678,10 @@
       if (isTet) {
         const treeTier = svgs.getTreeTier(stats.totalContributions);
         const treeSvg = svgs.buildTetTree(treeTier.tier, preset.treeKind || 'mai');
-        const treeTooltip = `CommitFX: ${treeTier.name} (Lv.${treeTier.tier}/5 · ${stats.totalContributions.toLocaleString()} commits) — Click to toggle glow`;
+        const treeTooltip = `CommitFX: ${treeTier.name} (Lv.${treeTier.tier}/5 · ${stats.totalContributions.toLocaleString()} commits) — Click bật/tắt ánh hoa`;
 
         const createLion = () => makePropBtn('cfx-lion-btn', 'CommitFX: Đầu Lân Múa Xuân — Click để nhảy múa tung kim tuyến!', 'Interactive Lion Head', svgs.LION_HEAD);
+        const createLionDrum = () => makePropBtn('cfx-lion-drum-btn', 'CommitFX: Đầu Lân & Trống Hội Đỏ — Click đánh trống rung lân & tung xác pháo!', 'Interactive Lion and Festival Drum', svgs.LION_DRUM);
         const createTetTree = () => makePropBtn(`cfx-tree-btn ${treeWasOff ? 'cfx-lights-off' : ''}`, treeTooltip, treeTier.name, treeSvg);
         const createTea = () => makePropBtn(`cfx-tea-btn ${hearthWasOff ? 'cfx-hearth-off' : ''}`, 'CommitFX: Góc Trà Xuân & Bánh Chưng — Click bật/tắt khói trà ấm!', 'Tea and Banh Chung', svgs.TEA_BANH_CHUNG);
         const createLixi = () => makePropBtn('cfx-lixi-btn', 'CommitFX: Click mở Lì Xì Recap & Gieo Quẻ Code!', 'Li Xi Pile — open recap', svgs.LIXI_PILE);
@@ -492,8 +696,8 @@
           leftGroup.append(createTetTree());
           rightGroup.append(createLixi());
         } else {
-          leftGroup.append(createLion(), createTetTree());
-          rightGroup.append(createTea(), createLixi());
+          leftGroup.append(createTetTree());
+          rightGroup.append(createLionDrum(), createLixi());
         }
 
         footer.append(leftGroup, rightGroup);
@@ -506,11 +710,27 @@
             if (snowEngine) {
               const sRect = stage.getBoundingClientRect();
               const bRect = lionBtn.getBoundingClientRect();
-              snowEngine.spawnBurst(
+              snowEngine.spawnConfettiBurst(
                 bRect.left - sRect.left + bRect.width / 2,
                 bRect.top - sRect.top + 8,
-                preset.burstColors,
                 22
+              );
+            }
+          });
+        }
+
+        const lionDrumBtn = footer.querySelector('.cfx-lion-drum-btn');
+        if (lionDrumBtn) {
+          lionDrumBtn.addEventListener('click', () => {
+            lionDrumBtn.classList.add('cfx-beat');
+            setTimeout(() => lionDrumBtn.classList.remove('cfx-beat'), 220);
+            if (snowEngine) {
+              const sRect = stage.getBoundingClientRect();
+              const bRect = lionDrumBtn.getBoundingClientRect();
+              snowEngine.spawnConfettiBurst(
+                bRect.left - sRect.left + bRect.width * 0.65,
+                bRect.top - sRect.top + 10,
+                24
               );
             }
           });
@@ -838,8 +1058,13 @@
         if (typeof sendResponse === 'function') sendResponse({ ok: true });
         return;
       }
-      if (message.type === 'COMMITFX_TRIGGER_FIREWORKS') {
-        triggerFireworks();
+      if (message.type === 'COMMITFX_TRIGGER_FIRECRACKER' || message.type === 'COMMITFX_TRIGGER_FIREWORKS') {
+        igniteFirecracker();
+        if (typeof sendResponse === 'function') sendResponse({ ok: true });
+        return;
+      }
+      if (message.type === 'COMMITFX_TRIGGER_DRAGON') {
+        triggerDragon();
         if (typeof sendResponse === 'function') sendResponse({ ok: true });
         return;
       }
