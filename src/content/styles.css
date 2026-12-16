@@ -241,15 +241,25 @@
   animation: cfxCellShimmer 4.8s ease-in-out var(--cfx-shimmer-delay, 0s) infinite;
 }
 
-/* Special Christmas Eve & Christmas Day star highlight (only when day has commits) */
-.cfx-stage .ContributionCalendar-day[data-date$="-12-24"]:not([data-level="0"]),
-.cfx-stage .ContributionCalendar-day[data-date$="-12-25"]:not([data-level="0"]) {
+/* Special Christmas Eve & Christmas Day star highlight (Noel theme only, when day has commits) */
+.cfx-stage:not(.cfx-theme-tet) .ContributionCalendar-day[data-date$="-12-24"]:not([data-level="0"]),
+.cfx-stage:not(.cfx-theme-tet) .ContributionCalendar-day[data-date$="-12-25"]:not([data-level="0"]) {
   background-color: #15803d !important;
   fill: #15803d !important;
   background-image: var(--cfx-img-xmas) !important;
   background-size: 100% 100% !important;
   background-repeat: no-repeat !important;
   box-shadow: 0 0 10px rgba(253, 224, 71, 0.92) !important;
+}
+
+/* Special Lunar New Year Mùng 1–3 Tết gold coin highlight (Tet theme only, when day has commits) */
+.cfx-stage.cfx-theme-tet .ContributionCalendar-day[data-cfx-tet-day="true"]:not([data-level="0"]) {
+  background-color: #b91c1c !important;
+  fill: #b91c1c !important;
+  background-image: var(--cfx-img-xmas) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 11px rgba(253, 224, 71, 0.95) !important;
 }
 
 /* Sleek Bottom Snowbank + Pure Scenic Props (generous clearance below legend text) */
@@ -829,4 +839,191 @@
 .cfx-radar-card.cfx-paused .cfx-radar-node-halo,
 .cfx-radar-card.cfx-paused .cfx-radar-core {
   animation: none !important;
+}
+
+/* ==========================================================================
+   Tết (Lunar New Year) Edition — Lanterns, Pollen Dusting, Lion & Lì Xì Recap
+   ========================================================================== */
+
+.cfx-stage.cfx-theme-tet {
+  padding-top: 25px !important;
+}
+
+.cfx-stage.cfx-theme-tet.cfx-no-lights {
+  padding-top: 10px !important;
+}
+
+.cfx-stage.cfx-theme-tet .cfx-roofline,
+.cfx-stage.cfx-theme-tet .cfx-roofline-svg {
+  height: 25px;
+}
+
+/* Golden pollen dusting cap on Lv3/Lv4 in Tet mode */
+.cfx-stage.cfx-theme-tet.cfx-snow-dusting td.ContributionCalendar-day[data-level="3"]:not(.cfx-dusted) {
+  box-shadow: inset 0 2px 0 rgba(254, 240, 138, 0.86), 0 0 9px var(--cfx-glow-3) !important;
+}
+
+.cfx-stage.cfx-theme-tet.cfx-snow-dusting td.ContributionCalendar-day[data-level="4"]:not(.cfx-dusted) {
+  box-shadow: inset 0 2px 0 rgba(254, 249, 195, 0.94), 0 0 11px var(--cfx-glow-4) !important;
+}
+
+@keyframes cfxLanternSwayA {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes cfxLanternSwayB {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+.cfx-lantern-a {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: cfxLanternSwayA 3.8s ease-in-out infinite;
+}
+
+.cfx-lantern-b {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: cfxLanternSwayB 4.4s ease-in-out infinite;
+}
+
+.cfx-lion-btn:hover {
+  transform: translateY(-3px) rotate(-3deg) scale(1.08);
+}
+
+.cfx-lion-btn.cfx-hop {
+  transform: translateY(-8px) rotate(5deg) scale(1.14);
+}
+
+.cfx-tea-btn:hover,
+.cfx-lixi-btn:hover {
+  transform: scale(1.09);
+}
+
+.cfx-lixi-btn.cfx-pop {
+  transform: translateY(-4px) scale(1.16);
+}
+
+.cfx-tea-btn.cfx-hearth-off .cfx-tea-glow {
+  opacity: 0.16;
+  filter: grayscale(0.75);
+}
+
+@keyframes cfxLionBlink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.12); }
+}
+
+.cfx-lion-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cfxLionBlink 4.8s ease-in-out infinite;
+}
+
+@keyframes cfxLionRibbonWave {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg); }
+}
+
+.cfx-lion-ribbon-l {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: cfxLionRibbonWave 3.2s ease-in-out infinite;
+}
+
+.cfx-lion-ribbon-r {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: cfxLionRibbonWave 3.2s ease-in-out 0.5s infinite;
+}
+
+/* Warm lacquer & gold Lì Xì Recap toast */
+.cfx-stats-toast.cfx-theme-tet {
+  background: rgba(24, 10, 10, 0.9);
+  border-color: rgba(253, 224, 71, 0.34);
+  color: #fff7ed;
+}
+
+.cfx-stats-toast.cfx-theme-tet.cfx-light {
+  background: rgba(255, 251, 245, 0.94);
+  border-color: rgba(217, 119, 6, 0.3);
+  color: #29150e;
+}
+
+.cfx-stats-toast.cfx-theme-tet .cfx-stats-tier-banner {
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.18) 0%, rgba(253, 224, 71, 0.14) 100%);
+  border-color: rgba(253, 224, 71, 0.32);
+}
+
+.cfx-stats-toast.cfx-theme-tet .cfx-tier-name {
+  color: #fde047;
+}
+
+.cfx-stats-toast.cfx-theme-tet.cfx-light .cfx-tier-name {
+  color: #b45309;
+}
+
+.cfx-fortune-box {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.cfx-stats-toast.cfx-light .cfx-fortune-box {
+  background: rgba(254, 243, 199, 0.72);
+  border-color: rgba(217, 119, 6, 0.26);
+  color: #451a03;
+}
+
+.cfx-fortune-btn {
+  appearance: none;
+  flex-shrink: 0;
+  border: 1px solid rgba(253, 224, 71, 0.38);
+  background: rgba(245, 158, 11, 0.22);
+  color: #fef08a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.cfx-fortune-btn:hover {
+  background: rgba(245, 158, 11, 0.36);
+}
+
+.cfx-stats-toast.cfx-light .cfx-fortune-btn {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #92400e;
+}
+
+.cfx-stage.cfx-paused .cfx-lantern-a,
+.cfx-stage.cfx-paused .cfx-lantern-b,
+.cfx-stage.cfx-paused .cfx-lion-eye,
+.cfx-stage.cfx-paused .cfx-lion-ribbon-l,
+.cfx-stage.cfx-paused .cfx-lion-ribbon-r {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfx-lantern-a,
+  .cfx-lantern-b,
+  .cfx-lion-eye,
+  .cfx-lion-ribbon-l,
+  .cfx-lion-ribbon-r {
+    animation: none !important;
+  }
 }

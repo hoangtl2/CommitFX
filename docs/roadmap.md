@@ -21,12 +21,15 @@ Planned incremental milestones designed for clean, focused releases:
 - [x] **Hover Snow Dusting:** Subtle snow caps settle on `Lv3`/`Lv4` cells and scatter into micro snow-dust particles on pointer sweep.
 - [x] **Longest Streak Luminous Trail:** Soft golden wave highlighting the longest consecutive streak.
 
-## v0.4.0 — Motion Export & Showcase
-- [ ] **Short Animated Clip Export (WebM/GIF):** Capture a 3-second looping snowfall + aurora clip right from the browser.
+## v0.4.0 — Tết Edition & Multi-Season Engine
+- [x] **Tết / Lunar New Year Pack** (`Hoa Mai Phương Nam`, `Hoa Đào Nhật Tân`, `Phố Cổ Hội An`, swaying lanterns, 3D petals, Giao Thừa fireworks, 5-tier evolving Mai/Đào/Quất trees, interactive Lion & Tea/Bánh Chưng diorama, Lì Xì Recap + Quẻ Code Đầu Năm, Mùng 1–3 Tết gold coin highlight, and 2x PNG export)
+- [x] **Multi-Season Popup Switcher** (`Tết Edition` ↔ `Noel Edition`)
+
+## v0.5.0 — Motion Export & Showcase
+- [ ] **Short Animated Clip Export (WebM/GIF):** Capture a 3-second looping snowfall/fireworks clip right from the browser.
 - [ ] **GitHub Pages Live Demo & Automated Release Workflow.**
 
-## v1.0.0 — Multi-Season Theme Packs
-- [ ] **Tet / Lunar New Year Pack** (peach/apricot blossoms, red envelopes, fireworks)
+## v1.0.0 — Additional Seasonal Theme Packs
 - [ ] **Sakura Spring Pack** (drifting petals, soft blossom ramp)
 - [ ] **Cyberpunk Neon Pack** (scanline pulse, neon glow cells)
 - [ ] **Halloween Pack** (lantern cells, drifting embers)

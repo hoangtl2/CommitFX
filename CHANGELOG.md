@@ -5,6 +5,15 @@ All notable changes to **CommitFX** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-17
+
+### Added
+- **Tết (Lunar New Year) Edition (`src/themes/tet/`):** Full multi-season Theme Pack alongside Noel with a 1-click **Tết ↔ Noel** season switcher and adaptive lacquer/OLED popup palette.
+- **3 Vietnamese Regional Presets:** **Hoa Mai Phương Nam** (*Sơn Mài & 3D Bao Lì Xì*), **Hoa Đào Nhật Tân** (*5-Petal Peach Blossoms*), and **Phố Cổ Hội An** (*Emerald River & Glowing Silk Lanterns*) with full GitHub Dark/Light mode and Activity Overview Radar sync.
+- **Canvas Blossom Petals & Giao Thừa Fireworks:** Upgraded `snow-engine.js` with 3D-flipping petals, floating gold dust motes, hover golden pollen dusting, rising tea steam, and a 5-rocket choreographed **Giao Thừa Fireworks Show**.
+- **Interactive Tết Diorama & 5-Tier Evolving Spring Trees:** Swaying silk lantern roofline, auspicious cloud carpet, blinking **Lion Head (`Đầu Lân`)**, **Tea & Bánh Chưng** with live steam, **5-tier evolving Mai / Đào / Quất trees**, **Mùng 1–3 Tết (2020–2030)** golden lucky coin highlight, and **Lì Xì Recap** with re-rollable **Quẻ Code Đầu Năm**.
+- **Tết 2x Retina PNG Export:** `exporter.js` now captures full-profile Tết cards (lanterns, cell art, petals, cloud diorama, evolving spring tree, and Hoa Đăng Pulse Radar).
+
 ## [Unreleased]
 
 ### Added
