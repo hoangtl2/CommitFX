@@ -5,6 +5,17 @@ All notable changes to **CommitFX** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Activity Overview — Aurora Pulse Radar** (`src/content/radar-fx.js`): concentric polar rings, 15° compass ticks, 2-layer rotating aurora sweep with leading ray, sonar ping, traveling energy pulses, and star vertex beacons synced to all 3 presets.
+- **Nordic A-Frame Chalet with Live Chimney Smoke** and **Redesigned Larger Snowman & Rudolph** (with subtle idle animations) + 4 selectable diorama layouts (`Đầy đủ`, `Nhà gỗ`, `Tuần lộc`, `Cổ điển`).
+- **Full-Profile 2x Retina PNG Export:** `exporter.js` now captures both the Noel Contribution Diorama and the Activity Overview Aurora Pulse Radar panel together.
+
+### Changed
+- Removed yellow outline overlay on longest-streak grid cells to keep cell artwork crisp (streak count remains in the Holiday Stats badge and PNG header).
+- Increased diorama footer clearance below GitHub's legend text so the Royal Pine's star sits cleanly without overlap.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added
