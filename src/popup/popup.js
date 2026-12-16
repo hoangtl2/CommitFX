@@ -7,11 +7,15 @@
 
   const appEl = document.getElementById('app');
   const toggleEnabled = document.getElementById('toggleEnabled');
+  const toggleAurora = document.getElementById('toggleAurora');
   const toggleLights = document.getElementById('toggleLights');
   const toggleDiorama = document.getElementById('toggleDiorama');
   const toggleBurst = document.getElementById('toggleBurst');
   const presetListEl = document.getElementById('presetList');
   const snowSegEl = document.getElementById('snowSegmented');
+  const btnExport = document.getElementById('btnExport');
+  const exportLabel = document.getElementById('exportLabel');
+  const exportStatus = document.getElementById('exportStatus');
   const btnSleigh = document.getElementById('btnSleigh');
   const btnPause = document.getElementById('btnPause');
   const pauseLabel = document.getElementById('pauseLabel');
@@ -38,6 +42,17 @@
 
   let previewFlakes = [];
   let previewRaf = null;
+  let statusTimer = null;
+
+  function showExportStatus(text, isError = false) {
+    clearTimeout(statusTimer);
+    exportStatus.textContent = text;
+    exportStatus.classList.add('is-visible');
+    exportStatus.classList.toggle('is-error', isError);
+    statusTimer = setTimeout(() => {
+      exportStatus.classList.remove('is-visible');
+    }, 4500);
+  }
 
   function initPreviewSnow() {
     const w = previewStage.clientWidth || 316;
@@ -47,13 +62,13 @@
     previewCanvas.height = h * dpr;
     pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const count = settings.snowDensity === 'heavy' ? 42 : settings.snowDensity === 'light' ? 18 : 0;
+    const count = settings.snowDensity === 'heavy' ? 62 : settings.snowDensity === 'light' ? 24 : 0;
     previewFlakes = Array.from({ length: count }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: Math.random() * 1.4 + 0.6,
-      speed: Math.random() * 0.55 + 0.25,
-      alpha: Math.random() * 0.5 + 0.3,
+      r: Math.random() * 1.45 + 0.6,
+      speed: Math.random() * 0.58 + 0.28,
+      alpha: Math.random() * 0.52 + 0.32,
       phase: Math.random() * Math.PI * 2
     }));
   }
@@ -67,12 +82,12 @@
       for (const f of previewFlakes) {
         f.y += f.speed;
         f.phase += 0.03;
-        f.x += Math.sin(f.phase) * 0.25 + 0.12;
+        f.x += Math.sin(f.phase) * 0.25 + 0.14;
         if (f.y > h) { f.y = -2; f.x = Math.random() * w; }
         if (f.x > w) f.x = 0;
         pCtx.beginPath();
         pCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        pCtx.fillStyle = `rgba(241, 245, 249, ${f.alpha})`;
+        pCtx.fillStyle = `rgba(244, 248, 255, ${f.alpha})`;
         pCtx.fill();
       }
       previewRaf = requestAnimationFrame(tickPreviewSnow);
@@ -99,7 +114,8 @@
     if (!preset) return;
 
     const pal = preset.dark;
-    previewStage.style.background = `${pal.aurora}, ${pal.stageBg}`;
+    const auroraBg = settings.showAurora ? `${pal.auroraPrimary}, ${pal.auroraSecondary}, ` : '';
+    previewStage.style.background = `${auroraBg}${pal.stageBg}`;
     previewRoofline.innerHTML = settings.showLights ? theme.svgs.buildRoofline(preset.bulbs, false) : '';
     previewSnowbank.innerHTML = settings.showDiorama ? theme.svgs.buildSnowbank(false) : '';
 
@@ -114,15 +130,15 @@
       } else {
         el.style.backgroundColor = pal.levels[cell.level];
         if (cell.level === 1) {
-          el.style.boxShadow = `0 0 3px ${pal.glow1}`;
+          el.style.boxShadow = `0 0 4px ${pal.glow1}`;
         } else if (cell.level === 2) {
-          el.style.boxShadow = `0 0 5px ${pal.glow2}`;
+          el.style.boxShadow = `0 0 6px ${pal.glow2}`;
         } else if (cell.level === 3) {
           el.style.backgroundImage = preset.lv3Bg;
-          el.style.boxShadow = `0 0 7px ${pal.glow3}`;
+          el.style.boxShadow = `0 0 8px ${pal.glow3}`;
         } else if (cell.level === 4) {
           el.style.backgroundImage = preset.lv4Bg;
-          el.style.boxShadow = `0 0 9px ${pal.glow4}`;
+          el.style.boxShadow = `0 0 10px ${pal.glow4}`;
         }
       }
       previewGrid.appendChild(el);
@@ -166,7 +182,6 @@
       });
 
       btn.append(info, swatches);
-
       btn.addEventListener('click', () => updateSetting({ preset: preset.id }));
       presetListEl.appendChild(btn);
     });
@@ -175,6 +190,7 @@
   function renderControls() {
     appEl.classList.toggle('is-disabled', !settings.enabled);
     toggleEnabled.checked = Boolean(settings.enabled);
+    toggleAurora.checked = Boolean(settings.showAurora);
     toggleLights.checked = Boolean(settings.showLights);
     toggleDiorama.checked = Boolean(settings.showDiorama);
     toggleBurst.checked = Boolean(settings.showClickBurst);
@@ -201,25 +217,38 @@
 
   async function sendToActiveTab(message) {
     const api = root.API;
-    if (!api || !api.tabs || !api.tabs.query) return;
+    if (!api || !api.tabs || !api.tabs.query) return null;
     try {
       const tabs = await new Promise((resolve) => {
         const res = api.tabs.query({ active: true, currentWindow: true }, resolve);
         if (res && typeof res.then === 'function') res.then(resolve).catch(() => resolve([]));
       });
-      if (tabs && tabs[0] && tabs[0].id !== undefined) {
-        const sendRes = api.tabs.sendMessage(tabs[0].id, message);
-        if (sendRes && typeof sendRes.catch === 'function') {
-          sendRes.catch(() => {});
+      if (!tabs || !tabs[0] || tabs[0].id === undefined) return null;
+
+      return await new Promise((resolve) => {
+        try {
+          const res = api.tabs.sendMessage(tabs[0].id, message, (reply) => {
+            if (api.runtime && api.runtime.lastError) {
+              resolve(null);
+              return;
+            }
+            resolve(reply || null);
+          });
+          if (res && typeof res.then === 'function') {
+            res.then(resolve).catch(() => resolve(null));
+          }
+        } catch (_err) {
+          resolve(null);
         }
-      }
+      });
     } catch (_err) {
-      // Active tab is not a GitHub page; safely ignore.
+      return null;
     }
   }
 
   // Event bindings
   toggleEnabled.addEventListener('change', (e) => updateSetting({ enabled: e.target.checked }));
+  toggleAurora.addEventListener('change', (e) => updateSetting({ showAurora: e.target.checked }));
   toggleLights.addEventListener('change', (e) => updateSetting({ showLights: e.target.checked }));
   toggleDiorama.addEventListener('change', (e) => updateSetting({ showDiorama: e.target.checked }));
   toggleBurst.addEventListener('change', (e) => updateSetting({ showClickBurst: e.target.checked }));
@@ -232,6 +261,21 @@
 
   btnSleigh.addEventListener('click', () => {
     sendToActiveTab({ type: 'COMMITFX_TRIGGER_SLEIGH' });
+  });
+
+  btnExport.addEventListener('click', async () => {
+    btnExport.disabled = true;
+    exportLabel.textContent = 'Đang xuất PNG 2x...';
+    const reply = await sendToActiveTab({ type: 'COMMITFX_EXPORT_PNG' });
+    btnExport.disabled = false;
+    exportLabel.textContent = 'Chụp ảnh bảng Noel (PNG 2x)';
+
+    if (reply && reply.ok) {
+      showExportStatus(`Đã tải ${reply.filename}`, false);
+    } else {
+      const msg = (reply && reply.error) || 'Hãy mở trang profile GitHub để chụp ảnh.';
+      showExportStatus(msg, true);
+    }
   });
 
   async function init() {

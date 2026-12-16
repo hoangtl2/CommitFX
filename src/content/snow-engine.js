@@ -1,10 +1,11 @@
 (() => {
   const root = (window.CommitFX = window.CommitFX || {});
 
+  // Upgraded richer snowfall densities (v0.2)
   const DENSITY_MAP = {
     off: { dust: 0, medium: 0, crystals: 0 },
-    light: { dust: 24, medium: 18, crystals: 5 },
-    heavy: { dust: 52, medium: 42, crystals: 11 }
+    light: { dust: 34, medium: 26, crystals: 8 },
+    heavy: { dust: 88, medium: 74, crystals: 24 }
   };
 
   class SnowEngine {
@@ -17,9 +18,10 @@
       this.isLightMode = Boolean(options.isLightMode);
       this.visible = true;
       this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.windX = 0.18;
-      this.targetWindX = 0.18;
+      this.windX = 0.2;
+      this.targetWindX = 0.2;
       this.flakes = [];
+      this.stars = [];
       this.bursts = [];
       this.rafId = null;
       this.width = 0;
@@ -51,7 +53,7 @@
       const rect = this.container.getBoundingClientRect();
       if (rect.width <= 0) return;
       const norm = (event.clientX - rect.left) / rect.width - 0.5;
-      this.targetWindX = norm * 0.95;
+      this.targetWindX = norm * 1.05;
     }
 
     resize() {
@@ -64,6 +66,19 @@
       this.canvas.height = Math.round(rect.height * dpr);
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       this._initFlakes();
+      this._initStars();
+    }
+
+    _initStars() {
+      const w = this.width || 600;
+      const h = this.height || 180;
+      this.stars = Array.from({ length: 14 }, () => ({
+        x: Math.random() * w,
+        y: 14 + Math.random() * (h * 0.45),
+        r: Math.random() * 1.1 + 0.6,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.018 + Math.random() * 0.02
+      }));
     }
 
     _initFlakes() {
@@ -72,40 +87,43 @@
       const h = this.height || 180;
       const flakes = [];
 
+      // Layer 1: Fine ambient snow dust
       for (let i = 0; i < spec.dust; i++) {
         flakes.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: Math.random() * 0.85 + 0.5,
-          speed: Math.random() * 0.35 + 0.2,
-          opacity: Math.random() * 0.35 + 0.2,
+          r: Math.random() * 0.9 + 0.55,
+          speed: Math.random() * 0.42 + 0.24,
+          opacity: Math.random() * 0.4 + 0.22,
           phase: Math.random() * Math.PI * 2,
           kind: 'dot'
         });
       }
 
+      // Layer 2: Soft luminous snowballs
       for (let i = 0; i < spec.medium; i++) {
         flakes.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: Math.random() * 1.35 + 1.05,
-          speed: Math.random() * 0.65 + 0.38,
-          opacity: Math.random() * 0.42 + 0.36,
+          r: Math.random() * 1.45 + 1.1,
+          speed: Math.random() * 0.72 + 0.44,
+          opacity: Math.random() * 0.45 + 0.42,
           phase: Math.random() * Math.PI * 2,
-          kind: 'dot'
+          kind: 'glowDot'
         });
       }
 
+      // Layer 3: Crisp rotating 6-point crystal flakes
       for (let i = 0; i < spec.crystals; i++) {
         flakes.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: Math.random() * 1.7 + 2.3,
-          speed: Math.random() * 0.52 + 0.42,
-          opacity: Math.random() * 0.32 + 0.44,
+          r: Math.random() * 1.9 + 2.4,
+          speed: Math.random() * 0.6 + 0.46,
+          opacity: Math.random() * 0.36 + 0.5,
           phase: Math.random() * Math.PI * 2,
           rot: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 0.03,
+          rotSpeed: (Math.random() - 0.5) * 0.032,
           kind: 'crystal'
         });
       }
@@ -134,18 +152,18 @@
       this._syncLoop();
     }
 
-    spawnBurst(x, y, colors, count = 18) {
+    spawnBurst(x, y, colors, count = 20) {
       const palette = colors && colors.length ? colors : ['#fde047', '#38bdf8', '#ffffff'];
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        const speed = Math.random() * 2.3 + 0.9;
+        const speed = Math.random() * 2.5 + 1.0;
         this.bursts.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.85,
+          vy: Math.sin(angle) * speed - 0.9,
           life: 1,
-          r: Math.random() * 1.8 + 1.1,
+          r: Math.random() * 1.9 + 1.15,
           color: palette[i % palette.length]
         });
       }
@@ -169,13 +187,32 @@
       }
     }
 
+    _drawStar(x, y, r, alpha) {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = `rgba(254, 249, 195, ${alpha})`;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(-r * 2.1, 0);
+      ctx.lineTo(r * 2.1, 0);
+      ctx.moveTo(0, -r * 2.1);
+      ctx.lineTo(0, r * 2.1);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, alpha * 1.3)})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     _drawCrystal(x, y, r, rot, colorRgb, alpha) {
       const ctx = this.ctx;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
       ctx.strokeStyle = `rgba(${colorRgb}, ${alpha})`;
-      ctx.lineWidth = 0.85;
+      ctx.lineWidth = 0.9;
       ctx.beginPath();
       for (let a = 0; a < 3; a++) {
         const ang = (a * Math.PI) / 3;
@@ -196,18 +233,27 @@
       ctx.clearRect(0, 0, w, h);
 
       this.windX += (this.targetWindX - this.windX) * 0.05;
-      const snowRgb = this.isLightMode ? '100, 149, 210' : '241, 245, 249';
+      const snowRgb = this.isLightMode ? '92, 146, 214' : '244, 248, 255';
 
       if (!this.paused && !this.reducedMotion && this.density !== 'off') {
-        const landZone = h - 16;
+        // Subtle twinkling night stars (dark mode only)
+        if (!this.isLightMode) {
+          for (const s of this.stars) {
+            s.phase += s.speed;
+            const twinkle = 0.16 + 0.34 * (0.5 + 0.5 * Math.sin(s.phase));
+            this._drawStar(s.x, s.y, s.r, twinkle);
+          }
+        }
+
+        const landZone = h - 18;
         for (const f of this.flakes) {
           f.y += f.speed;
-          f.phase += 0.022;
-          f.x += this.windX * (f.kind === 'crystal' ? 1.15 : 0.7) + Math.sin(f.phase) * 0.28;
+          f.phase += 0.024;
+          f.x += this.windX * (f.kind === 'crystal' ? 1.2 : 0.72) + Math.sin(f.phase) * 0.32;
 
           let alpha = f.opacity;
           if (f.y > landZone) {
-            alpha = f.opacity * Math.max(0, 1 - (f.y - landZone) / 14);
+            alpha = f.opacity * Math.max(0, 1 - (f.y - landZone) / 16);
           }
 
           if (f.y > h - 2) {
@@ -220,6 +266,17 @@
           if (f.kind === 'crystal') {
             f.rot += f.rotSpeed;
             this._drawCrystal(f.x, f.y, f.r, f.rot, snowRgb, alpha);
+          } else if (f.kind === 'glowDot' && !this.isLightMode) {
+            // Soft outer snow halo + bright core
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r * 1.9, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${snowRgb}, ${alpha * 0.22})`;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${snowRgb}, ${alpha})`;
+            ctx.fill();
           } else {
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);

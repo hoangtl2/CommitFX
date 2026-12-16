@@ -8,6 +8,7 @@
   let cellClickHandler = null;
   let observer = null;
   let mountTimer = null;
+  let statsToastTimer = null;
 
   function detectLightMode() {
     const html = document.documentElement;
@@ -37,7 +38,8 @@
   function clearCssVars(el) {
     const vars = [
       '--cfx-stage-bg',
-      '--cfx-aurora',
+      '--cfx-aurora-1',
+      '--cfx-aurora-2',
       '--cfx-bg-0',
       '--cfx-bg-1',
       '--cfx-bg-2',
@@ -57,6 +59,7 @@
   }
 
   function teardown() {
+    clearTimeout(statsToastTimer);
     if (snowEngine) {
       snowEngine.destroy();
       snowEngine = null;
@@ -72,6 +75,10 @@
         cellClickHandler = null;
       }
       activeStage.querySelectorAll('.cfx-injected').forEach((node) => node.remove());
+      activeStage.querySelectorAll('.cfx-shimmer').forEach((cell) => {
+        cell.classList.remove('cfx-shimmer');
+        cell.style.removeProperty('--cfx-shimmer-delay');
+      });
       activeStage.classList.remove('cfx-stage', 'cfx-paused', 'cfx-no-lights', 'cfx-no-diorama');
       clearCssVars(activeStage);
       activeStage = null;
@@ -85,7 +92,8 @@
   function applyThemeVars(stage, preset, isLightMode) {
     const palette = isLightMode ? preset.light : preset.dark;
     stage.style.setProperty('--cfx-stage-bg', palette.stageBg);
-    stage.style.setProperty('--cfx-aurora', palette.aurora);
+    stage.style.setProperty('--cfx-aurora-1', palette.auroraPrimary);
+    stage.style.setProperty('--cfx-aurora-2', palette.auroraSecondary);
     stage.style.setProperty('--cfx-bg-0', palette.levels[0]);
     stage.style.setProperty('--cfx-bg-1', palette.levels[1]);
     stage.style.setProperty('--cfx-bg-2', palette.levels[2]);
@@ -98,6 +106,68 @@
     stage.style.setProperty('--cfx-img-3', preset.lv3Bg);
     stage.style.setProperty('--cfx-img-4', preset.lv4Bg);
     stage.style.setProperty('--cfx-img-xmas', preset.xmasBg);
+  }
+
+  function showHolidayStatsToast(stage, isLightMode) {
+    clearTimeout(statsToastTimer);
+    const existing = stage.querySelector('.cfx-stats-toast');
+    if (existing) {
+      existing.remove();
+      return;
+    }
+
+    const stats = root.StatsParser ? root.StatsParser.parseGraphStats(stage) : null;
+    if (!stats) return;
+
+    const peakVal = stats.peakDay ? `${stats.peakDay.count} commits` : `${stats.level4Days} ngày Lv4`;
+    const peakSub = stats.peakDay ? stats.peakDay.dateLabel : `${stats.activeDays} ngày hoạt động`;
+    const streakVal = `${stats.longestStreak} ngày`;
+    const streakSub = `Tổng ${stats.totalContributions.toLocaleString()} commits`;
+
+    const toast = document.createElement('div');
+    toast.className = `cfx-stats-toast cfx-injected ${isLightMode ? 'cfx-light' : ''}`;
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `
+      <div class="cfx-stats-head">
+        <div class="cfx-stats-title">
+          <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M6 3 C4.4 0.8 2.8 2.2 4.6 3.2 Z" fill="#fef08a"/>
+            <path d="M6 3 C7.6 0.8 9.2 2.2 7.4 3.2 Z" fill="#fef08a"/>
+            <rect x="1.4" y="4.8" width="9.2" height="6.4" rx="1.2" fill="#0d9488"/>
+            <rect x="0.8" y="3" width="10.4" height="2.4" rx="0.8" fill="#2dd4bf"/>
+            <rect x="5.2" y="3" width="1.6" height="8.2" fill="#fde68a"/>
+          </svg>
+          <span>Tổng kết Noel · ${stats.year}</span>
+        </div>
+        <button type="button" class="cfx-stats-close" aria-label="Đóng thẻ tổng kết">&times;</button>
+      </div>
+      <div class="cfx-stats-grid">
+        <div class="cfx-stat-box">
+          <div class="cfx-stat-label">Ngày đỉnh nhất</div>
+          <div class="cfx-stat-value">${peakVal}</div>
+          <div class="cfx-stat-sub">${peakSub}</div>
+        </div>
+        <div class="cfx-stat-box">
+          <div class="cfx-stat-label">Chuỗi dài nhất</div>
+          <div class="cfx-stat-value">${streakVal}</div>
+          <div class="cfx-stat-sub">${streakSub}</div>
+        </div>
+      </div>
+    `;
+
+    const dismiss = () => {
+      clearTimeout(statsToastTimer);
+      toast.remove();
+    };
+
+    toast.querySelector('.cfx-stats-close').addEventListener('click', dismiss);
+    toast.addEventListener('mouseenter', () => clearTimeout(statsToastTimer));
+    toast.addEventListener('mouseleave', () => {
+      statsToastTimer = setTimeout(dismiss, 4000);
+    });
+
+    stage.appendChild(toast);
+    statsToastTimer = setTimeout(dismiss, 6000);
   }
 
   function triggerSleigh() {
@@ -153,14 +223,28 @@
     stage.classList.toggle('cfx-no-diorama', !settings.showDiorama);
     applyThemeVars(stage, preset, isLightMode);
 
-    // 0. Soft vibrant Aurora Borealis glow behind graph
-    let aurora = stage.querySelector('.cfx-aurora');
-    if (!aurora) {
-      aurora = document.createElement('div');
-      aurora.className = 'cfx-aurora cfx-injected';
-      aurora.setAttribute('aria-hidden', 'true');
-      stage.prepend(aurora);
+    // 0. Animated 2-ribbon Aurora Borealis glow behind graph (toggleable)
+    let aurora = stage.querySelector('.cfx-aurora-layer');
+    if (settings.showAurora) {
+      if (!aurora) {
+        aurora = document.createElement('div');
+        aurora.className = 'cfx-aurora-layer cfx-injected';
+        aurora.setAttribute('aria-hidden', 'true');
+        aurora.innerHTML = '<div class="cfx-aurora-ribbon cfx-aurora-ribbon-1"></div><div class="cfx-aurora-ribbon cfx-aurora-ribbon-2"></div>';
+        stage.prepend(aurora);
+      }
+    } else if (aurora) {
+      aurora.remove();
     }
+
+    // Subtle staggered shimmer on a tasteful subset of Level 4 cells
+    const lv4Cells = stage.querySelectorAll('td.ContributionCalendar-day[data-level="4"]');
+    lv4Cells.forEach((cell, idx) => {
+      if (idx % 3 === 0) {
+        cell.classList.add('cfx-shimmer');
+        cell.style.setProperty('--cfx-shimmer-delay', `${((idx * 1.1) % 4.4).toFixed(1)}s`);
+      }
+    });
 
     // 1. Roofline fairy lights + snow overhang
     let roofline = stage.querySelector('.cfx-roofline');
@@ -229,7 +313,7 @@
           </button>
         </div>
         <div class="cfx-props-group">
-          <button type="button" class="cfx-prop-btn cfx-gifts-btn" title="CommitFX: Click để mở hộp quà!" aria-label="Cụm hộp quà Noel">
+          <button type="button" class="cfx-prop-btn cfx-gifts-btn" title="CommitFX: Click để mở Thẻ tổng kết Noel!" aria-label="Cụm hộp quà Noel - mở thẻ tổng kết">
             ${svgs.GIFT_PILE}
           </button>
         </div>
@@ -270,6 +354,7 @@
             24
           );
         }
+        showHolidayStatsToast(stage, isLightMode);
       });
     } else if (footer) {
       footer.remove();
@@ -356,10 +441,26 @@
   function listenMessages() {
     const api = root.API;
     if (!api || !api.runtime || !api.runtime.onMessage) return;
-    api.runtime.onMessage.addListener((message) => {
+    api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (!message || !message.type) return;
       if (message.type === 'COMMITFX_TRIGGER_SLEIGH') {
         triggerSleigh();
+        if (typeof sendResponse === 'function') sendResponse({ ok: true });
+        return;
+      }
+      if (message.type === 'COMMITFX_EXPORT_PNG') {
+        const stage = activeStage || findGraphStageElement();
+        if (!stage || !root.Exporter) {
+          if (typeof sendResponse === 'function') {
+            sendResponse({ ok: false, error: 'Hãy mở trang profile GitHub để chụp ảnh.' });
+          }
+          return false;
+        }
+        const promise = root.Exporter.exportSnapshotPNG(stage, settings, detectLightMode());
+        promise.then((result) => {
+          if (typeof sendResponse === 'function') sendResponse(result);
+        });
+        return true;
       }
     });
   }

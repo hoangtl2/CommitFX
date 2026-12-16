@@ -18,27 +18,54 @@
   padding-bottom: 10px !important;
 }
 
-/* Soft vibrant Aurora Borealis backdrop at the top of the card */
-.cfx-aurora {
+/* Animated 2-Ribbon Aurora Borealis backdrop at the top of the card */
+.cfx-aurora-layer {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
-  height: 110px;
-  background: var(--cfx-aurora);
+  left: -10%;
+  right: -10%;
+  height: 130px;
   pointer-events: none;
   z-index: 1;
-  animation: cfxAuroraBreathe 7.5s ease-in-out infinite;
+  overflow: hidden;
 }
 
-@keyframes cfxAuroraBreathe {
+.cfx-aurora-ribbon {
+  position: absolute;
+  inset: 0;
+  filter: blur(10px);
+  will-change: transform, opacity;
+}
+
+.cfx-aurora-ribbon-1 {
+  background: var(--cfx-aurora-1);
+  animation: cfxAuroraDriftA 14s ease-in-out infinite;
+}
+
+.cfx-aurora-ribbon-2 {
+  background: var(--cfx-aurora-2);
+  animation: cfxAuroraDriftB 19s ease-in-out infinite;
+}
+
+@keyframes cfxAuroraDriftA {
   0%, 100% {
-    opacity: 0.78;
-    transform: scaleY(1);
+    opacity: 0.72;
+    transform: translateX(-4%) scaleY(0.96);
   }
   50% {
     opacity: 1;
-    transform: scaleY(1.08);
+    transform: translateX(5%) scaleY(1.1);
+  }
+}
+
+@keyframes cfxAuroraDriftB {
+  0%, 100% {
+    opacity: 0.92;
+    transform: translateX(4%) scaleY(1.06);
+  }
+  50% {
+    opacity: 0.62;
+    transform: translateX(-5%) scaleY(0.94);
   }
 }
 
@@ -164,13 +191,13 @@
 .cfx-stage .ContributionCalendar-day[data-level="1"] {
   background-color: var(--cfx-bg-1) !important;
   fill: var(--cfx-bg-1) !important;
-  box-shadow: 0 0 4px var(--cfx-glow-1) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 5px var(--cfx-glow-1) !important;
 }
 
 .cfx-stage .ContributionCalendar-day[data-level="2"] {
   background-color: var(--cfx-bg-2) !important;
   fill: var(--cfx-bg-2) !important;
-  box-shadow: 0 0 6px var(--cfx-glow-2) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 7px var(--cfx-glow-2) !important;
 }
 
 .cfx-stage .ContributionCalendar-day[data-level="3"] {
@@ -179,7 +206,7 @@
   background-image: var(--cfx-img-3) !important;
   background-size: 100% 100% !important;
   background-repeat: no-repeat !important;
-  box-shadow: 0 0 8px var(--cfx-glow-3) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 0 9px var(--cfx-glow-3) !important;
 }
 
 .cfx-stage .ContributionCalendar-day[data-level="4"] {
@@ -188,8 +215,21 @@
   background-image: var(--cfx-img-4) !important;
   background-size: 100% 100% !important;
   background-repeat: no-repeat !important;
-  box-shadow: 0 0 10px var(--cfx-glow-4) !important;
+  box-shadow: 0 0 11px var(--cfx-glow-4) !important;
   outline: none !important;
+}
+
+@keyframes cfxCellShimmer {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.32) drop-shadow(0 0 4px var(--cfx-glow-4));
+  }
+}
+
+.cfx-stage .ContributionCalendar-day.cfx-shimmer {
+  animation: cfxCellShimmer 4.8s ease-in-out var(--cfx-shimmer-delay, 0s) infinite;
 }
 
 /* Special Christmas Eve & Christmas Day star highlight (only when day has commits) */
@@ -355,7 +395,8 @@
 }
 
 /* Pause & Reduced Motion States */
-.cfx-stage.cfx-paused .cfx-aurora,
+.cfx-stage.cfx-paused .cfx-aurora-ribbon,
+.cfx-stage.cfx-paused .cfx-shimmer,
 .cfx-stage.cfx-paused .cfx-bulb-a,
 .cfx-stage.cfx-paused .cfx-bulb-b,
 .cfx-stage.cfx-paused .cfx-twinkle-a,
@@ -363,13 +404,146 @@
   animation: none !important;
 }
 
+/* Interactive Glassmorphism Holiday Stats Badge (triggered on Gift Pile click) */
+.cfx-stats-toast {
+  position: absolute;
+  right: 14px;
+  bottom: 38px;
+  z-index: 25;
+  min-width: 248px;
+  max-width: 320px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(12, 20, 36, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), 0 0 16px var(--cfx-glow-2);
+  color: #f8fafc;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  animation: cfxToastIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cfx-stats-toast.cfx-light {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+@keyframes cfxToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cfx-stats-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.cfx-stats-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.cfx-stats-close {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: #94a3b8;
+  font-size: 15px;
+  line-height: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.cfx-stats-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.cfx-stats-toast.cfx-light .cfx-stats-close:hover {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+}
+
+.cfx-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.cfx-stat-box {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.cfx-stats-toast.cfx-light .cfx-stat-box {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.cfx-stat-label {
+  font-size: 10.5px;
+  color: #94a3b8;
+  margin-bottom: 2px;
+}
+
+.cfx-stats-toast.cfx-light .cfx-stat-label {
+  color: #475569;
+}
+
+.cfx-stat-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.cfx-stats-toast.cfx-light .cfx-stat-value {
+  color: #0f172a;
+}
+
+.cfx-stat-sub {
+  font-size: 10px;
+  color: #cbd5e1;
+  margin-top: 1px;
+}
+
+.cfx-stats-toast.cfx-light .cfx-stat-sub {
+  color: #64748b;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cfx-aurora,
+  .cfx-aurora-ribbon,
+  .cfx-shimmer,
   .cfx-bulb-a,
   .cfx-bulb-b,
   .cfx-twinkle-a,
   .cfx-twinkle-b,
-  .cfx-sleigh.cfx-flying {
+  .cfx-sleigh.cfx-flying,
+  .cfx-stats-toast {
     animation: none !important;
   }
 }
