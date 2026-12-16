@@ -260,38 +260,76 @@
     ctx.restore();
   }
 
-  function drawTreeProp(ctx, x, y) {
+  function drawTreeProp(ctx, x, y, tier = 3) {
     ctx.save();
+    const scale = 0.92 + tier * 0.14;
     ctx.translate(x, y);
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.42)';
-    ctx.beginPath(); ctx.ellipse(14, 31.5, 8.2, 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.scale(scale, scale);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.44)';
+    ctx.beginPath(); ctx.ellipse(16, 33.5, 10, 2, 0, 0, Math.PI * 2); ctx.fill();
     // Trunk
     ctx.fillStyle = '#78350f';
-    roundRectPath(ctx, 12, 27.5, 4, 3.8, 0.6); ctx.fill();
-    // Foliage tiers
-    const tiers = [
-      [[14, 18], [3.5, 27.5], [24.5, 27.5], '#15803d'],
-      [[14, 12.5], [5.5, 22], [22.5, 22], '#166534'],
-      [[14, 7], [7.5, 15.5], [20.5, 15.5], '#14532d']
-    ];
+    roundRectPath(ctx, 13.8, 28.5, 4.4, 4.5, 0.7); ctx.fill();
+    // Foliage tiers (3 or 4 tiers depending on evolution)
+    const tiers = tier >= 4
+      ? [
+          [[16, 20], [3, 29.5], [29, 29.5], '#16a34a'],
+          [[16, 15], [5, 24.5], [27, 24.5], '#15803d'],
+          [[16, 10.5], [7.5, 19], [24.5, 19], '#166534'],
+          [[16, 6.5], [10, 14], [22, 14], '#14532d']
+        ]
+      : [
+          [[16, 18], [4.5, 29], [27.5, 29], '#15803d'],
+          [[16, 12.5], [6.5, 22.5], [25.5, 22.5], '#166534'],
+          [[16, 7.5], [9, 16], [23, 16], '#14532d']
+        ];
     for (const [p1, p2, p3, col] of tiers) {
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath(); ctx.fill();
     }
-    // Star
-    drawStar5(ctx, 14, 4.8, 4.2, 1.8, '#fde047');
-    // Lights
-    const lights = [[12, 13.5, '#fde047'], [16.5, 17.5, '#fb7185'], [10, 20.5, '#38bdf8'], [17.5, 24, '#fde047'], [12.5, 25, '#fb7185']];
-    for (const [lx, ly, col] of lights) {
+    // Royal golden garland on tier 4 & 5
+    if (tier >= 4) {
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(9.5, 17); ctx.quadraticCurveTo(16, 20.5, 22.5, 16.8);
+      ctx.moveTo(7, 23.5); ctx.quadraticCurveTo(16, 27.5, 25, 23.2);
+      ctx.stroke();
+    }
+    // Star (with glowing aura on tier 4 & 5)
+    if (tier >= 4) {
+      ctx.save();
+      ctx.shadowColor = '#fde047';
+      ctx.shadowBlur = tier >= 5 ? 10 : 6;
+      drawStar5(ctx, 16, 4.8, tier >= 5 ? 4.8 : 4.2, 2, '#fde047');
+      ctx.restore();
+    } else {
+      drawStar5(ctx, 16, 5.2, 3.8, 1.7, '#fde047');
+    }
+    // Twinkling lights
+    const lights = [
+      [13.5, 13.5, '#fde047'], [18.5, 17.5, '#fb7185'],
+      [11, 21.5, '#38bdf8'], [20, 25, '#fde047'],
+      [14, 26.5, '#fb7185'], [22.5, 27, '#38bdf8']
+    ];
+    for (let i = 0; i < Math.min(lights.length, tier + 2); i++) {
+      const [lx, ly, col] = lights[i];
       ctx.shadowColor = col; ctx.shadowBlur = 4;
       ctx.fillStyle = col;
-      ctx.beginPath(); ctx.arc(lx, ly, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(lx, ly, 1.25, 0, Math.PI * 2); ctx.fill();
     }
     ctx.shadowBlur = 0;
-    // Tiny gift beside tree
-    ctx.fillStyle = '#0f766e'; roundRectPath(ctx, 21, 25.5, 7, 5.5, 1); ctx.fill();
-    ctx.fillStyle = '#14b8a6'; roundRectPath(ctx, 20.4, 24.5, 8.2, 1.8, 0.6); ctx.fill();
-    ctx.fillStyle = '#fde68a'; ctx.fillRect(24, 24.5, 1.2, 6.5);
+    // Gifts scaled by tier
+    if (tier >= 3) {
+      ctx.fillStyle = '#0d9488'; roundRectPath(ctx, 23, 26.5, 7, 5.5, 1); ctx.fill();
+      ctx.fillStyle = '#2dd4bf'; roundRectPath(ctx, 22.4, 25.5, 8.2, 1.8, 0.6); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(26, 25.5, 1.2, 6.5);
+    }
+    if (tier >= 4) {
+      ctx.fillStyle = '#dc2626'; roundRectPath(ctx, 3, 27, 6.5, 5, 1); ctx.fill();
+      ctx.fillStyle = '#ef4444'; roundRectPath(ctx, 2.5, 26, 7.5, 1.6, 0.6); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(5.7, 26, 1.1, 6);
+    }
     ctx.restore();
   }
 
@@ -539,8 +577,10 @@
       ctx.closePath();
       ctx.fill();
 
-      drawSnowmanProp(ctx, 26, H - 36);
-      drawTreeProp(ctx, 58, H - 38);
+      const treeTier = root.NoelSVGs.getTreeTier(stats.totalContributions);
+      const treeH = Math.round(34 * (0.92 + treeTier.tier * 0.14));
+      drawSnowmanProp(ctx, 22, H - 36);
+      drawTreeProp(ctx, 56, H - treeH - 3, treeTier.tier);
       drawGiftPileProp(ctx, W - 64, H - 28);
     }
 

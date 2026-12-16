@@ -243,15 +243,16 @@
   box-shadow: 0 0 10px rgba(253, 224, 71, 0.92) !important;
 }
 
-/* Sleek, Thinner Bottom Snowbank + Pure Scenic Props (no UI chrome inside card) */
+/* Sleek Bottom Snowbank + Pure Scenic Props (taller evolving tree rises cleanly from snow) */
 .cfx-diorama-footer {
   position: relative;
-  height: 32px;
+  height: 44px;
   margin-top: 2px;
   padding: 0 16px 2px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  overflow: visible;
   z-index: 6;
 }
 
@@ -326,6 +327,15 @@
 
 .cfx-twinkle-b {
   animation: cfxTwinkle 2.7s ease-in-out 0.8s infinite;
+}
+
+@keyframes cfxStarHalo {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.cfx-star-halo {
+  animation: cfxStarHalo 2.6s ease-in-out infinite;
 }
 
 /* External Controls Bar (placed cleanly OUTSIDE the contribution card, never overlaps commits or snowbank) */
@@ -533,6 +543,43 @@
 
 .cfx-stats-toast.cfx-light .cfx-stat-sub {
   color: #64748b;
+}
+
+.cfx-stats-tier-banner {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(20, 184, 166, 0.16) 0%, rgba(253, 224, 71, 0.1) 100%);
+  border: 1px solid rgba(94, 234, 212, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cfx-stats-toast.cfx-light .cfx-stats-tier-banner {
+  background: linear-gradient(90deg, rgba(20, 184, 166, 0.12) 0%, rgba(245, 158, 11, 0.1) 100%);
+  border-color: rgba(13, 148, 136, 0.25);
+}
+
+.cfx-tier-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5eead4;
+}
+
+.cfx-stats-toast.cfx-light .cfx-tier-name {
+  color: #0f766e;
+}
+
+.cfx-tier-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.cfx-stats-toast.cfx-light .cfx-tier-meta {
+  color: #475569;
 }
 
 @media (prefers-reduced-motion: reduce) {

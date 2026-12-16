@@ -123,6 +123,10 @@
     const peakSub = stats.peakDay ? stats.peakDay.dateLabel : `${stats.activeDays} ngày hoạt động`;
     const streakVal = `${stats.longestStreak} ngày`;
     const streakSub = `Tổng ${stats.totalContributions.toLocaleString()} commits`;
+    const treeTier = root.NoelSVGs.getTreeTier(stats.totalContributions);
+    const tierHint = treeTier.nextAt
+      ? `Cấp ${treeTier.tier}/5 · còn ${Math.max(0, treeTier.nextAt - stats.totalContributions)}`
+      : `Cấp 5/5 · Đỉnh cao`;
 
     const toast = document.createElement('div');
     toast.className = `cfx-stats-toast cfx-injected ${isLightMode ? 'cfx-light' : ''}`;
@@ -152,6 +156,10 @@
           <div class="cfx-stat-value">${streakVal}</div>
           <div class="cfx-stat-sub">${streakSub}</div>
         </div>
+      </div>
+      <div class="cfx-stats-tier-banner">
+        <span class="cfx-tier-name">${treeTier.name}</span>
+        <span class="cfx-tier-meta">${tierHint}</span>
       </div>
     `;
 
@@ -301,6 +309,10 @@
       }
 
       const treeWasOff = footer.querySelector('.cfx-tree-btn.cfx-lights-off') !== null;
+      const stats = root.StatsParser ? root.StatsParser.parseGraphStats(stage) : { totalContributions: 250 };
+      const treeTier = svgs.getTreeTier(stats.totalContributions);
+      const treeSvg = svgs.buildChristmasTree(treeTier.tier);
+      const treeTooltip = `CommitFX: ${treeTier.name} (Cấp ${treeTier.tier}/5 · ${stats.totalContributions.toLocaleString()} commits) — Click bật/tắt đèn`;
 
       footer.innerHTML = `
         ${svgs.buildSnowbank(isLightMode)}
@@ -308,8 +320,8 @@
           <button type="button" class="cfx-prop-btn cfx-snowman-btn" title="CommitFX: Click để người tuyết tung tuyết!" aria-label="Người tuyết tương tác">
             ${svgs.SNOWMAN}
           </button>
-          <button type="button" class="cfx-prop-btn cfx-tree-btn ${treeWasOff ? 'cfx-lights-off' : ''}" title="CommitFX: Click để bật hoặc tắt đèn cây thông" aria-label="Cây thông Noel">
-            ${svgs.CHRISTMAS_TREE}
+          <button type="button" class="cfx-prop-btn cfx-tree-btn ${treeWasOff ? 'cfx-lights-off' : ''}" title="${treeTooltip}" aria-label="${treeTier.name}">
+            ${treeSvg}
           </button>
         </div>
         <div class="cfx-props-group">
