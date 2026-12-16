@@ -5,6 +5,19 @@ All notable changes to **CommitFX** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-16
+
+### Added
+- **Animated 2-Ribbon Aurora Borealis** synced to each preset's winter palette (with a dedicated popup toggle).
+- **Interactive Holiday Stats Badge** (Glassmorphism): click the bottom-right gift pile to view real peak commit day, longest streak, and yearly total parsed directly from the GitHub DOM.
+- **2x Retina PNG Snapshot Exporter** directly in the popup (`commitfx-<username>-<year>.png` with `@username`, contribution count, aurora, lights, cells, snowfall, and diorama props).
+- **Subtle night starfield** and staggered `Lv4` cell shimmer.
+
+### Changed
+- Upgraded heavy snowfall density (~186 flakes across 3 layers with soft snow halos).
+- Boosted luminance, glass specular highlights, and glow across `Lv1–Lv4` on all 3 Noel presets.
+- Moved `Tuần lộc / Tạm dừng` quick controls cleanly outside the contribution card and added a balanced Gift Pile on the right side of the bottom snowbank.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
