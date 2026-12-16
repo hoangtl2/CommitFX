@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#132a2e"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="20" y1="42" x2="108" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+    <linearGradient id="box" x1="26" y1="62" x2="102" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#115e59"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded Dark OLED Tile -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="#334155" stroke-width="4"/>
+  <!-- Subtle background snow dots -->
+  <circle cx="28" cy="28" r="3" fill="#e0f2fe" opacity="0.7"/>
+  <circle cx="102" cy="30" r="2.5" fill="#e0f2fe" opacity="0.55"/>
+  <circle cx="96" cy="96" r="2" fill="#fde68a" opacity="0.75"/>
+  <!-- Bow loops -->
+  <path d="M64 46 C44 18 26 36 48 48 Z" fill="#fef08a"/>
+  <path d="M64 46 C84 18 102 36 80 48 Z" fill="#fef08a"/>
+  <!-- Gift body -->
+  <rect x="28" y="60" width="72" height="44" rx="8" fill="url(#box)"/>
+  <!-- Gift lid -->
+  <rect x="22" y="44" width="84" height="20" rx="6" fill="url(#lid)"/>
+  <!-- Shadow under lid -->
+  <rect x="28" y="64" width="72" height="5" fill="#000000" opacity="0.25"/>
+  <!-- Vertical champagne ribbon -->
+  <rect x="57" y="44" width="14" height="60" fill="#fde68a"/>
+  <!-- Bow knot -->
+  <circle cx="64" cy="46" r="6" fill="#f59e0b"/>
+</svg>

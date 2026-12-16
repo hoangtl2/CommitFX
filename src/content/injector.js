@@ -1,0 +1,325 @@
+(() => {
+  const root = (window.CommitFX = window.CommitFX || {});
+
+  let settings = { ...root.DEFAULT_SETTINGS };
+  let activeStage = null;
+  let snowEngine = null;
+  let cellClickHandler = null;
+  let observer = null;
+  let mountTimer = null;
+
+  function detectLightMode() {
+    const html = document.documentElement;
+    const mode = html.getAttribute('data-color-mode');
+    if (mode === 'light') return true;
+    if (mode === 'dark') return false;
+    // 'auto' mode: inspect system preference or computed body background luminance
+    if (mode === 'auto') {
+      return window.matchMedia('(prefers-color-scheme: light)').matches;
+    }
+    const bg = getComputedStyle(document.body).backgroundColor;
+    const match = bg && bg.match(/\d+/g);
+    if (!match || match.length < 3) return false;
+    const [r, g, b] = match.map(Number);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.6;
+  }
+
+  function findGraphStageElement() {
+    const calendarGraph = document.querySelector('.js-calendar-graph');
+    if (!calendarGraph) return null;
+    // Prefer GitHub's outer bordered graph card so snow & lights align neatly with card edges
+    const card =
+      calendarGraph.closest('.graph-before-activity-overview') ||
+      calendarGraph.parentElement;
+    return card || calendarGraph;
+  }
+
+  function clearCssVars(el) {
+    const vars = [
+      '--cfx-stage-bg',
+      '--cfx-bg-0',
+      '--cfx-bg-1',
+      '--cfx-bg-2',
+      '--cfx-bg-3',
+      '--cfx-bg-4',
+      '--cfx-glow-3',
+      '--cfx-glow-4',
+      '--cfx-img-3',
+      '--cfx-img-4',
+      '--cfx-img-xmas'
+    ];
+    for (const v of vars) {
+      el.style.removeProperty(v);
+    }
+  }
+
+  function teardown() {
+    if (snowEngine) {
+      snowEngine.destroy();
+      snowEngine = null;
+    }
+    if (activeStage) {
+      if (cellClickHandler) {
+        activeStage.removeEventListener('click', cellClickHandler);
+        cellClickHandler = null;
+      }
+      activeStage.querySelectorAll('.cfx-injected').forEach((node) => node.remove());
+      activeStage.classList.remove('cfx-stage', 'cfx-paused', 'cfx-no-lights', 'cfx-no-diorama');
+      clearCssVars(activeStage);
+      activeStage = null;
+    }
+  }
+
+  function getActivePreset() {
+    return root.ThemeRegistry.getPreset(settings.theme, settings.preset);
+  }
+
+  function applyThemeVars(stage, preset, isLightMode) {
+    const palette = isLightMode ? preset.light : preset.dark;
+    stage.style.setProperty('--cfx-stage-bg', palette.stageBg);
+    stage.style.setProperty('--cfx-bg-0', palette.levels[0]);
+    stage.style.setProperty('--cfx-bg-1', palette.levels[1]);
+    stage.style.setProperty('--cfx-bg-2', palette.levels[2]);
+    stage.style.setProperty('--cfx-bg-3', palette.levels[3]);
+    stage.style.setProperty('--cfx-bg-4', palette.levels[4]);
+    stage.style.setProperty('--cfx-glow-3', palette.glow3);
+    stage.style.setProperty('--cfx-glow-4', palette.glow4);
+    stage.style.setProperty('--cfx-img-3', preset.lv3Bg);
+    stage.style.setProperty('--cfx-img-4', preset.lv4Bg);
+    stage.style.setProperty('--cfx-img-xmas', preset.xmasBg);
+  }
+
+  function triggerSleigh() {
+    if (!activeStage) return;
+    const sleigh = activeStage.querySelector('.cfx-sleigh');
+    if (!sleigh) return;
+    sleigh.classList.remove('cfx-flying');
+    void sleigh.offsetWidth;
+    sleigh.classList.add('cfx-flying');
+  }
+
+  function renderStageContents(stage) {
+    const theme = root.ThemeRegistry.get(settings.theme);
+    const preset = getActivePreset();
+    if (!theme || !preset) return;
+
+    const svgs = theme.svgs;
+    const isLightMode = detectLightMode();
+
+    stage.classList.add('cfx-stage');
+    stage.classList.toggle('cfx-paused', Boolean(settings.paused));
+    stage.classList.toggle('cfx-no-lights', !settings.showLights);
+    stage.classList.toggle('cfx-no-diorama', !settings.showDiorama);
+    applyThemeVars(stage, preset, isLightMode);
+
+    // 1. Roofline fairy lights + snow overhang
+    let roofline = stage.querySelector('.cfx-roofline');
+    if (settings.showLights) {
+      if (!roofline) {
+        roofline = document.createElement('div');
+        roofline.className = 'cfx-roofline cfx-injected';
+        stage.prepend(roofline);
+      }
+      roofline.innerHTML = svgs.buildRoofline(preset.bulbs, isLightMode);
+    } else if (roofline) {
+      roofline.remove();
+    }
+
+    // 2. Reindeer sleigh container
+    let sleigh = stage.querySelector('.cfx-sleigh');
+    if (!sleigh) {
+      sleigh = document.createElement('div');
+      sleigh.className = 'cfx-sleigh cfx-injected';
+      sleigh.innerHTML = svgs.SLEIGH;
+      stage.appendChild(sleigh);
+    }
+
+    // 3. Snow & burst particles canvas
+    let canvas = stage.querySelector('.cfx-snow-canvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.className = 'cfx-snow-canvas cfx-injected';
+      canvas.setAttribute('aria-hidden', 'true');
+      stage.appendChild(canvas);
+    }
+
+    if (!snowEngine) {
+      snowEngine = new root.SnowEngine(canvas, stage, {
+        density: settings.snowDensity,
+        paused: settings.paused,
+        isLightMode
+      });
+    } else {
+      snowEngine.updateConfig({
+        density: settings.snowDensity,
+        paused: settings.paused,
+        isLightMode
+      });
+    }
+
+    // 4. Sleek bottom snowbank + interactive Snowman, Tree, and quick controls
+    let footer = stage.querySelector('.cfx-diorama-footer');
+    if (settings.showDiorama) {
+      if (!footer) {
+        footer = document.createElement('div');
+        footer.className = 'cfx-diorama-footer cfx-injected';
+        stage.appendChild(footer);
+      }
+
+      const treeWasOff = footer.querySelector('.cfx-tree-btn.cfx-lights-off') !== null;
+
+      footer.innerHTML = `
+        ${svgs.buildSnowbank(isLightMode)}
+        <div class="cfx-props-group">
+          <button type="button" class="cfx-prop-btn cfx-snowman-btn" title="CommitFX: Click để người tuyết tung tuyết!" aria-label="Người tuyết tương tác">
+            ${svgs.SNOWMAN}
+          </button>
+          <button type="button" class="cfx-prop-btn cfx-tree-btn ${treeWasOff ? 'cfx-lights-off' : ''}" title="CommitFX: Click để bật hoặc tắt đèn cây thông" aria-label="Cây thông Noel">
+            ${svgs.CHRISTMAS_TREE}
+          </button>
+        </div>
+        <div class="cfx-stage-controls">
+          <button type="button" class="cfx-ctrl-btn cfx-sleigh-trigger" title="Gọi xe tuần lộc bay ngang">
+            Tuần lộc
+          </button>
+          <span class="cfx-ctrl-sep" aria-hidden="true"></span>
+          <button type="button" class="cfx-ctrl-btn cfx-pause-trigger" aria-pressed="${settings.paused ? 'true' : 'false'}">
+            ${settings.paused ? 'Tiếp tục' : 'Tạm dừng'}
+          </button>
+        </div>
+      `;
+
+      const snowmanBtn = footer.querySelector('.cfx-snowman-btn');
+      snowmanBtn.addEventListener('click', () => {
+        snowmanBtn.classList.add('cfx-hop');
+        setTimeout(() => snowmanBtn.classList.remove('cfx-hop'), 260);
+        if (snowEngine) {
+          const sRect = stage.getBoundingClientRect();
+          const bRect = snowmanBtn.getBoundingClientRect();
+          snowEngine.spawnBurst(
+            bRect.left - sRect.left + bRect.width / 2,
+            bRect.top - sRect.top + 8,
+            preset.burstColors,
+            18
+          );
+        }
+      });
+
+      const treeBtn = footer.querySelector('.cfx-tree-btn');
+      treeBtn.addEventListener('click', () => {
+        treeBtn.classList.toggle('cfx-lights-off');
+      });
+
+      footer.querySelector('.cfx-sleigh-trigger').addEventListener('click', triggerSleigh);
+      footer.querySelector('.cfx-pause-trigger').addEventListener('click', () => {
+        const nextPaused = !settings.paused;
+        settings.paused = nextPaused;
+        root.Storage.saveSettings({ paused: nextPaused });
+        renderStageContents(stage);
+      });
+    } else if (footer) {
+      footer.remove();
+    }
+
+    // 5. Click burst on contribution cells
+    if (!cellClickHandler) {
+      cellClickHandler = (event) => {
+        if (!settings.showClickBurst || !snowEngine) return;
+        const cell = event.target.closest('.ContributionCalendar-day');
+        if (!cell) return;
+        const level = Number(cell.getAttribute('data-level') || '0');
+        const sRect = stage.getBoundingClientRect();
+        const cRect = cell.getBoundingClientRect();
+        const currentPreset = getActivePreset();
+        snowEngine.spawnBurst(
+          cRect.left - sRect.left + cRect.width / 2,
+          cRect.top - sRect.top + cRect.height / 2,
+          currentPreset ? currentPreset.burstColors : null,
+          level >= 4 ? 22 : level >= 3 ? 14 : 8
+        );
+      };
+      stage.addEventListener('click', cellClickHandler);
+    }
+  }
+
+  function mountOrUpdate() {
+    if (!settings.enabled) {
+      teardown();
+      return;
+    }
+
+    const stage = findGraphStageElement();
+    if (!stage) {
+      teardown();
+      return;
+    }
+
+    if (activeStage && activeStage !== stage) {
+      teardown();
+    }
+
+    activeStage = stage;
+    renderStageContents(stage);
+  }
+
+  function scheduleMount() {
+    clearTimeout(mountTimer);
+    mountTimer = setTimeout(mountOrUpdate, 120);
+  }
+
+  function startObservers() {
+    // Handle GitHub Turbo SPA navigation and dynamic year-switching <include-fragment>
+    document.addEventListener('turbo:load', scheduleMount);
+    document.addEventListener('turbo:render', scheduleMount);
+    document.addEventListener('turbo:frame-load', scheduleMount);
+
+    // Watch DOM for lazy-loaded contribution graphs & GitHub Dark/Light theme switches
+    observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === 'attributes' && m.target === document.documentElement) {
+          scheduleMount();
+          return;
+        }
+        if (m.addedNodes && m.addedNodes.length > 0) {
+          for (const node of m.addedNodes) {
+            if (node.nodeType === 1 && (node.matches?.('.js-calendar-graph, .ContributionCalendar-grid') || node.querySelector?.('.js-calendar-graph'))) {
+              scheduleMount();
+              return;
+            }
+          }
+        }
+      }
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-color-mode', 'data-dark-theme', 'data-light-theme']
+    });
+  }
+
+  function listenMessages() {
+    const api = root.API;
+    if (!api || !api.runtime || !api.runtime.onMessage) return;
+    api.runtime.onMessage.addListener((message) => {
+      if (!message || !message.type) return;
+      if (message.type === 'COMMITFX_TRIGGER_SLEIGH') {
+        triggerSleigh();
+      }
+    });
+  }
+
+  async function init() {
+    settings = await root.Storage.getSettings();
+    root.Storage.onSettingsChanged((updated) => {
+      settings = { ...settings, ...updated };
+      mountOrUpdate();
+    });
+    listenMessages();
+    startObservers();
+    mountOrUpdate();
+  }
+
+  init();
+})();

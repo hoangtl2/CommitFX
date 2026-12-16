@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CommitFX</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <img src="../../assets/icons/icon-48.png" alt="CommitFX" class="brand-icon" width="26" height="26" />
+        <div class="brand-text">
+          <div class="brand-row">
+            <h1 class="brand-name">CommitFX</h1>
+            <span class="badge">Noel v0.1</span>
+          </div>
+          <p class="brand-sub">GitHub Contribution FX</p>
+        </div>
+      </div>
+
+      <label class="switch" title="Bật / tắt CommitFX trên GitHub">
+        <input type="checkbox" id="toggleEnabled" aria-label="Bật CommitFX" />
+        <span class="switch-track"></span>
+      </label>
+    </header>
+
+    <!-- Live Mini Preview -->
+    <section class="preview-stage" id="previewStage" aria-label="Xem trước bảng contribution">
+      <div class="preview-roofline" id="previewRoofline"></div>
+      <canvas class="preview-canvas" id="previewCanvas" aria-hidden="true"></canvas>
+      <div class="preview-grid" id="previewGrid"></div>
+      <div class="preview-snowbank" id="previewSnowbank"></div>
+    </section>
+
+    <!-- Preset Selector -->
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Noel Presets</h2>
+        <span class="section-meta" id="presetCount">3 kiểu</span>
+      </div>
+      <div class="preset-list" id="presetList" role="radiogroup" aria-label="Chọn preset Noel"></div>
+    </section>
+
+    <!-- Snow Density -->
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Tuyết rơi</h2>
+      </div>
+      <div class="segmented" id="snowSegmented" role="radiogroup" aria-label="Mật độ tuyết rơi">
+        <button type="button" class="seg-btn" data-density="off" role="radio" aria-checked="false">Tắt</button>
+        <button type="button" class="seg-btn" data-density="light" role="radio" aria-checked="false">Nhẹ</button>
+        <button type="button" class="seg-btn" data-density="heavy" role="radio" aria-checked="true">Dày</button>
+      </div>
+    </section>
+
+    <!-- Feature Toggles -->
+    <section class="section toggles-card">
+      <label class="toggle-row">
+        <span class="toggle-label">Dây đèn &amp; tuyết mép trên</span>
+        <input type="checkbox" id="toggleLights" class="mini-check" />
+      </label>
+      <label class="toggle-row">
+        <span class="toggle-label">Đồi tuyết, Người tuyết &amp; Cây thông</span>
+        <input type="checkbox" id="toggleDiorama" class="mini-check" />
+      </label>
+      <label class="toggle-row">
+        <span class="toggle-label">Bắn hạt khi click ô commit</span>
+        <input type="checkbox" id="toggleBurst" class="mini-check" />
+      </label>
+    </section>
+
+    <!-- Footer Actions -->
+    <footer class="footer-actions">
+      <button type="button" id="btnSleigh" class="action-btn action-primary">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2 11.5H12.5C13.8 11.5 14.5 10.6 14.5 9.5M3.5 9.5H11L12 7.5H10.2L9.5 8.5H4.5L3.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="6.5" cy="5.5" r="1.4" fill="currentColor"/>
+        </svg>
+        <span>Gọi Tuần lộc</span>
+      </button>
+      <button type="button" id="btnPause" class="action-btn action-secondary">
+        <span id="pauseLabel">Tạm dừng</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Shared & Theme scripts (same single source of truth as content scripts) -->
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/theme-registry.js"></script>
+  <script src="../themes/noel/svgs.js"></script>
+  <script src="../themes/noel/presets.js"></script>
+  <script src="../themes/noel/index.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+/* CommitFX — Scoped styles for GitHub Contribution Graph (Noel Edition) */
+
+.cfx-stage {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 10px !important;
+  background: var(--cfx-stage-bg) !important;
+  padding-top: 22px !important;
+  padding-bottom: 0 !important;
+  transition: background 260ms ease !important;
+}
+
+.cfx-stage.cfx-no-lights {
+  padding-top: 10px !important;
+}
+
+.cfx-stage.cfx-no-diorama {
+  padding-bottom: 10px !important;
+}
+
+/* Keep GitHub's graph wrapper cleanly layered between background and snow canvas */
+.cfx-stage .js-calendar-graph {
+  position: relative;
+  z-index: 2;
+}
+
+/* Top Roofline: Snow overhang + Fairy Lights */
+.cfx-roofline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.cfx-roofline-svg {
+  width: 100%;
+  height: 22px;
+  display: block;
+}
+
+@keyframes cfxBulbPulseA {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+  50% {
+    opacity: 0.4;
+    filter: drop-shadow(0 0 1px currentColor);
+  }
+}
+
+@keyframes cfxBulbPulseB {
+  0%, 100% {
+    opacity: 0.4;
+    filter: drop-shadow(0 0 1px currentColor);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+}
+
+.cfx-bulb-a {
+  animation: cfxBulbPulseA 3.4s ease-in-out infinite;
+}
+
+.cfx-bulb-b {
+  animation: cfxBulbPulseB 3.4s ease-in-out infinite;
+}
+
+/* Reindeer Sleigh Easter Egg */
+.cfx-sleigh {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  pointer-events: none;
+  z-index: 9;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@keyframes cfxSleighFly {
+  0% {
+    transform: translateX(-70px) translateY(2px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(48vw) translateY(-5px);
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(100% + 920px)) translateY(2px);
+    opacity: 0;
+  }
+}
+
+.cfx-sleigh.cfx-flying {
+  animation: cfxSleighFly 4.2s linear forwards;
+}
+
+/* Snow + Particle Burst Canvas (never blocks GitHub tooltips or clicks) */
+.cfx-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* Harmonious Contribution Cell Overrides (preserves GitHub <td> DOM & tooltips) */
+.cfx-stage .ContributionCalendar-day {
+  border-radius: 2.5px !important;
+  outline-color: rgba(255, 255, 255, 0.06) !important;
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1), filter 170ms ease !important;
+}
+
+.cfx-stage td.ContributionCalendar-day:hover {
+  transform: scale(1.42);
+  position: relative;
+  z-index: 15;
+  filter: brightness(1.16);
+}
+
+.cfx-stage .ContributionCalendar-day[data-level="0"] {
+  background-color: var(--cfx-bg-0) !important;
+  fill: var(--cfx-bg-0) !important;
+  box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.2) !important;
+}
+
+.cfx-stage .ContributionCalendar-day[data-level="1"] {
+  background-color: var(--cfx-bg-1) !important;
+  fill: var(--cfx-bg-1) !important;
+}
+
+.cfx-stage .ContributionCalendar-day[data-level="2"] {
+  background-color: var(--cfx-bg-2) !important;
+  fill: var(--cfx-bg-2) !important;
+}
+
+.cfx-stage .ContributionCalendar-day[data-level="3"] {
+  background-color: var(--cfx-bg-3) !important;
+  fill: var(--cfx-bg-3) !important;
+  background-image: var(--cfx-img-3) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 6px var(--cfx-glow-3) !important;
+}
+
+.cfx-stage .ContributionCalendar-day[data-level="4"] {
+  background-color: var(--cfx-bg-4) !important;
+  fill: var(--cfx-bg-4) !important;
+  background-image: var(--cfx-img-4) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 7px var(--cfx-glow-4) !important;
+  outline: none !important;
+}
+
+/* Special Christmas Eve & Christmas Day star highlight (only when day has commits) */
+.cfx-stage .ContributionCalendar-day[data-date$="-12-24"]:not([data-level="0"]),
+.cfx-stage .ContributionCalendar-day[data-date$="-12-25"]:not([data-level="0"]) {
+  background-color: #14532d !important;
+  fill: #14532d !important;
+  background-image: var(--cfx-img-xmas) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 8px rgba(253, 224, 71, 0.85) !important;
+}
+
+/* Sleek, Thinner Bottom Snowbank + Interactive Props */
+.cfx-diorama-footer {
+  position: relative;
+  height: 34px;
+  margin-top: 2px;
+  padding: 0 14px 3px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  z-index: 6;
+}
+
+.cfx-snowbank-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 30px;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cfx-props-group {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 8px;
+  transform: translateY(2px);
+}
+
+.cfx-prop-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  line-height: 0;
+  cursor: pointer;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: bottom center;
+}
+
+.cfx-prop-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.cfx-snowman-btn:hover {
+  transform: translateY(-2px) rotate(-4deg) scale(1.08);
+}
+
+.cfx-snowman-btn.cfx-hop {
+  transform: translateY(-7px) rotate(6deg) scale(1.14);
+}
+
+.cfx-tree-btn:hover {
+  transform: scale(1.09);
+}
+
+.cfx-tree-btn.cfx-lights-off .cfx-tree-lights {
+  opacity: 0.14;
+}
+
+@keyframes cfxTwinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.cfx-twinkle-a {
+  animation: cfxTwinkle 2.2s ease-in-out infinite;
+}
+
+.cfx-twinkle-b {
+  animation: cfxTwinkle 2.8s ease-in-out 0.9s infinite;
+}
+
+/* Inline quick action pill on right of snowbank */
+.cfx-stage-controls {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(71, 85, 105, 0.7);
+  border-radius: 999px;
+  padding: 2px 6px;
+  margin-bottom: 3px;
+}
+
+.cfx-ctrl-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: #cbd5e1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.2;
+  padding: 2px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.cfx-ctrl-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.cfx-ctrl-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 1px;
+}
+
+.cfx-ctrl-sep {
+  width: 1px;
+  height: 10px;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+/* Pause & Reduced Motion States */
+.cfx-stage.cfx-paused .cfx-bulb-a,
+.cfx-stage.cfx-paused .cfx-bulb-b,
+.cfx-stage.cfx-paused .cfx-twinkle-a,
+.cfx-stage.cfx-paused .cfx-twinkle-b {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfx-bulb-a,
+  .cfx-bulb-b,
+  .cfx-twinkle-a,
+  .cfx-twinkle-b,
+  .cfx-sleigh.cfx-flying {
+    animation: none !important;
+  }
+}

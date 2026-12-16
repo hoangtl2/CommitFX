@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "CommitFX",
+  "version": "0.1.0",
+  "description": "Transform your GitHub contribution graph with seasonal themes, animated snow, crafted commit cells, and interactive diorama effects.",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "CommitFX",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "48": "assets/icons/icon-48.png"
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://github.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/*"
+      ],
+      "css": [
+        "src/content/styles.css"
+      ],
+      "js": [
+        "src/shared/storage.js",
+        "src/shared/theme-registry.js",
+        "src/themes/noel/svgs.js",
+        "src/themes/noel/presets.js",
+        "src/themes/noel/index.js",
+        "src/content/snow-engine.js",
+        "src/content/injector.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "commitfx@hoangtl2.github.io",
+      "strict_min_version": "109.0"
+    }
+  }
+}

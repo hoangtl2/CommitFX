@@ -1,0 +1,18 @@
+# Build outputs & packaged extensions
+dist/
+*.xpi
+*.zip
+*.crx
+*.pem
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temp
+*.log
+tmp/
