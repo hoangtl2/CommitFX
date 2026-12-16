@@ -328,11 +328,11 @@
       if (this.reducedMotion) return;
       const h = this.height || 200;
       this.dragon = {
-        x: -90,
-        baseY: Math.max(54, h * 0.36),
-        speed: 3.35,
+        x: -110,
+        baseY: Math.max(60, h * 0.4),
+        speed: 3.6,
         phase: 0,
-        segments: 16
+        segments: 26
       };
       this._syncLoop();
     }
@@ -628,105 +628,435 @@
       ctx.restore();
     }
 
+    _drawDragonClaw(ctx, x, y, angle, reachForward) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const dir = reachForward ? 1 : -1;
+      // Crimson elbow flame tuft
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(0, 3);
+      ctx.lineTo(-dir * 9, 10);
+      ctx.lineTo(-dir * 3, 12);
+      ctx.lineTo(-dir * 7, 17);
+      ctx.lineTo(dir * 2, 11);
+      ctx.closePath();
+      ctx.fill();
+
+      // Muscular golden leg & forearm
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 5.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.lineTo(dir * 5, 11);
+      ctx.lineTo(dir * 13, 14);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.lineTo(dir * 5, 11);
+      ctx.lineTo(dir * 13, 14);
+      ctx.stroke();
+
+      // 4 sharp ivory dragon talons
+      ctx.strokeStyle = '#fef9c3';
+      ctx.lineWidth = 1.45;
+      const talons = [
+        [dir * 18, 10],
+        [dir * 19.5, 14.2],
+        [dir * 17.5, 18.2],
+        [dir * 12, 19.2]
+      ];
+      for (const [tx, ty] of talons) {
+        ctx.beginPath();
+        ctx.moveTo(dir * 13, 14);
+        ctx.quadraticCurveTo(dir * 16.5, (14 + ty) / 2, tx, ty);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    _drawDragonHead(ctx, hx, hy, angle, phase) {
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(angle);
+
+      // 1. Blazing multi-tongue crimson & gold mane streaming behind crown
+      const wave = Math.sin(phase * 1.6) * 2.4;
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(-4, -8);
+      ctx.quadraticCurveTo(-18, -18 + wave, -28, -12 + wave);
+      ctx.quadraticCurveTo(-17, -9, -25, -4 - wave * 0.6);
+      ctx.quadraticCurveTo(-16, -2, -26, 4 + wave * 0.7);
+      ctx.quadraticCurveTo(-16, 6, -22, 12 - wave * 0.5);
+      ctx.lineTo(-4, 7);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(-3, -6);
+      ctx.quadraticCurveTo(-14, -14 + wave, -22, -9 + wave);
+      ctx.quadraticCurveTo(-13, -5, -19, 1 - wave * 0.5);
+      ctx.quadraticCurveTo(-12, 5, -17, 9 - wave * 0.4);
+      ctx.lineTo(-3, 5);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Twin branched majestic ivory-gold antler horns sweeping backward
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-2, -6);
+      ctx.quadraticCurveTo(-12, -17, -25, -21);
+      ctx.moveTo(-11, -13);
+      ctx.lineTo(-14, -22);
+      ctx.moveTo(-18, -18);
+      ctx.lineTo(-22, -25);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(-2, -6);
+      ctx.quadraticCurveTo(-12, -17, -25, -21);
+      ctx.moveTo(-11, -13);
+      ctx.lineTo(-14, -22);
+      ctx.moveTo(-18, -18);
+      ctx.lineTo(-22, -25);
+      ctx.stroke();
+
+      // 3. Fiery glowing throat inside roaring open jaw
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.moveTo(4, -1);
+      ctx.lineTo(22, 2);
+      ctx.lineTo(18, 10);
+      ctx.lineTo(2, 7);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(6, 1);
+      ctx.lineTo(17, 4);
+      ctx.lineTo(6, 6);
+      ctx.closePath();
+      ctx.fill();
+
+      // 4. Hinged armored lower jaw roaring open + sharp lower fangs
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-2, 4);
+      ctx.lineTo(19, 9.5);
+      ctx.quadraticCurveTo(22, 11.5, 16, 12.8);
+      ctx.lineTo(-3, 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Lower fangs
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(15, 8.8); ctx.lineTo(17, 5.2); ctx.lineTo(18.6, 9.3);
+      ctx.moveTo(10, 7.6); ctx.lineTo(11.4, 5.1); ctx.lineTo(12.8, 8.1);
+      ctx.fill();
+
+      // 5. Sculpted armored upper cranium & fierce upturned snout
+      const headGrad = ctx.createLinearGradient(-6, -10, 22, 4);
+      headGrad.addColorStop(0, '#fef08a');
+      headGrad.addColorStop(0.5, '#fbbf24');
+      headGrad.addColorStop(1, '#d97706');
+      ctx.fillStyle = headGrad;
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-6, -6);
+      ctx.quadraticCurveTo(1, -12, 9, -8.5);
+      ctx.lineTo(22, -5.5);
+      ctx.quadraticCurveTo(26.5, -4, 25, -0.5);
+      ctx.lineTo(21, 1.8);
+      ctx.lineTo(4, 1.2);
+      ctx.lineTo(-6, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Upper razor fangs
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(17.5, 1.4); ctx.lineTo(19.5, 5.5); ctx.lineTo(21, 1.5);
+      ctx.moveTo(12.2, 1.2); ctx.lineTo(13.6, 4.1); ctx.lineTo(15, 1.2);
+      ctx.fill();
+
+      // Flared nostril & golden snout ridge
+      ctx.fillStyle = '#7f1d1d';
+      ctx.beginPath();
+      ctx.ellipse(21.5, -3.2, 1.8, 1.1, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 6. Armored fierce brow ridge & blazing dragon eye with vertical slit pupil
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(1, -8.5);
+      ctx.lineTo(11, -7.2);
+      ctx.lineTo(9, -4.5);
+      ctx.lineTo(1.5, -5.5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.save();
+      ctx.shadowColor = '#fef08a';
+      ctx.shadowBlur = 7;
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath();
+      ctx.ellipse(6.5, -4.5, 3.3, 2.2, -0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.ellipse(7.1, -4.5, 0.85, 1.85, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 7. Long flowing S-curved golden whiskers whipping back in slipstream
+      const w1 = Math.sin(phase * 1.4) * 4.5;
+      const w2 = Math.cos(phase * 1.4) * 4.5;
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(21, -2);
+      ctx.bezierCurveTo(31, -9 + w1, 20, -18 - w1, 6, -21 + w2);
+      ctx.moveTo(20, 0.5);
+      ctx.bezierCurveTo(30, 6 + w2, 18, 16 - w2, 4, 18 + w1);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
     _drawGoldenDragon(ctx) {
       const d = this.dragon;
       if (!d) return;
       d.x += d.speed;
-      d.phase += 0.16;
+      d.phase += 0.155;
 
-      // Glowing Pearl (Ngọc Châu) ahead of Dragon
-      const pearlX = d.x + 34;
-      const pearlY = d.baseY + Math.sin(d.phase + 0.9) * 16;
+      // Build smooth 26-point muscular undulating spine (pts[0] = neck/head, pts[N] = tail tip)
+      const N = d.segments;
+      const spacing = 8.4;
+      const pts = [];
+      for (let i = 0; i <= N; i++) {
+        const px = d.x - i * spacing;
+        const py = d.baseY + Math.sin(d.phase - i * 0.34) * 23 + Math.sin(d.phase * 0.6 - i * 0.18) * 5;
+        const t = i / N;
+        // Muscular tapering profile: thick powerful chest tapering cleanly into whip tail
+        const radius = i === 0
+          ? 10.5
+          : Math.max(2.1, (1 - Math.pow(t, 1.35)) * 12.2 + Math.sin(t * Math.PI) * 2.2);
+        pts.push({ x: px, y: py, r: radius });
+      }
+
+      // Compute smooth tangents & perpendicular normals at every spine point
+      for (let i = 0; i <= N; i++) {
+        const prev = pts[Math.max(0, i - 1)];
+        const next = pts[Math.min(N, i + 1)];
+        const dx = prev.x - next.x;
+        const dy = prev.y - next.y;
+        const len = Math.hypot(dx, dy) || 1;
+        pts[i].angle = Math.atan2(dy, dx);
+        pts[i].nx = -dy / len;
+        pts[i].ny = dx / len;
+      }
+
+      // 1. Blazing Flaming Pearl (Hỏa Châu) orbiting ahead of the Dragon's claws!
+      const pearlX = pts[0].x + 42;
+      const pearlY = d.baseY + Math.sin(d.phase + 0.85) * 19;
       ctx.save();
-      const pg = ctx.createRadialGradient(pearlX, pearlY, 1, pearlX, pearlY, 16);
-      pg.addColorStop(0, 'rgba(254, 249, 195, 0.98)');
-      pg.addColorStop(0.4, 'rgba(251, 191, 36, 0.55)');
-      pg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      const pg = ctx.createRadialGradient(pearlX, pearlY, 1, pearlX, pearlY, 22);
+      pg.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      pg.addColorStop(0.28, 'rgba(254, 240, 138, 0.88)');
+      pg.addColorStop(0.62, 'rgba(239, 68, 68, 0.42)');
+      pg.addColorStop(1, 'rgba(239, 68, 68, 0)');
       ctx.fillStyle = pg;
       ctx.beginPath();
-      ctx.arc(pearlX, pearlY, 16, 0, Math.PI * 2);
+      ctx.arc(pearlX, pearlY, 22, 0, Math.PI * 2);
       ctx.fill();
+
+      // Orbiting flame ring around pearl
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(pearlX, pearlY, 8.5, d.phase * 1.4, d.phase * 1.4 + Math.PI * 1.25);
+      ctx.stroke();
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(pearlX, pearlY, 4.1, 0, Math.PI * 2);
+      ctx.arc(pearlX, pearlY, 4.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      for (let i = d.segments; i >= 0; i--) {
-        const sx = d.x - i * 10.5;
-        const sy = d.baseY + Math.sin(d.phase - i * 0.42) * 18;
-        const rad = Math.max(2.5, 9.2 - i * 0.4);
+      // 2. Flared Crimson & Gold Phoenix-Flame Tail Plume (đuôi rồng bốc lửa)
+      const tail = pts[N];
+      ctx.save();
+      ctx.translate(tail.x, tail.y);
+      ctx.rotate(tail.angle);
+      const tWave = Math.sin(d.phase * 1.5) * 3;
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(2, 0);
+      ctx.quadraticCurveTo(-12, -13 + tWave, -24, -8 + tWave);
+      ctx.quadraticCurveTo(-14, -2, -26, 2 - tWave * 0.5);
+      ctx.quadraticCurveTo(-13, 5, -20, 11 + tWave * 0.6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(2, 0);
+      ctx.quadraticCurveTo(-9, -7 + tWave, -17, -4 + tWave);
+      ctx.quadraticCurveTo(-10, 0, -18, 2 - tWave * 0.4);
+      ctx.quadraticCurveTo(-9, 3, -14, 7 + tWave * 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
 
-        ctx.save();
-        ctx.shadowColor = '#f59e0b';
-        ctx.shadowBlur = i === 0 ? 11 : 5;
-        if (i % 2 === 0 && i > 0) {
-          ctx.fillStyle = '#dc2626';
-          ctx.beginPath();
-          ctx.moveTo(sx, sy - rad - 4);
-          ctx.lineTo(sx - 4, sy - rad + 1);
-          ctx.lineTo(sx + 4, sy - rad + 1);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.fillStyle = i % 2 === 0 ? '#fbbf24' : '#fde047';
+      // 3. Blazing Crimson-Gold Dorsal Flame Ridge along the ENTIRE upper back!
+      ctx.save();
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 0.7;
+      for (let i = 1; i < N; i++) {
+        const p = pts[i];
+        const spineH = (1 - i / N) * 8.5 + 3.2;
+        const bx = p.x - p.nx * (p.r * 0.85);
+        const by = p.y - p.ny * (p.r * 0.85);
+        const tipX = bx - p.nx * spineH - Math.cos(p.angle) * 6;
+        const tipY = by - p.ny * spineH - Math.sin(p.angle) * 6;
+        const nextP = pts[i + 1];
+        const b2x = nextP.x - nextP.nx * (nextP.r * 0.8);
+        const b2y = nextP.y - nextP.ny * (nextP.r * 0.8);
         ctx.beginPath();
-        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(tipX, tipY);
+        ctx.lineTo(b2x, b2y);
+        ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = '#b45309';
-        ctx.lineWidth = 0.8;
         ctx.stroke();
-
-        if (i === 0) {
-          ctx.fillStyle = '#dc2626';
-          ctx.beginPath();
-          ctx.ellipse(sx + 6, sy, 9, 6.4, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-          ctx.strokeStyle = '#fef08a';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(sx + 1, sy - 5);
-          ctx.lineTo(sx - 7, sy - 13);
-          ctx.moveTo(sx + 13, sy + 1);
-          ctx.quadraticCurveTo(sx + 20, sy - 4, sx + 23, sy - 8);
-          ctx.moveTo(sx + 13, sy + 3);
-          ctx.quadraticCurveTo(sx + 19, sy + 7, sx + 22, sy + 10);
-          ctx.stroke();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(sx + 8, sy - 2, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#1e1b4b';
-          ctx.beginPath();
-          ctx.arc(sx + 8.6, sy - 2, 1.1, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
       }
+      ctx.restore();
 
-      if (Math.random() < 0.7) {
-        const tx = d.x - d.segments * 10.5;
-        const ty = d.baseY + Math.sin(d.phase - d.segments * 0.42) * 18;
+      // 4. Rear Muscular 4-Talon Dragon Claw (drawn behind body)
+      const rearIdx = Math.floor(N * 0.6);
+      this._drawDragonClaw(ctx, pts[rearIdx].x, pts[rearIdx].y, pts[rearIdx].angle, false);
+
+      // 5. Continuous Sculpted Muscular Tapered Golden Body Ribbon (zero fish-bead seams!)
+      ctx.save();
+      ctx.shadowColor = 'rgba(245, 158, 11, 0.75)';
+      ctx.shadowBlur = 12;
+      const bodyGrad = ctx.createLinearGradient(pts[0].x, d.baseY - 24, pts[N].x, d.baseY + 24);
+      bodyGrad.addColorStop(0, '#fef08a');
+      bodyGrad.addColorStop(0.28, '#fbbf24');
+      bodyGrad.addColorStop(0.68, '#f59e0b');
+      bodyGrad.addColorStop(1, '#d97706');
+
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const ux = pts[i].x - pts[i].nx * pts[i].r;
+        const uy = pts[i].y - pts[i].ny * pts[i].r;
+        if (i === 0) ctx.moveTo(ux, uy);
+        else ctx.lineTo(ux, uy);
+      }
+      for (let i = N; i >= 0; i--) {
+        const lx = pts[i].x + pts[i].nx * pts[i].r;
+        const ly = pts[i].y + pts[i].ny * pts[i].r;
+        ctx.lineTo(lx, ly);
+      }
+      ctx.closePath();
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Segmented cream-gold belly stripe along lower contour
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const bx = pts[i].x + pts[i].nx * (pts[i].r * 0.52);
+        const by = pts[i].y + pts[i].ny * (pts[i].r * 0.52);
+        if (i === 0) ctx.moveTo(bx, by);
+        else ctx.lineTo(bx, by);
+      }
+      for (let i = N; i >= 0; i--) {
+        const lx = pts[i].x + pts[i].nx * (pts[i].r * 0.94);
+        const ly = pts[i].y + pts[i].ny * (pts[i].r * 0.94);
+        ctx.lineTo(lx, ly);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+
+      // Overlapping golden flank scales & belly ribs
+      ctx.strokeStyle = 'rgba(146, 64, 14, 0.55)';
+      ctx.lineWidth = 0.95;
+      for (let i = 1; i < N - 1; i++) {
+        const p = pts[i];
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 0.62, p.angle - 1.1, p.angle + 1.1);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 6. Front Powerful 4-Talon Dragon Claw reaching fiercely toward the Flaming Pearl!
+      const frontIdx = 4;
+      this._drawDragonClaw(ctx, pts[frontIdx].x, pts[frontIdx].y, pts[frontIdx].angle, true);
+
+      // 7. Heroic Fierce Sculpted Imperial Dragon Head!
+      this._drawDragonHead(ctx, pts[0].x, pts[0].y, pts[0].angle, d.phase);
+
+      // 8. Blazing golden & crimson ember trail from tail + fiery breath sparks from jaws
+      if (Math.random() < 0.85) {
         this.bursts.push({
-          x: tx,
-          y: ty,
-          px: tx,
-          py: ty,
-          vx: -0.6 + (Math.random() - 0.5),
-          vy: (Math.random() - 0.5) * 0.8,
+          x: tail.x - 10,
+          y: tail.y + (Math.random() - 0.5) * 6,
+          px: tail.x - 10,
+          py: tail.y,
+          vx: -1.1 + (Math.random() - 0.5) * 0.8,
+          vy: (Math.random() - 0.5) * 0.9,
           gravity: 0.015,
-          decay: 0.032,
-          life: 0.9,
-          r: 1.45,
-          color: '#fde047',
+          decay: 0.026,
+          life: 0.95,
+          r: 1.4 + Math.random() * 1.1,
+          color: Math.random() < 0.35 ? '#ef4444' : '#fde047',
+          trail: true
+        });
+      }
+      if (Math.random() < 0.45) {
+        const mx = pts[0].x + Math.cos(pts[0].angle) * 20;
+        const my = pts[0].y + Math.sin(pts[0].angle) * 20;
+        this.bursts.push({
+          x: mx,
+          y: my,
+          px: mx,
+          py: my,
+          vx: Math.cos(pts[0].angle) * 2.2 + (Math.random() - 0.5),
+          vy: Math.sin(pts[0].angle) * 2.2 + (Math.random() - 0.5),
+          gravity: 0.01,
+          decay: 0.045,
+          life: 0.85,
+          r: 1.5,
+          color: '#fef08a',
           trail: false
         });
       }
 
-      if (d.x - d.segments * 12 > this.width + 60) {
+      if (pts[N].x > this.width + 60) {
         this.dragon = null;
       }
     }
