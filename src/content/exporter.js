@@ -220,43 +220,53 @@
   function drawSnowmanProp(ctx, x, y) {
     ctx.save();
     ctx.translate(x, y);
+    ctx.scale(0.95, 0.95);
     // Shadow
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.42)';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.46)';
+    ctx.beginPath(); ctx.ellipse(22, 46.5, 13, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+    // Twig arms + mittens
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(13, 30, 6.8, 2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Arms
-    ctx.strokeStyle = '#78350f';
-    ctx.lineWidth = 1.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(7.4, 21); ctx.lineTo(2.5, 17.5);
-    ctx.moveTo(18.6, 21); ctx.lineTo(23.5, 17.5);
+    ctx.moveTo(12.5, 31); ctx.lineTo(4.5, 24.5);
+    ctx.moveTo(31.5, 31); ctx.lineTo(39.5, 24.5);
     ctx.stroke();
-    // Body & head
-    ctx.fillStyle = '#f8fafc';
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 0.7;
-    ctx.beginPath(); ctx.arc(13, 23.2, 5.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.arc(4.2, 24.2, 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(39.8, 24.2, 2.1, 0, Math.PI * 2); ctx.fill();
+    // Body & head snowballs
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.arc(22, 36.5, 10.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(13, 12.5, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Eyes & buttons
+    ctx.beginPath(); ctx.arc(22, 19.5, 7.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Rosy cheeks
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.5)';
+    ctx.beginPath(); ctx.ellipse(17.2, 21, 1.7, 1.1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(26.8, 21, 1.7, 1.1, 0, 0, Math.PI * 2); ctx.fill();
+    // Eyes & coal buttons
     ctx.fillStyle = '#0f172a';
-    for (const [dx, dy] of [[11.4, 11.8], [14.6, 11.8], [13, 21.5], [13, 24.5]]) {
-      ctx.beginPath(); ctx.arc(dx, dy, 0.9, 0, Math.PI * 2); ctx.fill();
+    for (const [dx, dy, dr] of [[19.2, 18, 1.35], [24.8, 18, 1.35], [22, 33, 1.25], [22, 37.2, 1.25], [22, 41.4, 1.2]]) {
+      ctx.beginPath(); ctx.arc(dx, dy, dr, 0, Math.PI * 2); ctx.fill();
     }
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(18.8, 17.5, 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(24.4, 17.5, 0.45, 0, Math.PI * 2); ctx.fill();
     // Carrot nose
     ctx.fillStyle = '#f97316';
-    ctx.beginPath(); ctx.moveTo(13, 12.5); ctx.lineTo(17.6, 13.5); ctx.lineTo(13, 14.3); ctx.closePath(); ctx.fill();
-    // Scarf
-    ctx.fillStyle = '#dc2626';
-    roundRectPath(ctx, 9, 16.2, 8, 2.2, 1); ctx.fill();
-    roundRectPath(ctx, 14, 17.4, 2.2, 4.2, 0.8); ctx.fill();
-    // Hat
-    ctx.fillStyle = '#1e293b';
-    roundRectPath(ctx, 8, 2, 10, 5.5, 1); ctx.fill();
-    ctx.fillStyle = '#dc2626';
-    roundRectPath(ctx, 6, 7, 14, 2, 1); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(22, 19.4); ctx.lineTo(29.2, 21); ctx.lineTo(22, 21.6); ctx.closePath(); ctx.fill();
+    // Striped scarf
+    ctx.fillStyle = '#dc2626'; roundRectPath(ctx, 14.2, 25.2, 15.6, 4, 2); ctx.fill();
+    ctx.fillStyle = '#fef3c7'; ctx.fillRect(17.2, 25.2, 2, 4); ctx.fillRect(24.8, 25.2, 2, 4);
+    ctx.fillStyle = '#b91c1c';
+    ctx.beginPath(); ctx.moveTo(25.2, 27.6); ctx.lineTo(29.4, 27.6); ctx.lineTo(30.8, 35.6); ctx.lineTo(26.4, 35.6); ctx.closePath(); ctx.fill();
+    // Tilted top hat + holly
+    ctx.save();
+    ctx.translate(22, 12); ctx.rotate(-0.12); ctx.translate(-22, -12);
+    ctx.fillStyle = '#1e293b'; roundRectPath(ctx, 14.5, 3.2, 15, 9.2, 1.8); ctx.fill();
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(14.5, 9.8, 15, 2.6);
+    ctx.fillStyle = '#0f172a'; roundRectPath(ctx, 11, 11.8, 22, 2.6, 1.3); ctx.fill();
+    ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(27, 11.2, 2.5, 1.1, -0.35, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(28, 11.5, 1.1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
     ctx.restore();
   }
 
@@ -405,42 +415,56 @@
   function drawRudolphProp(ctx, x, y) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.44)';
-    ctx.beginPath(); ctx.ellipse(18, 37.5, 10.5, 2, 0, 0, Math.PI * 2); ctx.fill();
-    // Antlers
-    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+    ctx.scale(0.88, 0.88);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.46)';
+    ctx.beginPath(); ctx.ellipse(29, 52.6, 16.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    // Sculpted antlers
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(12, 10); ctx.lineTo(9.5, 4); ctx.lineTo(7, 5);
-    ctx.moveTo(9.5, 4); ctx.lineTo(10.5, 1.8);
-    ctx.moveTo(16.8, 10); ctx.lineTo(19.2, 4); ctx.lineTo(21.6, 5);
-    ctx.moveTo(19.2, 4); ctx.lineTo(18.2, 1.8);
+    ctx.moveTo(18.5, 15); ctx.quadraticCurveTo(15.5, 9, 11.5, 5.5);
+    ctx.moveTo(14.2, 8.4); ctx.lineTo(10, 9.2);
+    ctx.moveTo(16, 10.5); ctx.lineTo(15.8, 4.2);
+    ctx.moveTo(24.5, 15); ctx.quadraticCurveTo(28, 9, 33, 5.2);
+    ctx.moveTo(28.8, 8.5); ctx.lineTo(33.5, 9.6);
+    ctx.moveTo(27, 10.5); ctx.lineTo(28, 3.8);
     ctx.stroke();
-    // Legs
+    // Legs + hooves
     ctx.fillStyle = '#78350f';
-    roundRectPath(ctx, 14, 27.5, 2.4, 8.8, 1); ctx.fill();
-    roundRectPath(ctx, 24.5, 27.5, 2.4, 8.8, 1); ctx.fill();
+    roundRectPath(ctx, 24.8, 38, 4.2, 13, 1.5); ctx.fill();
+    roundRectPath(ctx, 40, 38, 4.2, 13, 1.5); ctx.fill();
     ctx.fillStyle = '#92400e';
-    roundRectPath(ctx, 18.2, 28, 2.4, 8.3, 1); ctx.fill();
-    roundRectPath(ctx, 27.8, 28, 2.4, 8.3, 1); ctx.fill();
-    // Tail & Body & Neck
-    ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(31.5, 22.5, 2.2, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+    roundRectPath(ctx, 19.6, 37, 4.6, 14.5, 1.5); ctx.fill();
+    roundRectPath(ctx, 35.8, 37, 4.6, 14.5, 1.5); ctx.fill();
+    ctx.fillStyle = '#1e293b';
+    roundRectPath(ctx, 19.4, 49.2, 4.9, 2.6, 1); ctx.fill();
+    roundRectPath(ctx, 36, 49.2, 4.9, 2.6, 1); ctx.fill();
+    // Tail, body & cream chest tuft
+    ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(47.8, 30.8, 3, 2.1, -0.3, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#92400e';
-    roundRectPath(ctx, 12.5, 19.5, 18.2, 10, 4.8); ctx.fill();
-    roundRectPath(ctx, 12, 14, 6.2, 8.5, 2.8); ctx.fill();
-    // Scarf & bell
+    ctx.beginPath(); ctx.ellipse(32.5, 34.5, 13.5, 7.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(253, 230, 138, 0.72)';
+    ctx.beginPath(); ctx.ellipse(32.2, 39.5, 8.8, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#92400e';
+    roundRectPath(ctx, 18.5, 20.5, 9.5, 15, 4.2); ctx.fill();
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath(); ctx.ellipse(21.5, 32.5, 3.2, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+    // Scarf & gold jingle bell
     ctx.fillStyle = '#dc2626';
-    roundRectPath(ctx, 11, 18.4, 8.2, 2.6, 1.1); ctx.fill();
-    roundRectPath(ctx, 16.5, 19.8, 2.2, 4.6, 0.9); ctx.fill();
-    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(14, 21.8, 1.4, 0, Math.PI * 2); ctx.fill();
-    // Head & muzzle
-    ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(14, 13, 4.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.ellipse(10, 14.5, 3.2, 2.3, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(12.9, 12, 1, 0, Math.PI * 2); ctx.fill();
+    roundRectPath(ctx, 17.2, 26.2, 11.6, 3.6, 1.6); ctx.fill();
+    roundRectPath(ctx, 24.5, 28.5, 3.8, 7, 1.2); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(21.5, 31.6, 2.4, 0, Math.PI * 2); ctx.fill();
+    // Ear, head, muzzle & eye
+    ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.ellipse(26.8, 16.5, 4.2, 2.2, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(20.5, 19.2, 6.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.ellipse(13.8, 21.2, 5.5, 4.1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(18.6, 17.8, 1.75, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(18, 17.2, 0.6, 0, Math.PI * 2); ctx.fill();
     // Glowing red nose
     ctx.save();
-    ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 8;
-    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(7.1, 14.2, 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10;
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(8.6, 20, 3.1, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+    ctx.fillStyle = '#fecaca'; ctx.beginPath(); ctx.arc(7.7, 19, 1, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -697,18 +721,18 @@
         drawTreeProp(ctx, 74, H - treeH - 3, treeTier.tier);
         drawGiftPileProp(ctx, W - 64, H - 28);
       } else if (scene === 'rudolph') {
-        drawRudolphProp(ctx, 20, H - 40);
-        drawTreeProp(ctx, 62, H - treeH - 3, treeTier.tier);
+        drawRudolphProp(ctx, 14, H - 51);
+        drawTreeProp(ctx, 68, H - treeH - 3, treeTier.tier);
         drawGiftPileProp(ctx, W - 64, H - 28);
       } else if (scene === 'classic') {
-        drawSnowmanProp(ctx, 22, H - 36);
-        drawTreeProp(ctx, 56, H - treeH - 3, treeTier.tier);
+        drawSnowmanProp(ctx, 16, H - 48);
+        drawTreeProp(ctx, 62, H - treeH - 3, treeTier.tier);
         drawGiftPileProp(ctx, W - 64, H - 28);
       } else {
-        // 'full': Snowman + Evolving Tree on left | Rudolph + A-Frame Chalet + Gift Pile on right
-        drawSnowmanProp(ctx, 22, H - 36);
-        drawTreeProp(ctx, 56, H - treeH - 3, treeTier.tier);
-        drawRudolphProp(ctx, W - 160, H - 40);
+        // 'full': Bigger Snowman + Evolving Tree on left | Bigger Rudolph + A-Frame Chalet + Gift Pile on right
+        drawSnowmanProp(ctx, 16, H - 48);
+        drawTreeProp(ctx, 62, H - treeH - 3, treeTier.tier);
+        drawRudolphProp(ctx, W - 174, H - 51);
         drawCabinProp(ctx, W - 120, H - 52, isLightMode);
         drawGiftPileProp(ctx, W - 62, H - 28);
       }
