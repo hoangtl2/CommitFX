@@ -1057,22 +1057,57 @@
       }
     }
 
-    // 3-layer Snowfall over top card
+    // Rich 3-layer Snowfall over top card (matches live SnowEngine density & snow halos)
     if (settings.snowDensity !== 'off') {
       const snowRgb = isLightMode ? '92, 146, 214' : '244, 248, 255';
-      const flakeCount = settings.snowDensity === 'heavy' ? 115 : 48;
-      for (let i = 0; i < flakeCount; i++) {
-        const fx = ((Math.sin(i * 91.7 + 1.3) * 0.5 + 0.5) * (W - 20)) + 10;
-        const fy = ((Math.sin(i * 37.9 + 5.1) * 0.5 + 0.5) * (TOP_H - 36)) + 12;
-        if (i % 7 === 0) {
-          drawCrystalFlake(ctx, fx, fy, 3 + (i % 3), i * 0.5, `rgba(${snowRgb}, 0.65)`, 0.95);
-        } else {
-          const fr = 0.8 + (i % 4) * 0.5;
-          ctx.fillStyle = `rgba(${snowRgb}, ${0.32 + (i % 5) * 0.11})`;
+      const isHeavy = settings.snowDensity === 'heavy';
+      const dustCount = isHeavy ? 88 : 34;
+      const glowCount = isHeavy ? 76 : 28;
+      const crystalCount = isHeavy ? 26 : 8;
+
+      const rand = (seed) => {
+        const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+        return x - Math.floor(x);
+      };
+
+      // Layer 1: Fine ambient snow dust
+      for (let i = 0; i < dustCount; i++) {
+        const fx = rand(i * 3.1 + 1) * (W - 16) + 8;
+        const fy = rand(i * 5.7 + 2) * (TOP_H - 28) + 10;
+        const fr = 0.6 + rand(i * 7.3 + 3) * 0.9;
+        const alpha = 0.25 + rand(i * 2.9 + 4) * 0.4;
+        ctx.fillStyle = `rgba(${snowRgb}, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Layer 2: Soft luminous snowballs with outer halo
+      for (let i = 0; i < glowCount; i++) {
+        const fx = rand(i * 4.3 + 101) * (W - 16) + 8;
+        const fy = rand(i * 6.1 + 102) * (TOP_H - 28) + 10;
+        const fr = 1.15 + rand(i * 8.9 + 103) * 1.45;
+        const alpha = 0.45 + rand(i * 3.7 + 104) * 0.45;
+        if (!isLightMode) {
+          ctx.fillStyle = `rgba(${snowRgb}, ${(alpha * 0.24).toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+          ctx.arc(fx, fy, fr * 2, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.fillStyle = `rgba(${snowRgb}, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Layer 3: Crisp 6-point crystal snowflakes
+      for (let i = 0; i < crystalCount; i++) {
+        const fx = rand(i * 5.3 + 201) * (W - 24) + 12;
+        const fy = rand(i * 7.9 + 202) * (TOP_H - 34) + 14;
+        const fr = 2.6 + rand(i * 9.1 + 203) * 2.1;
+        const rot = rand(i * 2.3 + 204) * Math.PI * 2;
+        const alpha = 0.55 + rand(i * 4.1 + 205) * 0.35;
+        drawCrystalFlake(ctx, fx, fy, fr, rot, `rgba(${snowRgb}, ${alpha.toFixed(2)})`, 1.0);
       }
     }
 
@@ -1142,6 +1177,23 @@
     // ==================== BOTTOM CARD: ACTIVITY OVERVIEW + AURORA RADAR ====================
     if (activity) {
       drawActivityRadarPanel(ctx, 0, TOP_H + GAP_H, W, RADAR_H, activity, stats, preset, isLightMode);
+
+      // Gentle ambient snow drift over the lower radar card so both cards feel unified
+      if (settings.snowDensity !== 'off') {
+        const snowRgb = isLightMode ? '92, 146, 214' : '244, 248, 255';
+        const lowerCount = settings.snowDensity === 'heavy' ? 42 : 16;
+        for (let i = 0; i < lowerCount; i++) {
+          const rx = Math.sin(i * 29.3 + 4.1) * 43758.5453;
+          const ry = Math.sin(i * 53.7 + 9.2) * 43758.5453;
+          const fx = (rx - Math.floor(rx)) * (W - 24) + 12;
+          const fy = TOP_H + GAP_H + 10 + (ry - Math.floor(ry)) * (RADAR_H - 20);
+          const fr = 0.7 + (i % 3) * 0.45;
+          ctx.fillStyle = `rgba(${snowRgb}, ${(0.22 + (i % 4) * 0.08).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
       ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
       ctx.fillStyle = textMuted;
