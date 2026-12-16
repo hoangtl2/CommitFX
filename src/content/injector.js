@@ -8,6 +8,7 @@
   let cellClickHandler = null;
   let observer = null;
   let mountTimer = null;
+  let statsToastTimer = null;
 
   function detectLightMode() {
     const html = document.documentElement;
@@ -58,6 +59,7 @@
   }
 
   function teardown() {
+    clearTimeout(statsToastTimer);
     if (snowEngine) {
       snowEngine.destroy();
       snowEngine = null;
@@ -104,6 +106,68 @@
     stage.style.setProperty('--cfx-img-3', preset.lv3Bg);
     stage.style.setProperty('--cfx-img-4', preset.lv4Bg);
     stage.style.setProperty('--cfx-img-xmas', preset.xmasBg);
+  }
+
+  function showHolidayStatsToast(stage, isLightMode) {
+    clearTimeout(statsToastTimer);
+    const existing = stage.querySelector('.cfx-stats-toast');
+    if (existing) {
+      existing.remove();
+      return;
+    }
+
+    const stats = root.StatsParser ? root.StatsParser.parseGraphStats(stage) : null;
+    if (!stats) return;
+
+    const peakVal = stats.peakDay ? `${stats.peakDay.count} commits` : `${stats.level4Days} ngày Lv4`;
+    const peakSub = stats.peakDay ? stats.peakDay.dateLabel : `${stats.activeDays} ngày hoạt động`;
+    const streakVal = `${stats.longestStreak} ngày`;
+    const streakSub = `Tổng ${stats.totalContributions.toLocaleString()} commits`;
+
+    const toast = document.createElement('div');
+    toast.className = `cfx-stats-toast cfx-injected ${isLightMode ? 'cfx-light' : ''}`;
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `
+      <div class="cfx-stats-head">
+        <div class="cfx-stats-title">
+          <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M6 3 C4.4 0.8 2.8 2.2 4.6 3.2 Z" fill="#fef08a"/>
+            <path d="M6 3 C7.6 0.8 9.2 2.2 7.4 3.2 Z" fill="#fef08a"/>
+            <rect x="1.4" y="4.8" width="9.2" height="6.4" rx="1.2" fill="#0d9488"/>
+            <rect x="0.8" y="3" width="10.4" height="2.4" rx="0.8" fill="#2dd4bf"/>
+            <rect x="5.2" y="3" width="1.6" height="8.2" fill="#fde68a"/>
+          </svg>
+          <span>Tổng kết Noel · ${stats.year}</span>
+        </div>
+        <button type="button" class="cfx-stats-close" aria-label="Đóng thẻ tổng kết">&times;</button>
+      </div>
+      <div class="cfx-stats-grid">
+        <div class="cfx-stat-box">
+          <div class="cfx-stat-label">Ngày đỉnh nhất</div>
+          <div class="cfx-stat-value">${peakVal}</div>
+          <div class="cfx-stat-sub">${peakSub}</div>
+        </div>
+        <div class="cfx-stat-box">
+          <div class="cfx-stat-label">Chuỗi dài nhất</div>
+          <div class="cfx-stat-value">${streakVal}</div>
+          <div class="cfx-stat-sub">${streakSub}</div>
+        </div>
+      </div>
+    `;
+
+    const dismiss = () => {
+      clearTimeout(statsToastTimer);
+      toast.remove();
+    };
+
+    toast.querySelector('.cfx-stats-close').addEventListener('click', dismiss);
+    toast.addEventListener('mouseenter', () => clearTimeout(statsToastTimer));
+    toast.addEventListener('mouseleave', () => {
+      statsToastTimer = setTimeout(dismiss, 4000);
+    });
+
+    stage.appendChild(toast);
+    statsToastTimer = setTimeout(dismiss, 6000);
   }
 
   function triggerSleigh() {
@@ -249,7 +313,7 @@
           </button>
         </div>
         <div class="cfx-props-group">
-          <button type="button" class="cfx-prop-btn cfx-gifts-btn" title="CommitFX: Click để mở hộp quà!" aria-label="Cụm hộp quà Noel">
+          <button type="button" class="cfx-prop-btn cfx-gifts-btn" title="CommitFX: Click để mở Thẻ tổng kết Noel!" aria-label="Cụm hộp quà Noel - mở thẻ tổng kết">
             ${svgs.GIFT_PILE}
           </button>
         </div>
@@ -290,6 +354,7 @@
             24
           );
         }
+        showHolidayStatsToast(stage, isLightMode);
       });
     } else if (footer) {
       footer.remove();
