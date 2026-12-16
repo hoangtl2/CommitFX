@@ -201,7 +201,7 @@
     toggleSnowDusting.checked = Boolean(settings.showSnowDusting);
     toggleRadarFX.checked = Boolean(settings.showRadarFX);
     toggleBurst.checked = Boolean(settings.showClickBurst);
-    pauseLabel.textContent = settings.paused ? 'Tiếp tục' : 'Tạm dừng';
+    pauseLabel.textContent = settings.paused ? 'Resume' : 'Pause';
 
     snowSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
       const isAct = btn.dataset.density === settings.snowDensity;
@@ -284,15 +284,15 @@
 
   btnExport.addEventListener('click', async () => {
     btnExport.disabled = true;
-    exportLabel.textContent = 'Đang xuất PNG 2x...';
+    exportLabel.textContent = 'Exporting PNG 2x...';
     const reply = await sendToActiveTab({ type: 'COMMITFX_EXPORT_PNG' });
     btnExport.disabled = false;
-    exportLabel.textContent = 'Chụp ảnh bảng Noel (PNG 2x)';
+    exportLabel.textContent = 'Export Noel Snapshot (PNG 2x)';
 
     if (reply && reply.ok) {
-      showExportStatus(`Đã tải ${reply.filename}`, false);
+      showExportStatus(`Saved ${reply.filename}`, false);
     } else {
-      const msg = (reply && reply.error) || 'Hãy mở trang profile GitHub để chụp ảnh.';
+      const msg = (reply && reply.error) || 'Open a GitHub profile page to export.';
       showExportStatus(msg, true);
     }
   });

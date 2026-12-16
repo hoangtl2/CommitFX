@@ -33,15 +33,15 @@ Smooth, luminous color ramps from `Lv0` to `Lv4` with glass specular highlights 
 
 | Yearly Contributions | Tier | Tree Name | Visual Details |
 | :--- | :---: | :--- | :--- |
-| `0 – 99` | Lv.1 | **Cây thông Mầm** | Compact 2-tier sapling, soft star, 2 lights |
-| `100 – 199` | Lv.2 | **Cây thông Non** | 3-tier young pine, snow tips, 4 lights |
-| `200 – 399` | Lv.3 | **Cây thông Lễ hội** | Lush 3-tier festive pine, 6 lights + 1 gift |
-| `400 – 599` | Lv.4 | **Cây thông Lấp lánh** | 4-tier radiant pine, golden garland, 8 lights + 2 gifts |
-| `600+` | Lv.5 | **Cây thông Hoàng Gia** | Grand 4-tier royal pine, glowing star halo, 3 garlands, 10 lights + 3 royal gifts |
+| `0 – 99` | Lv.1 | **Sapling Pine** | Compact 2-tier sapling, soft star, 2 lights |
+| `100 – 199` | Lv.2 | **Young Pine** | 3-tier young pine, snow tips, 4 lights |
+| `200 – 399` | Lv.3 | **Festive Pine** | Lush 3-tier festive pine, 6 lights + 1 gift |
+| `400 – 599` | Lv.4 | **Radiant Pine** | 4-tier radiant pine, golden garland, 8 lights + 2 gifts |
+| `600+` | Lv.5 | **Royal Pine** | Grand 4-tier royal pine, glowing star halo, 3 garlands, 10 lights + 3 royal gifts |
 
 - **Nordic A-Frame Chalet with Live Chimney Smoke** — Snow-laden A-frame roof, glowing triangular attic window, warm snow reflection, eaves fairy lights, and real rising `<canvas>` smoke drifting with mouse wind. Click the cabin to toggle its hearth light & smoke.
 - **Illustrated Snowman & Rudolph Reindeer** — Snowman with holly top hat, striped scarf, rosy cheeks, and gently waving mittened arms; Rudolph with curved antlers, golden jingle bell, blinking eyes, and glowing red nose. Click either character for interactive hops and sparkle bursts.
-- **4 Diorama Layouts** — Switch anytime in the popup between **Đầy đủ (Full Village)**, **Nhà gỗ (Cabin)**, **Tuần lộc (Rudolph)**, and **Cổ điển (Classic)**.
+- **4 Diorama Layouts** — Switch anytime in the popup between **Full**, **Cabin**, **Rudolph**, and **Classic**.
 - **Dense 3-Layer Snowfall, Starfield & 2-Ribbon Aurora** — Up to ~186 flakes across fine dust, glowing snowballs, and rotating 6-point crystals, paired with twinkling night stars and slow-drifting preset-matched Aurora Borealis.
 - **Interactive Hover Snow Dusting** — Soft white snow caps settle on `Lv3`/`Lv4` cells and scatter into micro snow-dust particles as you brush across them.
 - **Glassmorphism Holiday Stats Badge** — Click the bottom-right gift pile to open a frosted glass summary showing your **Peak Commit Day**, **Longest Streak**, **Yearly Total**, and **Christmas Tree Tier** (no API keys or tokens required).
@@ -54,7 +54,7 @@ Transforms GitHub's plain 4-axis Activity Overview cross into a synchronized **A
 - Automatically adapts to all 3 presets and both Dark & Light modes.
 
 ### 4. One-Click 2x Retina PNG Snapshot Exporter
-Click **Chụp ảnh bảng Noel (PNG 2x)** in the popup to download a crisp `commitfx-<username>-<year>.png` card rendered via pure Canvas 2D (immune to CORS/CSP issues):
+Click **Export Noel Snapshot (PNG 2x)** in the popup to download a crisp `commitfx-<username>-<year>.png` card rendered via pure Canvas 2D (immune to CORS/CSP issues):
 - Captures **both** the full Noel Contribution Diorama (header with `@username`, year, total commits, streak pill, cells, snowfall, evolved tree, A-Frame chalet with chimney smoke, Snowman & Rudolph) **and** the **Activity Overview + Aurora Pulse Radar** panel below.
 - Ready to embed in GitHub profile READMEs, Discord, X/Twitter, or year-end recaps.
 
@@ -128,7 +128,7 @@ CommitFX/
 
 See [docs/roadmap.md](docs/roadmap.md) for upcoming milestones:
 - **v0.4.0:** Animated 4s WebM/GIF clip exporter, GitHub Pages live interactive demo, and GitHub Actions automated `.xpi`/`.zip` releases.
-- **v1.0.0:** Multi-season Theme Packs (**Tết / Lunar New Year**, **Sakura Spring**, **Cyberpunk Neon**, **Halloween**) + Auto-Season mode.
+- **v1.0.0:** Multi-season Theme Packs (**Lunar New Year**, **Sakura Spring**, **Cyberpunk Neon**, **Halloween**) + Auto-Season mode.
 
 ## Contributing & License
 

@@ -5,9 +5,9 @@
   const PRESETS = {
     evergreen: {
       id: 'evergreen',
-      name: 'Rừng thông & Quà 3D',
+      name: 'Evergreen & 3D Gift',
       shortName: 'Evergreen',
-      description: 'Xanh thông rực rỡ, cực quang lục bảo và hộp quà 3D nổi',
+      description: 'Vibrant pine greens, emerald aurora, and 3D gift boxes',
       dark: {
         stageBg: 'linear-gradient(180deg, #0b1c22 0%, #0d141c 56%, #10232b 100%)',
         auroraPrimary: 'radial-gradient(ellipse 68% 58% at 28% 0%, rgba(16, 185, 129, 0.34) 0%, rgba(45, 212, 191, 0.16) 46%, transparent 76%)',
@@ -59,9 +59,9 @@
 
     nordic: {
       id: 'nordic',
-      name: 'Băng giá Bắc Âu',
+      name: 'Nordic Frost',
       shortName: 'Nordic',
-      description: 'Cực quang băng lam rực sáng cùng pha lê tuyết 6 cánh',
+      description: 'Radiant arctic aurora with crisp 6-point ice crystals',
       dark: {
         stageBg: 'linear-gradient(180deg, #0a1a33 0%, #0d1422 56%, #11243d 100%)',
         auroraPrimary: 'radial-gradient(ellipse 70% 58% at 26% 0%, rgba(56, 189, 248, 0.36) 0%, rgba(103, 232, 249, 0.16) 48%, transparent 78%)',
@@ -113,9 +113,9 @@
 
     village: {
       id: 'village',
-      name: 'Cửa sổ Làng tuyết',
+      name: 'Snow Village Windows',
       shortName: 'Village',
-      description: 'Cực quang vàng cam ấm áp cùng ô cửa sổ sáng rực mùa đông',
+      description: 'Warm hearth aurora with glowing winter cottage windows',
       dark: {
         stageBg: 'linear-gradient(180deg, #1d1626 0%, #11131d 56%, #241915 100%)',
         auroraPrimary: 'radial-gradient(ellipse 68% 58% at 28% 0%, rgba(251, 191, 36, 0.3) 0%, rgba(249, 115, 22, 0.14) 48%, transparent 76%)',
