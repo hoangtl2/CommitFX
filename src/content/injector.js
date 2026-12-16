@@ -441,10 +441,26 @@
   function listenMessages() {
     const api = root.API;
     if (!api || !api.runtime || !api.runtime.onMessage) return;
-    api.runtime.onMessage.addListener((message) => {
+    api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (!message || !message.type) return;
       if (message.type === 'COMMITFX_TRIGGER_SLEIGH') {
         triggerSleigh();
+        if (typeof sendResponse === 'function') sendResponse({ ok: true });
+        return;
+      }
+      if (message.type === 'COMMITFX_EXPORT_PNG') {
+        const stage = activeStage || findGraphStageElement();
+        if (!stage || !root.Exporter) {
+          if (typeof sendResponse === 'function') {
+            sendResponse({ ok: false, error: 'Hãy mở trang profile GitHub để chụp ảnh.' });
+          }
+          return false;
+        }
+        const promise = root.Exporter.exportSnapshotPNG(stage, settings, detectLightMode());
+        promise.then((result) => {
+          if (typeof sendResponse === 'function') sendResponse(result);
+        });
+        return true;
       }
     });
   }

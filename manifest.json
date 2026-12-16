@@ -37,6 +37,7 @@
         "src/themes/noel/presets.js",
         "src/themes/noel/index.js",
         "src/content/stats-parser.js",
+        "src/content/exporter.js",
         "src/content/snow-engine.js",
         "src/content/injector.js"
       ],
