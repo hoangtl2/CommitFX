@@ -9,9 +9,9 @@
   };
 
   const TET_DENSITY_MAP = {
-    off: { petals: 0, motes: 0 },
-    light: { petals: 18, motes: 16 },
-    heavy: { petals: 46, motes: 42 }
+    off: { lanterns: 0, petals: 0, motes: 0 },
+    light: { lanterns: 5, petals: 10, motes: 12 },
+    heavy: { lanterns: 11, petals: 18, motes: 26 }
   };
 
   class SnowEngine {
@@ -35,10 +35,13 @@
       this.targetWindX = 0.2;
       this.flakes = [];
       this.stars = [];
+      this.lanterns = [];
       this.petals = [];
       this.motes = [];
+      this.confetti = [];
       this.bursts = [];
       this.rockets = [];
+      this.dragon = null;
       this.fireworkTimers = new Set();
       this.smokeOrigin = null;
       this.smokePuffs = [];
@@ -164,26 +167,36 @@
       const w = this.width || 600;
       const h = this.height || 180;
 
+      // Upward-drifting glowing Sky Lanterns (Thiên Đăng — opposite gravity to Noel snow!)
+      this.lanterns = Array.from({ length: spec.lanterns }, () => ({
+        x: 24 + Math.random() * Math.max(40, w - 48),
+        y: Math.random() * h,
+        size: 5.0 + Math.random() * 4.2,
+        speedY: -(0.2 + Math.random() * 0.26),
+        sway: Math.random() * Math.PI * 2,
+        alpha: 0.42 + Math.random() * 0.38
+      }));
+
+      // Diagonal wind-swept 5-petal blossoms
       this.petals = Array.from({ length: spec.petals }, (_, i) => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 2.0 + Math.random() * 2.1,
-        speedY: 0.34 + Math.random() * 0.5,
-        swayPhase: Math.random() * Math.PI * 2,
+        r: 2.8 + Math.random() * 1.9,
+        vx: 0.38 + Math.random() * 0.42,
+        vy: 0.22 + Math.random() * 0.32,
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.04,
-        flipPhase: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.042,
         color: this.petalColors[i % this.petalColors.length],
-        alpha: 0.55 + Math.random() * 0.4
+        alpha: 0.58 + Math.random() * 0.34
       }));
 
       this.motes = Array.from({ length: spec.motes }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 0.7 + Math.random() * 1.15,
-        speedY: -(0.12 + Math.random() * 0.24),
+        r: 0.7 + Math.random() * 1.1,
+        speedY: -(0.12 + Math.random() * 0.22),
         phase: Math.random() * Math.PI * 2,
-        alpha: 0.3 + Math.random() * 0.5
+        alpha: 0.28 + Math.random() * 0.46
       }));
     }
 
@@ -267,6 +280,42 @@
           trail: false
         });
       }
+      this._syncLoop();
+    }
+
+    spawnConfettiBurst(x, y, count = 22) {
+      const reds = ['#ef4444', '#dc2626', '#fb7185', '#fde047', '#f97316'];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.3 + Math.random() * 3.1;
+        this.confetti.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd - 0.6,
+          vy: Math.sin(ang) * spd - 1.1,
+          w: 3.1 + Math.random() * 2.4,
+          h: 1.7 + Math.random() * 1.5,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.24,
+          life: 1,
+          decay: 0.01 + Math.random() * 0.008,
+          color: reds[i % reds.length]
+        });
+      }
+      this.spawnBurst(x, y, ['#ffffff', '#fef08a', '#f97316'], 10);
+      this._syncLoop();
+    }
+
+    launchGoldenDragon() {
+      if (this.reducedMotion) return;
+      const h = this.height || 200;
+      this.dragon = {
+        x: -90,
+        baseY: Math.max(54, h * 0.36),
+        speed: 3.35,
+        phase: 0,
+        segments: 16
+      };
       this._syncLoop();
     }
 
@@ -358,7 +407,13 @@
     _shouldRun() {
       const hasAmbient = !this.paused && !this.reducedMotion && this.density !== 'off' && this.visible;
       const hasSmoke = !this.paused && !this.reducedMotion && Boolean(this.smokeOrigin) && this.visible;
-      const hasDynamic = (this.bursts.length > 0 || this.rockets.length > 0 || this.smokePuffs.length > 0) && this.visible;
+      const hasDynamic = (
+        this.bursts.length > 0 ||
+        this.confetti.length > 0 ||
+        this.rockets.length > 0 ||
+        this.smokePuffs.length > 0 ||
+        Boolean(this.dragon)
+      ) && this.visible;
       return hasAmbient || hasSmoke || hasDynamic;
     }
 
@@ -462,12 +517,164 @@
       }
     }
 
+    _drawSkyLantern(ctx, l) {
+      const s = l.size;
+      ctx.save();
+      ctx.translate(l.x, l.y);
+      const auraAlpha = this.isLightMode ? l.alpha * 0.3 : l.alpha * 0.55;
+      const g = ctx.createRadialGradient(0, 0, s * 0.2, 0, 0, s * 2.3);
+      g.addColorStop(0, `rgba(251, 146, 60, ${auraAlpha.toFixed(3)})`);
+      g.addColorStop(1, 'rgba(251, 146, 60, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 2.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.globalAlpha = this.isLightMode ? l.alpha * 0.75 : l.alpha;
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.65, -s * 0.75);
+      ctx.lineTo(s * 0.65, -s * 0.75);
+      ctx.lineTo(s * 0.42, s * 0.75);
+      ctx.lineTo(-s * 0.42, s * 0.75);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(0, s * 0.25, s * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    _drawFlower5(ctx, b) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot);
+      ctx.globalAlpha = b.alpha;
+      ctx.fillStyle = b.color;
+      for (let k = 0; k < 5; k++) {
+        const a = (k * Math.PI * 2) / 5;
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * b.r * 0.55, Math.sin(a) * b.r * 0.55, b.r * 0.48, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    _drawGoldenDragon(ctx) {
+      const d = this.dragon;
+      if (!d) return;
+      d.x += d.speed;
+      d.phase += 0.16;
+
+      // Glowing Pearl (Ngọc Châu) ahead of Dragon
+      const pearlX = d.x + 34;
+      const pearlY = d.baseY + Math.sin(d.phase + 0.9) * 16;
+      ctx.save();
+      const pg = ctx.createRadialGradient(pearlX, pearlY, 1, pearlX, pearlY, 16);
+      pg.addColorStop(0, 'rgba(254, 249, 195, 0.98)');
+      pg.addColorStop(0.4, 'rgba(251, 191, 36, 0.55)');
+      pg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(pearlX, pearlY, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(pearlX, pearlY, 4.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      for (let i = d.segments; i >= 0; i--) {
+        const sx = d.x - i * 10.5;
+        const sy = d.baseY + Math.sin(d.phase - i * 0.42) * 18;
+        const rad = Math.max(2.5, 9.2 - i * 0.4);
+
+        ctx.save();
+        ctx.shadowColor = '#f59e0b';
+        ctx.shadowBlur = i === 0 ? 11 : 5;
+        if (i % 2 === 0 && i > 0) {
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - rad - 4);
+          ctx.lineTo(sx - 4, sy - rad + 1);
+          ctx.lineTo(sx + 4, sy - rad + 1);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = i % 2 === 0 ? '#fbbf24' : '#fde047';
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        if (i === 0) {
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.ellipse(sx + 6, sy, 9, 6.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(sx + 1, sy - 5);
+          ctx.lineTo(sx - 7, sy - 13);
+          ctx.moveTo(sx + 13, sy + 1);
+          ctx.quadraticCurveTo(sx + 20, sy - 4, sx + 23, sy - 8);
+          ctx.moveTo(sx + 13, sy + 3);
+          ctx.quadraticCurveTo(sx + 19, sy + 7, sx + 22, sy + 10);
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sx + 8, sy - 2, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1e1b4b';
+          ctx.beginPath();
+          ctx.arc(sx + 8.6, sy - 2, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if (Math.random() < 0.7) {
+        const tx = d.x - d.segments * 10.5;
+        const ty = d.baseY + Math.sin(d.phase - d.segments * 0.42) * 18;
+        this.bursts.push({
+          x: tx,
+          y: ty,
+          px: tx,
+          py: ty,
+          vx: -0.6 + (Math.random() - 0.5),
+          vy: (Math.random() - 0.5) * 0.8,
+          gravity: 0.015,
+          decay: 0.032,
+          life: 0.9,
+          r: 1.45,
+          color: '#fde047',
+          trail: false
+        });
+      }
+
+      if (d.x - d.segments * 12 > this.width + 60) {
+        this.dragon = null;
+      }
+    }
+
     _tickTetAmbient(ctx, w, h) {
       // Layer 1: Floating gold dust motes
       for (const m of this.motes) {
         m.y += m.speedY;
         m.phase += 0.032;
-        m.x += Math.sin(m.phase) * 0.2 + this.windX * 0.25;
+        m.x += Math.sin(m.phase) * 0.2 + this.windX * 0.22;
         if (m.y < -4) {
           m.y = h + 2;
           m.x = Math.random() * w;
@@ -477,43 +684,39 @@
 
         const tw = (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(m.phase * 1.4))) * m.alpha;
         ctx.fillStyle = this.isLightMode
-          ? `rgba(217, 119, 6, ${(tw * 0.68).toFixed(3)})`
+          ? `rgba(217, 119, 6, ${(tw * 0.62).toFixed(3)})`
           : `rgba(254, 240, 138, ${tw.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Layer 2: Tumbling 3D-flip blossom petals
-      const landZone = h - 18;
-      for (const p of this.petals) {
-        p.y += p.speedY;
-        p.swayPhase += 0.026;
-        p.rot += p.rotSpeed;
-        p.flipPhase += 0.045;
-        p.x += this.windX * 0.85 + Math.sin(p.swayPhase) * 0.42;
-
-        let alpha = p.alpha;
-        if (p.y > landZone) {
-          alpha *= Math.max(0, 1 - (p.y - landZone) / 16);
+      // Layer 2: Upward-drifting Sky Lanterns (Thiên Đăng)
+      for (const l of this.lanterns) {
+        l.y += l.speedY;
+        l.sway += 0.02;
+        l.x += Math.sin(l.sway) * 0.24 + this.windX * 0.18;
+        if (l.y < -18) {
+          l.y = h + 14;
+          l.x = 24 + Math.random() * Math.max(40, w - 48);
         }
-        if (p.y > h - 2) {
-          p.y = -6;
+        if (l.x > w + 14) l.x = -14;
+        if (l.x < -14) l.x = w + 14;
+        this._drawSkyLantern(ctx, l);
+      }
+
+      // Layer 3: Diagonal wind-swept 5-petal blossoms
+      for (const p of this.petals) {
+        p.x += p.vx + this.windX * 0.45;
+        p.y += p.vy;
+        p.rot += p.rotSpeed;
+        if (p.x > w + 10) p.x = -10;
+        if (p.x < -10) p.x = w + 10;
+        if (p.y > h + 10) {
+          p.y = -10;
           p.x = Math.random() * w;
         }
-        if (p.x > w + 8) p.x = -8;
-        if (p.x < -8) p.x = w + 8;
-
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.scale(1, 0.45 + 0.55 * Math.abs(Math.cos(p.flipPhase)));
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.r * 1.25, p.r * 0.78, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        this._drawFlower5(ctx, p);
       }
       ctx.globalAlpha = 1;
     }
@@ -568,6 +771,33 @@
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
         }
+      }
+
+      // Golden Imperial Dragon Flyby
+      if (this.dragon && !this.paused && !this.reducedMotion) {
+        this._drawGoldenDragon(ctx);
+      }
+
+      // Firecracker red/pink paper confetti (Xác pháo)
+      for (let i = this.confetti.length - 1; i >= 0; i--) {
+        const c = this.confetti[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.045;
+        c.vx *= 0.985;
+        c.rot += c.rotSpeed;
+        c.life -= c.decay;
+        if (c.life <= 0) {
+          this.confetti.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.globalAlpha = Math.max(0, c.life);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
       }
 
       // Rising Giao Thừa firework rockets
