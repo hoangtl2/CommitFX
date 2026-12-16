@@ -5,6 +5,17 @@ All notable changes to **CommitFX** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-17
+
+### Added
+- **Radiant "Ngọc Sáng Đêm Xuân" Commit Cells:** Boosted high-chroma `Lv1–Lv4` hues across all 3 Tết presets, added crisp gold-rimmed crimson Lì Xì / luminous blossom / blazing lantern cell SVGs, double-layer bloom glow, and richer `Lv4` sparkle shimmer.
+- **4x Blossom Shower + Rising Mini Lì Xì Envelopes:** Scaled `SnowEngine` Tet mode to **72 layered 5-petal blossoms & tumbling petals** + **36 upward-drifting Sky Lanterns & Glowing Mini Red Lì Xì Envelopes** (`18 + 18`) while maintaining 60fps performance.
+- **Masterpiece "Trống Đồng Ngọc Lũ" Activity Radar:** Added counter-rotating ring of **8 stylized Đông Sơn Chim Lạc birds**, **12-ray Sun Star with alternating peacock-feather motifs**, tangent circle rim, **76° dual-layer gold-crimson comet sweep**, and matching **4-corner Gold Chữ Vạn Filigree** on the Activity Overview card.
+- **Bát Tràng Ceramic Pot & 42-Blossom Cổ Thụ Bonsai Trees:** Upgraded `buildTetTree` (`viewBox 96x76`) with flared double-gold ceramic pot, carved wooden *chân quỳ* stand, glaze highlight, 3 flower sizes (full bloom, mid bloom, tender spring buds), and up to 5 swaying Lì Xì & wishing ribbons.
+
+### Changed
+- **Top-Left Tràng Pháo Đỏ Placement:** Relocated the interactive braided red firecracker string to the top-left corner so it never obscures recent right-side GitHub commits.
+
 ## [0.5.0] - 2026-12-17
 
 ### Added

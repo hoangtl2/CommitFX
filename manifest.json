@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "CommitFX",
-  "version": "0.5.0",
-  "description": "Transform your GitHub contribution graph with Noel & Tết Đại Hội Khai Xuân seasonal themes, Sky Lanterns, firecrackers, Golden Dragon, lush bonsai trees, and Đông Sơn radar.",
+  "version": "0.6.0",
+  "description": "Transform your GitHub contribution graph with Noel & Tết Ngọc Lũ seasonal themes, 4x blossoms, rising Lì Xì & Sky Lanterns, left-side firecrackers, Golden Dragon, Bát Tràng bonsai, and Ngọc Lũ Đông Sơn radar.",
   "icons": {
     "16": "assets/icons/icon-16.png",
     "48": "assets/icons/icon-48.png",

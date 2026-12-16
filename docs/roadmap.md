@@ -30,7 +30,12 @@ Planned incremental milestones designed for clean, focused releases:
 - [x] **Opposite-Gravity Motion & Exclusive Rituals:** Upward-drifting Thiên Đăng Sky Lanterns, clickable burning Tràng Pháo Đỏ with red confetti (`xác pháo`), and undulating Golden Dragon (`Rồng Vàng Du Xuân`) flyby.
 - [x] **Hero Art Craft Upgrade:** Lush full-bloom 5-tier bonsai trees in imperial porcelain pots and majestic Lion Head + Red Festival Drum (`Đầu Lân & Trống Hội Đỏ`), synced with 2x PNG export.
 
-## v0.6.0 — Motion Export & Showcase
+## v0.6.0 — Radiant Gem Cells, 4x Blossoms & Trống Đồng Ngọc Lũ Radar
+- [x] **Radiant "Ngọc Sáng Đêm Xuân" Commit Cells:** High-chroma jewel tones, gold-rimmed Lv4 cell art, and double-layer bloom glow.
+- [x] **4x Blossoms + Rising Mini Lì Xì Envelopes:** 72 layered 5-petal blossoms/petals + 36 upward-drifting Sky Lanterns & mini Lì Xì envelopes, plus top-left firecracker placement preserving right-side recent commits.
+- [x] **Bát Tràng Ceramic Pot & 42-Blossom Bonsai + Trống Đồng Ngọc Lũ Radar:** Counter-rotating 8 Chim Lạc ring, 12-ray Sun Star with peacock-feather motifs, 76° comet sweep, and 4-corner Chữ Vạn on the Activity Overview card.
+
+## v0.7.0 — Motion Export & Showcase
 - [ ] **Short Animated Clip Export (WebM/GIF):** Capture a 3-second looping snowfall/fireworks clip right from the browser.
 - [ ] **GitHub Pages Live Demo & Automated Release Workflow.**
 

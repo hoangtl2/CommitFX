@@ -122,9 +122,9 @@
     const preset = root.ThemeRegistry.getPreset(settings.theme, settings.preset);
     const isTet = isTetActive();
     const count = settings.snowDensity === 'heavy'
-      ? (isTet ? 36 : 62)
+      ? (isTet ? 66 : 62)
       : settings.snowDensity === 'light'
-        ? (isTet ? 14 : 24)
+        ? (isTet ? 26 : 24)
         : 0;
     const colors = (preset && preset.petalColors) || ['#fde047', '#fbbf24', '#fef08a'];
 
@@ -138,7 +138,7 @@
       rot: Math.random() * Math.PI * 2,
       rotSpeed: (Math.random() - 0.5) * 0.05,
       color: colors[idx % colors.length],
-      isLantern: isTet && idx % 5 === 0
+      kind: !isTet ? 'snow' : (idx % 6 === 0 ? 'lantern' : idx % 6 === 1 ? 'lixi' : 'flower')
     }));
   }
 
@@ -148,27 +148,40 @@
     pCtx.clearRect(0, 0, w, h);
 
     if (settings.enabled && !settings.paused && settings.snowDensity !== 'off') {
-      const isTet = isTetActive();
       for (const f of previewParticles) {
         f.phase += 0.032;
-        if (f.isLantern) {
-          // Upward-floating miniature Sky Lantern (Thiên Đăng)
+        if (f.kind === 'lantern') {
           f.y -= f.speed * 0.65;
           f.x += Math.sin(f.phase) * 0.22;
           if (f.y < -8) { f.y = h + 6; f.x = Math.random() * w; }
           pCtx.save();
           pCtx.globalAlpha = f.alpha;
           pCtx.fillStyle = '#f97316';
-          pCtx.beginPath();
-          pCtx.roundRect ? pCtx.roundRect(f.x - 2.6, f.y - 3.2, 5.2, 6.4, 1.5) : pCtx.rect(f.x - 2.6, f.y - 3.2, 5.2, 6.4);
-          pCtx.fill();
+          pCtx.fillRect(f.x - 2.4, f.y - 3, 4.8, 6);
           pCtx.fillStyle = '#fef08a';
           pCtx.beginPath();
-          pCtx.arc(f.x, f.y + 0.8, 1.4, 0, Math.PI * 2);
+          pCtx.arc(f.x, f.y + 0.8, 1.3, 0, Math.PI * 2);
           pCtx.fill();
           pCtx.restore();
-        } else if (isTet) {
-          // Diagonal wind-swept 5-petal blossom
+        } else if (f.kind === 'lixi') {
+          f.y -= f.speed * 0.72;
+          f.x += Math.sin(f.phase) * 0.26;
+          if (f.y < -8) { f.y = h + 6; f.x = Math.random() * w; }
+          pCtx.save();
+          pCtx.translate(f.x, f.y);
+          pCtx.rotate(Math.sin(f.phase) * 0.16);
+          pCtx.globalAlpha = f.alpha;
+          pCtx.fillStyle = '#ef4444';
+          pCtx.strokeStyle = '#fde047';
+          pCtx.lineWidth = 0.6;
+          pCtx.fillRect(-2.4, -3.2, 4.8, 6.4);
+          pCtx.strokeRect(-2.4, -3.2, 4.8, 6.4);
+          pCtx.fillStyle = '#fef08a';
+          pCtx.beginPath();
+          pCtx.arc(0, -0.4, 1, 0, Math.PI * 2);
+          pCtx.fill();
+          pCtx.restore();
+        } else if (f.kind === 'flower') {
           f.x += f.speed * 0.85;
           f.y += f.speed * 0.5;
           f.rot += f.rotSpeed;
@@ -339,9 +352,9 @@
 
     document.body.classList.toggle('is-tet', isTet);
     appEl.classList.toggle('is-disabled', !settings.enabled);
-    themeBadge.textContent = isTet ? 'Tết v0.5' : 'Noel v0.5';
+    themeBadge.textContent = isTet ? 'Tết v0.6' : 'Noel v0.6';
     presetsHeading.textContent = isTet ? 'Tết Presets' : 'Noel Presets';
-    densityHeading.textContent = isTet ? 'Sky Lanterns & Blossoms' : 'Snowfall';
+    densityHeading.textContent = isTet ? 'Blossoms, Lanterns & Lì Xì' : 'Snowfall';
     dioramaHeading.textContent = isTet ? 'Tết Diorama' : 'Winter Diorama';
 
     labelAurora.textContent = isTet ? 'Đông Sơn 12-ray sunburst' : 'Night sky aurora';
