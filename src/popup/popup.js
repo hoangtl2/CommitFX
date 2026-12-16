@@ -10,9 +10,11 @@
   const toggleAurora = document.getElementById('toggleAurora');
   const toggleLights = document.getElementById('toggleLights');
   const toggleDiorama = document.getElementById('toggleDiorama');
+  const toggleSnowDusting = document.getElementById('toggleSnowDusting');
   const toggleBurst = document.getElementById('toggleBurst');
   const presetListEl = document.getElementById('presetList');
   const snowSegEl = document.getElementById('snowSegmented');
+  const sceneSegEl = document.getElementById('sceneSegmented');
   const btnExport = document.getElementById('btnExport');
   const exportLabel = document.getElementById('exportLabel');
   const exportStatus = document.getElementById('exportStatus');
@@ -120,7 +122,7 @@
     previewSnowbank.innerHTML = settings.showDiorama ? theme.svgs.buildSnowbank(false) : '';
 
     previewGrid.innerHTML = '';
-    PREVIEW_CELLS.forEach((cell) => {
+    PREVIEW_CELLS.forEach((cell, idx) => {
       const el = document.createElement('div');
       el.className = 'preview-cell';
       if (cell.isXmas) {
@@ -135,10 +137,12 @@
           el.style.boxShadow = `0 0 6px ${pal.glow2}`;
         } else if (cell.level === 3) {
           el.style.backgroundImage = preset.lv3Bg;
-          el.style.boxShadow = `0 0 8px ${pal.glow3}`;
+          const cap = settings.showSnowDusting ? 'inset 0 2px 0 rgba(248,250,252,0.9), ' : '';
+          el.style.boxShadow = `${cap}0 0 8px ${pal.glow3}`;
         } else if (cell.level === 4) {
           el.style.backgroundImage = preset.lv4Bg;
-          el.style.boxShadow = `0 0 10px ${pal.glow4}`;
+          const cap = settings.showSnowDusting ? 'inset 0 2px 0 rgba(248,250,252,0.94), ' : '';
+          el.style.boxShadow = `${cap}0 0 10px ${pal.glow4}`;
         }
       }
       previewGrid.appendChild(el);
@@ -193,11 +197,18 @@
     toggleAurora.checked = Boolean(settings.showAurora);
     toggleLights.checked = Boolean(settings.showLights);
     toggleDiorama.checked = Boolean(settings.showDiorama);
+    toggleSnowDusting.checked = Boolean(settings.showSnowDusting);
     toggleBurst.checked = Boolean(settings.showClickBurst);
     pauseLabel.textContent = settings.paused ? 'Tiếp tục' : 'Tạm dừng';
 
     snowSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
       const isAct = btn.dataset.density === settings.snowDensity;
+      btn.classList.toggle('is-active', isAct);
+      btn.setAttribute('aria-checked', isAct ? 'true' : 'false');
+    });
+
+    sceneSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
+      const isAct = btn.dataset.scene === (settings.dioramaScene || 'full');
       btn.classList.toggle('is-active', isAct);
       btn.setAttribute('aria-checked', isAct ? 'true' : 'false');
     });
@@ -251,10 +262,15 @@
   toggleAurora.addEventListener('change', (e) => updateSetting({ showAurora: e.target.checked }));
   toggleLights.addEventListener('change', (e) => updateSetting({ showLights: e.target.checked }));
   toggleDiorama.addEventListener('change', (e) => updateSetting({ showDiorama: e.target.checked }));
+  toggleSnowDusting.addEventListener('change', (e) => updateSetting({ showSnowDusting: e.target.checked }));
   toggleBurst.addEventListener('change', (e) => updateSetting({ showClickBurst: e.target.checked }));
 
   snowSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
     btn.addEventListener('click', () => updateSetting({ snowDensity: btn.dataset.density }));
+  });
+
+  sceneSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => updateSetting({ dioramaScene: btn.dataset.scene }));
   });
 
   btnPause.addEventListener('click', () => updateSetting({ paused: !settings.paused }));

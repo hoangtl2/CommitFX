@@ -260,38 +260,187 @@
     ctx.restore();
   }
 
-  function drawTreeProp(ctx, x, y) {
+  function drawTreeProp(ctx, x, y, tier = 3) {
     ctx.save();
+    const scale = 0.92 + tier * 0.14;
     ctx.translate(x, y);
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.42)';
-    ctx.beginPath(); ctx.ellipse(14, 31.5, 8.2, 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.scale(scale, scale);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.44)';
+    ctx.beginPath(); ctx.ellipse(16, 33.5, 10, 2, 0, 0, Math.PI * 2); ctx.fill();
     // Trunk
     ctx.fillStyle = '#78350f';
-    roundRectPath(ctx, 12, 27.5, 4, 3.8, 0.6); ctx.fill();
-    // Foliage tiers
-    const tiers = [
-      [[14, 18], [3.5, 27.5], [24.5, 27.5], '#15803d'],
-      [[14, 12.5], [5.5, 22], [22.5, 22], '#166534'],
-      [[14, 7], [7.5, 15.5], [20.5, 15.5], '#14532d']
-    ];
+    roundRectPath(ctx, 13.8, 28.5, 4.4, 4.5, 0.7); ctx.fill();
+    // Foliage tiers (3 or 4 tiers depending on evolution)
+    const tiers = tier >= 4
+      ? [
+          [[16, 20], [3, 29.5], [29, 29.5], '#16a34a'],
+          [[16, 15], [5, 24.5], [27, 24.5], '#15803d'],
+          [[16, 10.5], [7.5, 19], [24.5, 19], '#166534'],
+          [[16, 6.5], [10, 14], [22, 14], '#14532d']
+        ]
+      : [
+          [[16, 18], [4.5, 29], [27.5, 29], '#15803d'],
+          [[16, 12.5], [6.5, 22.5], [25.5, 22.5], '#166534'],
+          [[16, 7.5], [9, 16], [23, 16], '#14532d']
+        ];
     for (const [p1, p2, p3, col] of tiers) {
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath(); ctx.fill();
     }
-    // Star
-    drawStar5(ctx, 14, 4.8, 4.2, 1.8, '#fde047');
-    // Lights
-    const lights = [[12, 13.5, '#fde047'], [16.5, 17.5, '#fb7185'], [10, 20.5, '#38bdf8'], [17.5, 24, '#fde047'], [12.5, 25, '#fb7185']];
-    for (const [lx, ly, col] of lights) {
+    // Royal golden garland on tier 4 & 5
+    if (tier >= 4) {
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(9.5, 17); ctx.quadraticCurveTo(16, 20.5, 22.5, 16.8);
+      ctx.moveTo(7, 23.5); ctx.quadraticCurveTo(16, 27.5, 25, 23.2);
+      ctx.stroke();
+    }
+    // Star (with glowing aura on tier 4 & 5)
+    if (tier >= 4) {
+      ctx.save();
+      ctx.shadowColor = '#fde047';
+      ctx.shadowBlur = tier >= 5 ? 10 : 6;
+      drawStar5(ctx, 16, 4.8, tier >= 5 ? 4.8 : 4.2, 2, '#fde047');
+      ctx.restore();
+    } else {
+      drawStar5(ctx, 16, 5.2, 3.8, 1.7, '#fde047');
+    }
+    // Twinkling lights
+    const lights = [
+      [13.5, 13.5, '#fde047'], [18.5, 17.5, '#fb7185'],
+      [11, 21.5, '#38bdf8'], [20, 25, '#fde047'],
+      [14, 26.5, '#fb7185'], [22.5, 27, '#38bdf8']
+    ];
+    for (let i = 0; i < Math.min(lights.length, tier + 2); i++) {
+      const [lx, ly, col] = lights[i];
       ctx.shadowColor = col; ctx.shadowBlur = 4;
       ctx.fillStyle = col;
-      ctx.beginPath(); ctx.arc(lx, ly, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(lx, ly, 1.25, 0, Math.PI * 2); ctx.fill();
     }
     ctx.shadowBlur = 0;
-    // Tiny gift beside tree
-    ctx.fillStyle = '#0f766e'; roundRectPath(ctx, 21, 25.5, 7, 5.5, 1); ctx.fill();
-    ctx.fillStyle = '#14b8a6'; roundRectPath(ctx, 20.4, 24.5, 8.2, 1.8, 0.6); ctx.fill();
-    ctx.fillStyle = '#fde68a'; ctx.fillRect(24, 24.5, 1.2, 6.5);
+    // Gifts scaled by tier
+    if (tier >= 3) {
+      ctx.fillStyle = '#0d9488'; roundRectPath(ctx, 23, 26.5, 7, 5.5, 1); ctx.fill();
+      ctx.fillStyle = '#2dd4bf'; roundRectPath(ctx, 22.4, 25.5, 8.2, 1.8, 0.6); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(26, 25.5, 1.2, 6.5);
+    }
+    if (tier >= 4) {
+      ctx.fillStyle = '#dc2626'; roundRectPath(ctx, 3, 27, 6.5, 5, 1); ctx.fill();
+      ctx.fillStyle = '#ef4444'; roundRectPath(ctx, 2.5, 26, 7.5, 1.6, 0.6); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(5.7, 26, 1.1, 6);
+    }
+    ctx.restore();
+  }
+
+  function drawCabinProp(ctx, x, y, isLightMode) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(0.82, 0.82);
+    // Soft chimney smoke wisps rising from stone chimney (49, 16)
+    const smokeRgb = isLightMode ? '148, 163, 184' : '226, 232, 240';
+    const puffs = [[49, 13, 3.4, 0.36], [52, 5, 4.8, 0.26], [56, -4, 6.4, 0.17], [60, -13, 7.6, 0.09]];
+    for (const [px, py, pr, alpha] of puffs) {
+      const grad = ctx.createRadialGradient(px, py, pr * 0.15, px, py, pr);
+      grad.addColorStop(0, `rgba(${smokeRgb}, ${alpha})`);
+      grad.addColorStop(1, `rgba(${smokeRgb}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+    }
+    // Warm golden snow reflection
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+    ctx.beginPath(); ctx.ellipse(35, 60, 22, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    // Stone chimney
+    ctx.fillStyle = '#64748b'; roundRectPath(ctx, 45.5, 19, 6.5, 14, 1); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; roundRectPath(ctx, 44.5, 17.5, 8.5, 2.4, 0.8); ctx.fill();
+    ctx.fillStyle = '#f8fafc'; roundRectPath(ctx, 45.2, 17, 7, 1.2, 0.6); ctx.fill();
+    // Timber A-frame walls
+    ctx.fillStyle = '#451a03';
+    ctx.beginPath(); ctx.moveTo(35, 12); ctx.lineTo(12, 58); ctx.lineTo(58, 58); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath(); ctx.moveTo(35, 14); ctx.lineTo(15, 58); ctx.lineTo(55, 58); ctx.closePath(); ctx.fill();
+    // Stone base
+    ctx.fillStyle = '#475569'; roundRectPath(ctx, 14, 54, 42, 4.5, 1); ctx.fill();
+    // Glowing A-frame upper triangular window
+    ctx.save();
+    ctx.shadowColor = 'rgba(253, 224, 71, 0.85)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.moveTo(35, 21); ctx.lineTo(25, 38); ctx.lineTo(45, 38); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.moveTo(35, 23); ctx.lineTo(27.5, 37); ctx.lineTo(42.5, 37); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(35, 21); ctx.lineTo(35, 38); ctx.stroke();
+    // Lower 4-pane window
+    ctx.save();
+    ctx.shadowColor = 'rgba(253, 224, 71, 0.75)';
+    ctx.shadowBlur = 7;
+    ctx.fillStyle = '#f59e0b'; roundRectPath(ctx, 20.5, 41, 12, 11, 1); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#fef9c3'; ctx.fillRect(21.5, 42, 4.5, 4);
+    ctx.fillStyle = '#fef08a'; ctx.fillRect(27, 42, 4.5, 4);
+    ctx.fillStyle = '#fde047'; ctx.fillRect(21.5, 47, 4.5, 4);
+    ctx.fillStyle = '#fef08a'; ctx.fillRect(27, 47, 4.5, 4);
+    // Wooden door + wreath
+    ctx.fillStyle = '#2e1103'; roundRectPath(ctx, 37, 41, 10.5, 14.5, 1.2); ctx.fill();
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(42.2, 46, 2.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(42.2, 44, 0.7, 0, Math.PI * 2); ctx.fill();
+    // Crisp snowy A-frame roof edges
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(35, 8.5); ctx.lineTo(8.5, 56.5); ctx.lineTo(14, 56.5);
+    ctx.lineTo(35, 16.5); ctx.lineTo(56, 56.5); ctx.lineTo(61.5, 56.5);
+    ctx.closePath(); ctx.fill();
+    // Eaves fairy lights
+    for (const [lx, ly, col] of [[23, 36, '#fde047'], [35, 15, '#fb7185'], [47, 36, '#38bdf8']]) {
+      ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 5;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(lx, ly, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawRudolphProp(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.44)';
+    ctx.beginPath(); ctx.ellipse(18, 37.5, 10.5, 2, 0, 0, Math.PI * 2); ctx.fill();
+    // Antlers
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(12, 10); ctx.lineTo(9.5, 4); ctx.lineTo(7, 5);
+    ctx.moveTo(9.5, 4); ctx.lineTo(10.5, 1.8);
+    ctx.moveTo(16.8, 10); ctx.lineTo(19.2, 4); ctx.lineTo(21.6, 5);
+    ctx.moveTo(19.2, 4); ctx.lineTo(18.2, 1.8);
+    ctx.stroke();
+    // Legs
+    ctx.fillStyle = '#78350f';
+    roundRectPath(ctx, 14, 27.5, 2.4, 8.8, 1); ctx.fill();
+    roundRectPath(ctx, 24.5, 27.5, 2.4, 8.8, 1); ctx.fill();
+    ctx.fillStyle = '#92400e';
+    roundRectPath(ctx, 18.2, 28, 2.4, 8.3, 1); ctx.fill();
+    roundRectPath(ctx, 27.8, 28, 2.4, 8.3, 1); ctx.fill();
+    // Tail & Body & Neck
+    ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(31.5, 22.5, 2.2, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#92400e';
+    roundRectPath(ctx, 12.5, 19.5, 18.2, 10, 4.8); ctx.fill();
+    roundRectPath(ctx, 12, 14, 6.2, 8.5, 2.8); ctx.fill();
+    // Scarf & bell
+    ctx.fillStyle = '#dc2626';
+    roundRectPath(ctx, 11, 18.4, 8.2, 2.6, 1.1); ctx.fill();
+    roundRectPath(ctx, 16.5, 19.8, 2.2, 4.6, 0.9); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(14, 21.8, 1.4, 0, Math.PI * 2); ctx.fill();
+    // Head & muzzle
+    ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(14, 13, 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.ellipse(10, 14.5, 3.2, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(12.9, 12, 1, 0, Math.PI * 2); ctx.fill();
+    // Glowing red nose
+    ctx.save();
+    ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 8;
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(7.1, 14.2, 2.1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
     ctx.restore();
   }
 
@@ -483,7 +632,7 @@
       }
     }
 
-    // Draw every cell
+    // Draw every cell cleanly (no yellow streak border over cell artwork)
     for (let c = 0; c < numCols; c++) {
       const col = matrix[c] || [];
       for (let r = 0; r < 7; r++) {
@@ -539,9 +688,30 @@
       ctx.closePath();
       ctx.fill();
 
-      drawSnowmanProp(ctx, 26, H - 36);
-      drawTreeProp(ctx, 58, H - 38);
-      drawGiftPileProp(ctx, W - 64, H - 28);
+      const treeTier = root.NoelSVGs.getTreeTier(stats.totalContributions);
+      const treeH = Math.round(34 * (0.92 + treeTier.tier * 0.14));
+      const scene = settings.dioramaScene || 'full';
+
+      if (scene === 'cabin') {
+        drawCabinProp(ctx, 16, H - 52, isLightMode);
+        drawTreeProp(ctx, 74, H - treeH - 3, treeTier.tier);
+        drawGiftPileProp(ctx, W - 64, H - 28);
+      } else if (scene === 'rudolph') {
+        drawRudolphProp(ctx, 20, H - 40);
+        drawTreeProp(ctx, 62, H - treeH - 3, treeTier.tier);
+        drawGiftPileProp(ctx, W - 64, H - 28);
+      } else if (scene === 'classic') {
+        drawSnowmanProp(ctx, 22, H - 36);
+        drawTreeProp(ctx, 56, H - treeH - 3, treeTier.tier);
+        drawGiftPileProp(ctx, W - 64, H - 28);
+      } else {
+        // 'full': Snowman + Evolving Tree on left | Rudolph + A-Frame Chalet + Gift Pile on right
+        drawSnowmanProp(ctx, 22, H - 36);
+        drawTreeProp(ctx, 56, H - treeH - 3, treeTier.tier);
+        drawRudolphProp(ctx, W - 160, H - 40);
+        drawCabinProp(ctx, W - 120, H - 52, isLightMode);
+        drawGiftPileProp(ctx, W - 62, H - 28);
+      }
     }
 
     // Subtle footer signature

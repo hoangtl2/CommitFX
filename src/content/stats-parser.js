@@ -80,7 +80,8 @@
     days.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
     let longestStreak = 0;
-    let currentStreak = 0;
+    let longestStreakDates = [];
+    let currentStreakDates = [];
     let prevTime = null;
     let activeDays = 0;
     let level4Days = 0;
@@ -104,14 +105,17 @@
       if (isActive) {
         activeDays++;
         if (prevTime !== null && curTime - prevTime <= 86400000 * 1.5) {
-          currentStreak++;
+          currentStreakDates.push(d.date);
         } else {
-          currentStreak = 1;
+          currentStreakDates = [d.date];
         }
-        if (currentStreak > longestStreak) longestStreak = currentStreak;
+        if (currentStreakDates.length > longestStreak) {
+          longestStreak = currentStreakDates.length;
+          longestStreakDates = [...currentStreakDates];
+        }
         prevTime = curTime;
       } else {
-        currentStreak = 0;
+        currentStreakDates = [];
         prevTime = null;
       }
     }
@@ -130,6 +134,7 @@
       totalContributions,
       peakDay: peakDay && peakDay.count > 0 ? peakDay : null,
       longestStreak,
+      longestStreakDates,
       activeDays,
       level4Days,
       days

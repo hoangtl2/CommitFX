@@ -4,20 +4,20 @@
 
 Zero-dependency **Manifest V3 WebExtension** built for **Firefox** (and compatible with Chrome / Edge / Brave).
 
-## Features (v0.2.0 — Noel Radiance Edition)
+## Features (v0.3.0 — Noel Living Winter Edition)
 
 - **3 Harmonious Noel Presets** (smooth vibrant color ramps with luminous `Lv1–Lv4` glow & glass specular highlights):
   1. **Evergreen & 3D Gift** — Pine greens glowing into warm fairy-light ornaments (`Lv3`) and crafted 3D-lid gift boxes (`Lv4`).
   2. **Nordic Frost** — Arctic midnight ramping cleanly into glacier blue and crisp 6-point ice crystals.
   3. **Snow Village Windows** — Turns contribution cells into winter village windows glowing from dark to cozy fireplace warmth with snow-dusted sills.
-- **3-Layer Winter Diorama & Atmosphere:**
+- **Living Winter Diorama & Atmosphere:**
+  - **5-Tier Evolving Christmas Tree** driven by your real yearly commits (`0–99`, `100–199`, `200–399`, `400–599`, and `600+` Royal Pine with golden star halo, garland, and 3 royal gifts).
+  - **Interactive Snow Dusting:** Soft white snow caps settle on `Lv3`/`Lv4` cells and burst into micro snow-dust particles when brushed with your mouse.
+  - **Longest Streak Luminous Trail:** A soft golden light wave travels along your longest consecutive contribution streak.
   - **Animated 2-Ribbon Aurora Borealis** synced to each preset's palette + subtle twinkling night starfield.
-  - Roofline fairy lights with gentle snow overhang.
-  - Dense 3-layer `<canvas>` snowfall (~186 flakes in Heavy mode: fine dust, halo snowballs, rotating 6-point crystals) reacting subtly to mouse wind.
-  - Sleek bottom snowbank with interactive **Snowman**, **Christmas Tree**, and **Gift Pile**.
-  - **Glassmorphism Holiday Stats Badge:** click the gift pile to see your real peak commit day, longest streak, and yearly count parsed directly from GitHub's DOM.
-  - **One-Click 2x Retina PNG Export:** capture a clean shareable PNG snapshot (with `@username`, year, and full winter scene) straight from the popup.
-  - Special **Dec 24–25** golden star highlight on holiday commits + Reindeer Sleigh Easter egg.
+  - Dense 3-layer `<canvas>` snowfall (~186 flakes in Heavy mode) + roofline fairy lights + interactive Snowman & Gift Pile.
+  - **Glassmorphism Holiday Stats Badge:** Click the gift pile to see your peak commit day, longest streak, yearly count, and Christmas tree tier.
+  - **One-Click 2x Retina PNG Export:** Capture a clean shareable PNG snapshot straight from the popup.
 - **Performance & Accessibility First:**
   - Preserves GitHub's native tooltips, DOM semantics, and click navigation (`pointer-events: none` on the FX canvas).
   - Auto-pauses animations when scrolled out of view (`IntersectionObserver`).

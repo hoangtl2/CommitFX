@@ -219,6 +219,15 @@
   outline: none !important;
 }
 
+/* Interactive Snow Dusting: soft white snow cap settles on Lv3/Lv4 cells until brushed by pointer */
+.cfx-stage.cfx-snow-dusting td.ContributionCalendar-day[data-level="3"]:not(.cfx-dusted) {
+  box-shadow: inset 0 2.5px 0 rgba(248, 250, 252, 0.9), 0 0 9px var(--cfx-glow-3) !important;
+}
+
+.cfx-stage.cfx-snow-dusting td.ContributionCalendar-day[data-level="4"]:not(.cfx-dusted) {
+  box-shadow: inset 0 2.5px 0 rgba(248, 250, 252, 0.94), 0 0 11px var(--cfx-glow-4) !important;
+}
+
 @keyframes cfxCellShimmer {
   0%, 100% {
     filter: brightness(1);
@@ -243,15 +252,16 @@
   box-shadow: 0 0 10px rgba(253, 224, 71, 0.92) !important;
 }
 
-/* Sleek, Thinner Bottom Snowbank + Pure Scenic Props (no UI chrome inside card) */
+/* Sleek Bottom Snowbank + Pure Scenic Props (taller evolving tree rises cleanly from snow) */
 .cfx-diorama-footer {
   position: relative;
-  height: 32px;
+  height: 44px;
   margin-top: 2px;
   padding: 0 16px 2px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  overflow: visible;
   z-index: 6;
 }
 
@@ -294,17 +304,20 @@
   border-radius: 4px;
 }
 
-.cfx-snowman-btn:hover {
-  transform: translateY(-2px) rotate(-4deg) scale(1.08);
+.cfx-snowman-btn:hover,
+.cfx-rudolph-btn:hover {
+  transform: translateY(-2px) rotate(-3deg) scale(1.08);
 }
 
-.cfx-snowman-btn.cfx-hop {
-  transform: translateY(-7px) rotate(6deg) scale(1.14);
+.cfx-snowman-btn.cfx-hop,
+.cfx-rudolph-btn.cfx-hop {
+  transform: translateY(-7px) rotate(5deg) scale(1.14);
 }
 
 .cfx-tree-btn:hover,
-.cfx-gifts-btn:hover {
-  transform: scale(1.1);
+.cfx-gifts-btn:hover,
+.cfx-cabin-btn:hover {
+  transform: scale(1.09);
 }
 
 .cfx-gifts-btn.cfx-pop {
@@ -313,6 +326,28 @@
 
 .cfx-tree-btn.cfx-lights-off .cfx-tree-lights {
   opacity: 0.14;
+}
+
+.cfx-cabin-btn.cfx-hearth-off .cfx-cabin-glow {
+  opacity: 0.18;
+  filter: grayscale(0.7);
+}
+
+@keyframes cfxRudolphGlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.cfx-rudolph-nose-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cfxRudolphGlow 2s ease-in-out infinite;
 }
 
 @keyframes cfxTwinkle {
@@ -326,6 +361,15 @@
 
 .cfx-twinkle-b {
   animation: cfxTwinkle 2.7s ease-in-out 0.8s infinite;
+}
+
+@keyframes cfxStarHalo {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.cfx-star-halo {
+  animation: cfxStarHalo 2.6s ease-in-out infinite;
 }
 
 /* External Controls Bar (placed cleanly OUTSIDE the contribution card, never overlaps commits or snowbank) */
@@ -397,6 +441,8 @@
 /* Pause & Reduced Motion States */
 .cfx-stage.cfx-paused .cfx-aurora-ribbon,
 .cfx-stage.cfx-paused .cfx-shimmer,
+.cfx-stage.cfx-paused .cfx-star-halo,
+.cfx-stage.cfx-paused .cfx-rudolph-nose-halo,
 .cfx-stage.cfx-paused .cfx-bulb-a,
 .cfx-stage.cfx-paused .cfx-bulb-b,
 .cfx-stage.cfx-paused .cfx-twinkle-a,
@@ -535,9 +581,48 @@
   color: #64748b;
 }
 
+.cfx-stats-tier-banner {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(20, 184, 166, 0.16) 0%, rgba(253, 224, 71, 0.1) 100%);
+  border: 1px solid rgba(94, 234, 212, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cfx-stats-toast.cfx-light .cfx-stats-tier-banner {
+  background: linear-gradient(90deg, rgba(20, 184, 166, 0.12) 0%, rgba(245, 158, 11, 0.1) 100%);
+  border-color: rgba(13, 148, 136, 0.25);
+}
+
+.cfx-tier-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5eead4;
+}
+
+.cfx-stats-toast.cfx-light .cfx-tier-name {
+  color: #0f766e;
+}
+
+.cfx-tier-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.cfx-stats-toast.cfx-light .cfx-tier-meta {
+  color: #475569;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cfx-aurora-ribbon,
   .cfx-shimmer,
+  .cfx-star-halo,
+  .cfx-rudolph-nose-halo,
   .cfx-bulb-a,
   .cfx-bulb-b,
   .cfx-twinkle-a,

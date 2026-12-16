@@ -15,7 +15,7 @@
         <div class="brand-text">
           <div class="brand-row">
             <h1 class="brand-name">CommitFX</h1>
-            <span class="badge">Noel v0.2</span>
+            <span class="badge">Noel v0.3</span>
           </div>
           <p class="brand-sub">GitHub Contribution FX</p>
         </div>
@@ -56,6 +56,19 @@
       </div>
     </section>
 
+    <!-- Diorama Scene -->
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Tiểu cảnh đáy</h2>
+      </div>
+      <div class="segmented segmented-4" id="sceneSegmented" role="radiogroup" aria-label="Chọn tiểu cảnh Noel">
+        <button type="button" class="seg-btn" data-scene="full" role="radio" aria-checked="true">Đầy đủ</button>
+        <button type="button" class="seg-btn" data-scene="cabin" role="radio" aria-checked="false">Nhà gỗ</button>
+        <button type="button" class="seg-btn" data-scene="rudolph" role="radio" aria-checked="false">Tuần lộc</button>
+        <button type="button" class="seg-btn" data-scene="classic" role="radio" aria-checked="false">Cổ điển</button>
+      </div>
+    </section>
+
     <!-- Feature Toggles -->
     <section class="section toggles-card">
       <label class="toggle-row">
@@ -67,8 +80,12 @@
         <input type="checkbox" id="toggleLights" class="mini-check" />
       </label>
       <label class="toggle-row">
-        <span class="toggle-label">Đồi tuyết, Người tuyết &amp; Hộp quà</span>
+        <span class="toggle-label">Đồi tuyết, Người tuyết &amp; Cây tiến hóa</span>
         <input type="checkbox" id="toggleDiorama" class="mini-check" />
+      </label>
+      <label class="toggle-row">
+        <span class="toggle-label">Phủi tuyết khi rê chuột (Lv3–4)</span>
+        <input type="checkbox" id="toggleSnowDusting" class="mini-check" />
       </label>
       <label class="toggle-row">
         <span class="toggle-label">Bắn hạt khi click ô commit</span>

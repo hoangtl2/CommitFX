@@ -16,9 +16,14 @@ Planned incremental milestones designed for clean, focused releases:
 - [x] **Gift Box Stats Toast:** Clicking the bottom-right gift pile reveals peak commit day & longest streak parsed directly from the GitHub DOM.
 - [x] **Snap & Export PNG (2x Retina):** One-click clean PNG export of the styled contribution card (with `@username`) directly from the popup.
 
-## v0.3.0 — Living Snow & Evolving Tree
-- [ ] **Hover Snow Dusting:** Subtle snow caps settle on `Lv3`/`Lv4` cells and scatter into micro-particles on pointer sweep.
-- [ ] **Evolving Christmas Tree:** Tree size, ornaments, and stacked gifts scale with the profile's real yearly contribution count.
+## v0.3.0 — Living Winter & Evolving Tree
+- [x] **5-Tier Evolving Christmas Tree:** Scales visually across `0–99`, `100–199`, `200–399`, `400–599`, and `600+` (Royal Pine) contributions, reflected in live graph, stats badge, and PNG export.
+- [x] **Hover Snow Dusting:** Subtle snow caps settle on `Lv3`/`Lv4` cells and scatter into micro snow-dust particles on pointer sweep.
+- [x] **Longest Streak Luminous Trail:** Soft golden wave highlighting the longest consecutive streak.
+
+## v0.4.0 — Motion Export & Showcase
+- [ ] **Short Animated Clip Export (WebM/GIF):** Capture a 3-second looping snowfall + aurora clip right from the browser.
+- [ ] **GitHub Pages Live Demo & Automated Release Workflow.**
 
 ## v1.0.0 — Multi-Season Theme Packs
 - [ ] **Tet / Lunar New Year Pack** (peach/apricot blossoms, red envelopes, fireworks)

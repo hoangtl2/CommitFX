@@ -11,6 +11,8 @@
     showLights: true,
     showAurora: true,
     showDiorama: true,
+    dioramaScene: 'full', // 'full' | 'cabin' | 'rudolph' | 'classic'
+    showSnowDusting: true,
     showClickBurst: true,
     paused: false
   });
