@@ -52,53 +52,54 @@
     'Quẻ Như Ý: Build qua ngay lần đầu, CI xanh suốt bốn mùa.'
   ];
 
-  // Crafted 12x12 commit cell SVGs (applied via CSS background-image to preserve GitHub <td> tooltips)
+  // Crafted 12x12 luminous commit cell SVGs (applied via CSS background-image to preserve GitHub <td> tooltips)
   const LIXI_3D = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
-    <rect x="1.5" y="0.9" width="9" height="10.2" rx="1.4" fill="#dc2626"/>
-    <path d="M1.5 2.4 C3.8 5.2 8.2 5.2 10.5 2.4 L10.5 1.8 C10.5 1.2 10 0.9 9.4 0.9 L2.6 0.9 C2 0.9 1.5 1.2 1.5 1.8 Z" fill="#ef4444"/>
-    <path d="M1.8 2.8 Q6 5.6 10.2 2.8" fill="none" stroke="#fde047" stroke-width="0.9" stroke-linecap="round"/>
-    <circle cx="6" cy="5.4" r="1.85" fill="#fbbf24"/>
-    <circle cx="6" cy="5.4" r="1.25" fill="#fef08a"/>
-    <rect x="5.45" y="4.85" width="1.1" height="1.1" fill="#dc2626"/>
-    <rect x="2.8" y="9.2" width="6.4" height="0.8" rx="0.4" fill="#fde047" opacity="0.84"/>
+    <rect x="1.2" y="0.7" width="9.6" height="10.6" rx="1.6" fill="#ef4444" stroke="#fef08a" stroke-width="0.75"/>
+    <path d="M1.4 2.2 C3.8 5.2 8.2 5.2 10.6 2.2 L10.6 1.6 C10.6 1.1 10.1 0.8 9.5 0.8 L2.5 0.8 C1.9 0.8 1.4 1.1 1.4 1.6 Z" fill="#f87171"/>
+    <path d="M1.6 2.6 Q6 5.8 10.4 2.6" fill="none" stroke="#fef9c3" stroke-width="0.95" stroke-linecap="round"/>
+    <circle cx="6" cy="5.5" r="2.15" fill="#facc15"/>
+    <circle cx="6" cy="5.5" r="1.45" fill="#ffffff"/>
+    <rect x="5.35" y="4.85" width="1.3" height="1.3" fill="#dc2626"/>
+    <rect x="2.5" y="9.2" width="7" height="0.9" rx="0.45" fill="#fef08a"/>
   </svg>`;
 
   const MAI_BUD = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
-    <circle cx="6" cy="6" r="3.4" fill="#fef08a" opacity="0.28"/>
-    <circle cx="6" cy="3.6" r="1.35" fill="#fef9c3" opacity="0.92"/>
-    <circle cx="8.3" cy="5.3" r="1.35" fill="#fef9c3" opacity="0.92"/>
-    <circle cx="7.4" cy="8" r="1.35" fill="#fef9c3" opacity="0.92"/>
-    <circle cx="4.6" cy="8" r="1.35" fill="#fef9c3" opacity="0.92"/>
-    <circle cx="3.7" cy="5.3" r="1.35" fill="#fef9c3" opacity="0.92"/>
-    <circle cx="6" cy="6" r="1.1" fill="#d97706"/>
+    <circle cx="6" cy="6" r="4.2" fill="#fef9c3" opacity="0.34"/>
+    <circle cx="6" cy="3.2" r="1.6" fill="#ffffff"/>
+    <circle cx="8.6" cy="5.1" r="1.6" fill="#fef9c3"/>
+    <circle cx="7.6" cy="8.2" r="1.6" fill="#ffffff"/>
+    <circle cx="4.4" cy="8.2" r="1.6" fill="#fef9c3"/>
+    <circle cx="3.4" cy="5.1" r="1.6" fill="#ffffff"/>
+    <circle cx="6" cy="6" r="1.2" fill="#ea580c"/>
   </svg>`;
 
   const DAO_BLOSSOM = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
-    <circle cx="6" cy="3.1" r="2.35" fill="#fecdd3"/>
-    <circle cx="8.8" cy="5.1" r="2.35" fill="#fda4af"/>
-    <circle cx="7.7" cy="8.4" r="2.35" fill="#fecdd3"/>
-    <circle cx="4.3" cy="8.4" r="2.35" fill="#fda4af"/>
-    <circle cx="3.2" cy="5.1" r="2.35" fill="#fecdd3"/>
-    <circle cx="6" cy="6" r="1.7" fill="#fb7185"/>
-    <circle cx="6" cy="6" r="0.95" fill="#fef08a"/>
-    <circle cx="6" cy="4.3" r="0.4" fill="#fde047"/>
-    <circle cx="7.5" cy="5.6" r="0.4" fill="#fde047"/>
-    <circle cx="4.5" cy="5.6" r="0.4" fill="#fde047"/>
+    <circle cx="6" cy="6" r="5" fill="#fda4af" opacity="0.28"/>
+    <circle cx="6" cy="2.8" r="2.5" fill="#ffffff"/>
+    <circle cx="9.0" cy="5.0" r="2.5" fill="#ffe4e6"/>
+    <circle cx="7.8" cy="8.6" r="2.5" fill="#ffffff"/>
+    <circle cx="4.2" cy="8.6" r="2.5" fill="#fecdd3"/>
+    <circle cx="3.0" cy="5.0" r="2.5" fill="#ffe4e6"/>
+    <circle cx="6" cy="6" r="1.8" fill="#f43f5e"/>
+    <circle cx="6" cy="6" r="1.05" fill="#fef08a"/>
+    <circle cx="6" cy="4.2" r="0.45" fill="#ffffff"/>
+    <circle cx="7.6" cy="5.6" r="0.45" fill="#fef08a"/>
+    <circle cx="4.4" cy="5.6" r="0.45" fill="#fef08a"/>
   </svg>`;
 
   const DAO_BUD = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
-    <circle cx="6" cy="6" r="3.4" fill="#ffe4e6" opacity="0.28"/>
-    <circle cx="6" cy="6" r="1.8" fill="#ffe4e6" opacity="0.9"/>
-    <circle cx="6" cy="6" r="0.7" fill="#fde047"/>
+    <circle cx="6" cy="6" r="3.8" fill="#ffffff" opacity="0.34"/>
+    <circle cx="6" cy="6" r="2.1" fill="#fff1f2"/>
+    <circle cx="6" cy="6" r="0.85" fill="#fde047"/>
   </svg>`;
 
   const LANTERN_CELL = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
-    <rect x="4.1" y="0.9" width="3.8" height="1.1" rx="0.4" fill="#fde047"/>
-    <ellipse cx="6" cy="5.7" rx="4.4" ry="3.9" fill="#dc2626"/>
-    <ellipse cx="6" cy="5.7" rx="2.7" ry="3.7" fill="#f97316" opacity="0.85"/>
-    <ellipse cx="6" cy="5.7" rx="1.2" ry="3.3" fill="#fef08a" opacity="0.92"/>
-    <rect x="4.3" y="9.3" width="3.4" height="1" rx="0.4" fill="#fbbf24"/>
-    <line x1="6" y1="10.2" x2="6" y2="11.6" stroke="#fde047" stroke-width="1.1" stroke-linecap="round"/>
+    <rect x="3.9" y="0.7" width="4.2" height="1.2" rx="0.45" fill="#fef08a"/>
+    <ellipse cx="6" cy="5.7" rx="4.7" ry="4.1" fill="#ef4444" stroke="#fde047" stroke-width="0.5"/>
+    <ellipse cx="6" cy="5.7" rx="2.9" ry="3.8" fill="#fb923c"/>
+    <ellipse cx="6" cy="5.7" rx="1.45" ry="3.3" fill="#ffffff"/>
+    <rect x="4.1" y="9.3" width="3.8" height="1.05" rx="0.4" fill="#fde047"/>
+    <line x1="6" y1="10.3" x2="6" y2="11.7" stroke="#fef08a" stroke-width="1.2" stroke-linecap="round"/>
   </svg>`;
 
   const SILK_RIB = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
@@ -351,71 +352,82 @@
     return { tier: 1, name: 'Chồi Non Đầu Xuân', nextAt: 100 };
   }
 
+  // Masterpiece 5-Tier Bát Tràng Ceramic Pot & Full-Bloom 3-Size Cổ Thụ Bonsai Tree (viewBox 96x76)
   function buildTetTree(tier = 3, treeKind = 'mai') {
     const t = Math.max(1, Math.min(5, Number(tier) || 1));
-    const w = 54 + t * 6.8;
-    const h = 46 + t * 4.6;
+    const w = 64 + t * 7.2;
+    const h = 52 + t * 4.8;
     const isDao = treeKind === 'dao';
     const isQuat = treeKind === 'quat';
-    const potTop = isDao ? '#14b8a6' : '#ef4444';
+    const potTop = isDao ? '#2dd4bf' : '#ef4444';
     const potMid = isDao ? '#0f766e' : '#dc2626';
-    const potDark = isDao ? '#064e3b' : '#7f1d1d';
-    const bLight = isDao ? '#fff1f2' : isQuat ? '#fdba74' : '#fef9c3';
+    const potDark = isDao ? '#042f2e' : '#7f1d1d';
+    const bLight = isDao ? '#ffffff' : isQuat ? '#fdba74' : '#fef9c3';
     const bMid = isDao ? '#fecdd3' : isQuat ? '#fb923c' : '#fde047';
     const bDeep = isDao ? '#fb7185' : isQuat ? '#ea580c' : '#f59e0b';
     const centerCol = isDao ? '#be123c' : isQuat ? '#fef08a' : '#dc2626';
-    const cloudCol = isDao ? '#fda4af' : isQuat ? '#16a34a' : '#facc15';
+    const cloudCol = isDao ? '#fda4af' : isQuat ? '#15803d' : '#facc15';
     const auraId = `cfxTetAura_${treeKind}_${t}`;
     const potId = `cfxTetPot_${treeKind}_${t}`;
 
-    // Rich lush canopy glow clouds behind blossoms so the tree feels abundant & overflowing
+    // Multi-layered volumetric canopy glow clouds
     const clouds = [
-      [38, 22, 18, 12], [22, 26, 13, 10], [54, 21, 14, 10],
-      [34, 14, 15, 9], [48, 13, 12, 8], [15, 21, 10, 8], [62, 17, 10, 7]
-    ].slice(0, Math.min(7, t + 2));
+      [48, 28, 24, 14], [26, 32, 16, 11], [68, 26, 18, 12], [44, 17, 19, 11],
+      [62, 16, 15, 10], [18, 26, 13, 9], [78, 22, 13, 9], [32, 19, 14, 9]
+    ].slice(0, Math.min(8, t + 3));
 
     const canopyClouds = clouds.map(([cx, cy, rx, ry], i) =>
-      `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${cloudCol}" opacity="${isQuat ? (0.78 - i * 0.04).toFixed(2) : (0.28 + (i % 2) * 0.08).toFixed(2)}"/>`
+      `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${cloudCol}" opacity="${isQuat ? (0.86 - i * 0.04).toFixed(2) : (0.3 + (i % 2) * 0.08).toFixed(2)}"/>`
     ).join('');
 
-    // Fresh spring leaf sprigs peeking out cleanly
-    const leaves = [
-      [18, 28, -32], [28, 18, -20], [45, 26, 26], [56, 18, 34],
-      [35, 11, -12], [12, 22, -40], [63, 16, 22], [49, 12, 18]
-    ].slice(0, t + 3).map(([lx, ly, rot]) =>
-      `<ellipse cx="${lx}" cy="${ly}" rx="3.8" ry="1.6" transform="rotate(${rot} ${lx} ${ly})" fill="#22c55e" opacity="0.9"/>`
+    // Spring emerald leaf sprigs peeking naturally around blossoms
+    const leafCoords = [
+      [20, 34, -35], [34, 22, -22], [58, 32, 28], [72, 22, 34],
+      [46, 13, -12], [14, 26, -42], [80, 20, 22], [64, 14, 18],
+      [27, 15, -28], [52, 24, 14], [75, 30, 32], [18, 19, -30]
+    ].slice(0, t + 6);
+
+    const leaves = leafCoords.map(([lx, ly, rot]) =>
+      `<ellipse cx="${lx}" cy="${ly}" rx="4.4" ry="1.8" transform="rotate(${rot} ${lx} ${ly})" fill="#22c55e" opacity="0.92"/>`
     ).join('');
 
-    // Dense 34-position layered blossom & kumquat map (zero sparse gaps!)
+    // 42-spot 3-size blossom map: [x, y, radius, isBud]
     const blossomSpots = [
-      [36, 22, 3.6], [26, 26, 3.4], [46, 23, 3.5], [32, 16, 3.5], [42, 15, 3.6],
-      [20, 22, 3.3], [52, 18, 3.5], [38, 28, 3.1], [29, 21, 3.2], [49, 26, 3.2],
-      [15, 25, 3.0], [57, 22, 3.2], [24, 15, 3.3], [46, 11, 3.3], [36, 10, 3.4],
-      [13, 19, 3.1], [61, 16, 3.3], [21, 29, 2.9], [42, 29, 2.9], [31, 12, 3.0],
-      [53, 13, 3.2], [18, 15, 3.0], [65, 19, 2.9], [28, 31, 2.8], [55, 27, 2.8],
-      [40, 8, 3.1], [25, 10, 2.9], [10, 23, 2.8], [67, 14, 2.8], [48, 18, 3.1],
-      [34, 25, 3.0], [22, 19, 3.0], [59, 12, 2.9], [16, 12, 2.7]
+      [46, 26, 4.5, 0], [32, 31, 4.3, 0], [60, 28, 4.4, 0], [42, 18, 4.4, 0], [56, 18, 4.5, 0],
+      [24, 26, 4.1, 0], [68, 22, 4.3, 0], [49, 34, 3.8, 0], [36, 25, 4.0, 0], [64, 32, 3.9, 0],
+      [18, 30, 3.8, 0], [74, 27, 3.9, 0], [30, 18, 4.0, 0], [60, 13, 4.1, 0], [48, 11, 4.2, 0],
+      [15, 22, 3.7, 0], [79, 20, 4.0, 0], [26, 35, 3.5, 0], [54, 35, 3.5, 0], [39, 13, 3.8, 0],
+      [68, 15, 3.9, 0], [22, 18, 3.6, 0], [83, 24, 3.6, 0], [34, 37, 3.3, 0], [70, 33, 3.3, 0],
+      [52, 8, 3.8, 0], [33, 10, 3.5, 0], [11, 27, 3.3, 0], [85, 17, 3.4, 0], [62, 22, 3.8, 0],
+      [43, 30, 3.7, 0], [28, 23, 3.7, 0], [75, 14, 3.5, 0], [19, 13, 3.2, 0],
+      // Delicate outer spring buds (nụ hoa chúm chím)
+      [9, 21, 2.0, 1], [15, 10, 1.9, 1], [44, 6, 2.0, 1], [66, 8, 2.0, 1],
+      [88, 21, 2.0, 1], [81, 11, 1.9, 1], [78, 32, 1.9, 1], [21, 38, 1.9, 1]
     ];
-    const count = t === 1 ? 12 : t === 2 ? 18 : t === 3 ? 24 : t === 4 ? 30 : 34;
+    const count = t === 1 ? 16 : t === 2 ? 23 : t === 3 ? 30 : t === 4 ? 36 : 42;
 
-    const blossoms = blossomSpots.slice(0, count).map(([bx, by, r], i) => {
+    const blossoms = blossomSpots.slice(0, count).map(([bx, by, r, isBud], i) => {
       const col = i % 3 === 0 ? bLight : i % 3 === 1 ? bMid : bDeep;
       const tw = i % 4 === 0 ? 'cfx-twinkle-a' : i % 4 === 2 ? 'cfx-twinkle-b' : '';
+      if (isBud) {
+        return `<g class="cfx-tree-lights ${tw}">
+          <circle cx="${bx}" cy="${by}" r="${r}" fill="${bMid}" stroke="#ffffff" stroke-width="0.35"/>
+        </g>`;
+      }
       if (isQuat) {
         if (i % 5 === 0) {
-          // Delicate white kumquat blossom accent
           return `<g class="cfx-tree-lights ${tw}">
-            <circle cx="${bx}" cy="${by}" r="1.9" fill="#ffffff"/>
-            <circle cx="${bx}" cy="${by}" r="0.7" fill="#fde047"/>
+            <circle cx="${bx}" cy="${by}" r="2.2" fill="#ffffff"/>
+            <circle cx="${bx}" cy="${by}" r="0.85" fill="#fde047"/>
           </g>`;
         }
         return `<g class="cfx-tree-lights ${tw}">
-          <circle cx="${bx}" cy="${by}" r="${(r * 0.92).toFixed(1)}" fill="${col}" stroke="#c2410c" stroke-width="0.4"/>
-          <circle cx="${(bx - r * 0.28).toFixed(1)}" cy="${(by - r * 0.28).toFixed(1)}" r="${(r * 0.3).toFixed(1)}" fill="#fef08a" opacity="0.88"/>
+          <circle cx="${bx}" cy="${by}" r="${(r * 0.92).toFixed(1)}" fill="${col}" stroke="#c2410c" stroke-width="0.45"/>
+          <circle cx="${(bx - r * 0.28).toFixed(1)}" cy="${(by - r * 0.28).toFixed(1)}" r="${(r * 0.32).toFixed(1)}" fill="#fef9c3" opacity="0.9"/>
         </g>`;
       }
-      // Sculpted 5-petal Mai / Đào flower
-      const pr = (r * 0.54).toFixed(1);
+      // Sculpted luminous 5-petal Mai / Đào blossom
+      const pr = (r * 0.56).toFixed(1);
       const off = r * 0.56;
       return `<g class="cfx-tree-lights ${tw}">
         <circle cx="${bx}" cy="${(by - off).toFixed(1)}" r="${pr}" fill="${col}"/>
@@ -428,81 +440,87 @@
       </g>`;
     }).join('');
 
-    // Hanging miniature red-and-gold Lì Xì envelopes (scale from 2 at Lv3 to 4 at Lv5!)
+    // Swaying red-and-gold Lì Xì envelopes + wishing silk ribbons (up to 5 at Lv.5)
     const hangingLixi = t >= 3
       ? `<g class="cfx-tree-lights">
           <g class="cfx-lantern-a">
-            <line x1="20" y1="29" x2="20" y2="33" stroke="#fde047" stroke-width="0.7"/>
-            <rect x="17.8" y="33" width="4.4" height="6.2" rx="0.8" fill="#dc2626" stroke="#fde047" stroke-width="0.65"/>
-            <circle cx="20" cy="35.8" r="1.05" fill="#fde047"/>
+            <line x1="24" y1="36" x2="24" y2="41" stroke="#fde047" stroke-width="0.8"/>
+            <rect x="21.5" y="41" width="5" height="7" rx="0.9" fill="#dc2626" stroke="#fef08a" stroke-width="0.7"/>
+            <circle cx="24" cy="44.2" r="1.2" fill="#fde047"/>
           </g>
           <g class="cfx-lantern-b">
-            <line x1="53" y1="26" x2="53" y2="30" stroke="#fde047" stroke-width="0.7"/>
-            <rect x="50.8" y="30" width="4.4" height="6.2" rx="0.8" fill="#dc2626" stroke="#fde047" stroke-width="0.65"/>
-            <circle cx="53" cy="32.8" r="1.05" fill="#fde047"/>
+            <line x1="68" y1="33" x2="68" y2="38" stroke="#fde047" stroke-width="0.8"/>
+            <rect x="65.5" y="38" width="5" height="7" rx="0.9" fill="#dc2626" stroke="#fef08a" stroke-width="0.7"/>
+            <circle cx="68" cy="41.2" r="1.2" fill="#fde047"/>
           </g>
           ${t >= 4 ? `<g class="cfx-lantern-a">
-            <line x1="36" y1="26" x2="36" y2="30" stroke="#fde047" stroke-width="0.7"/>
-            <rect x="33.8" y="30" width="4.4" height="6.4" rx="0.8" fill="#ef4444" stroke="#fef08a" stroke-width="0.7"/>
-            <circle cx="36" cy="33" r="1.1" fill="#fde047"/>
+            <line x1="46" y1="32" x2="46" y2="37" stroke="#fde047" stroke-width="0.8"/>
+            <rect x="43.5" y="37" width="5" height="7.2" rx="0.9" fill="#ef4444" stroke="#fef08a" stroke-width="0.75"/>
+            <circle cx="46" cy="40.2" r="1.2" fill="#fde047"/>
           </g>` : ''}
           ${t >= 5 ? `<g class="cfx-lantern-b">
-            <line x1="63" y1="21" x2="63" y2="25" stroke="#fde047" stroke-width="0.7"/>
-            <rect x="60.8" y="25" width="4.4" height="6.2" rx="0.8" fill="#dc2626" stroke="#fef08a" stroke-width="0.7"/>
-            <circle cx="63" cy="27.8" r="1.05" fill="#fde047"/>
+            <line x1="79" y1="26" x2="79" y2="31" stroke="#fde047" stroke-width="0.8"/>
+            <rect x="76.6" y="31" width="4.8" height="6.8" rx="0.9" fill="#dc2626" stroke="#fef08a" stroke-width="0.7"/>
+            <circle cx="79" cy="34.2" r="1.15" fill="#fde047"/>
+          </g>
+          <g class="cfx-lantern-a">
+            <line x1="15" y1="31" x2="15" y2="36" stroke="#fde047" stroke-width="0.8"/>
+            <rect x="13.2" y="36" width="3.6" height="7.5" rx="0.6" fill="#f59e0b" stroke="#fef08a" stroke-width="0.6"/>
           </g>` : ''}
         </g>`
       : '';
 
     const royalHalo = t >= 5
-      ? `<ellipse class="cfx-tree-lights cfx-star-halo" cx="38" cy="21" rx="34" ry="20" fill="url(#${auraId})" opacity="0.62"/>`
+      ? `<ellipse class="cfx-tree-lights cfx-star-halo" cx="48" cy="25" rx="44" ry="24" fill="url(#${auraId})" opacity="0.64"/>`
       : '';
 
-    return `<svg width="${w.toFixed(0)}" height="${h.toFixed(0)}" viewBox="0 0 76 62" fill="none" aria-hidden="true">
+    return `<svg width="${w.toFixed(0)}" height="${h.toFixed(0)}" viewBox="0 0 96 76" fill="none" aria-hidden="true">
       <defs>
         <radialGradient id="${auraId}" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="${bMid}" stop-opacity="0.55"/>
+          <stop offset="0%" stop-color="${bMid}" stop-opacity="0.58"/>
           <stop offset="100%" stop-color="${bMid}" stop-opacity="0"/>
         </radialGradient>
         <linearGradient id="${potId}" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="${potDark}"/>
-          <stop offset="32%" stop-color="${potTop}"/>
-          <stop offset="68%" stop-color="${potMid}"/>
+          <stop offset="28%" stop-color="${potTop}"/>
+          <stop offset="65%" stop-color="${potMid}"/>
           <stop offset="100%" stop-color="${potDark}"/>
         </linearGradient>
       </defs>
       ${royalHalo}
-      <ellipse cx="36" cy="59.4" rx="18" ry="2.4" fill="rgba(0,0,0,0.4)"/>
-      <!-- Soft blossom canopy backdrop clouds -->
+      <ellipse cx="46" cy="73.2" rx="23" ry="2.8" fill="rgba(0,0,0,0.42)"/>
       ${canopyClouds}
-      <!-- Gnarled sculptural bonsai trunk & sweeping branches -->
-      <path d="M36,46 C31,38 38,31 46,24 C53,18 60,16 68,15" stroke="#451a03" stroke-width="4.2" stroke-linecap="round"/>
-      <path d="M35.5,45 C31.5,38 38,31.5 46,24.5" stroke="#78350f" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
-      <path d="M35,38 C27,31 19,27 11,23" stroke="#5c2810" stroke-width="2.9" stroke-linecap="round"/>
-      <path d="M40,30 C37,21 35,14 38,9" stroke="#5c2810" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M26,30 C22,23 20,17 17,13" stroke="#5c2810" stroke-width="1.9" stroke-linecap="round"/>
-      <path d="M49,22 C52,16 56,13 60,11" stroke="#5c2810" stroke-width="1.9" stroke-linecap="round"/>
+      <!-- 2-tone gnarled ancient bonsai trunk & sweeping branches -->
+      <path d="M46,56 C40,46 49,38 59,29 C67,22 76,19 86,18" stroke="#451a03" stroke-width="5.2" stroke-linecap="round"/>
+      <path d="M45.5,55 C40.5,46 49,38.5 59,29.5" stroke="#92400e" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>
+      <path d="M45,47 C35,38 24,33 13,27" stroke="#5c2810" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M51,37 C47,26 45,17 49,10" stroke="#5c2810" stroke-width="3.0" stroke-linecap="round"/>
+      <path d="M33,37 C28,28 25,21 21,15" stroke="#5c2810" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M62,27 C66,19 71,15 77,12" stroke="#5c2810" stroke-width="2.3" stroke-linecap="round"/>
       ${leaves}
       ${blossoms}
       ${hangingLixi}
-      <!-- Mossy soil mound with fallen petals -->
-      <ellipse cx="36" cy="45.5" rx="13.5" ry="2.8" fill="#15803d"/>
-      <circle cx="28" cy="45.2" r="1.2" fill="${bMid}"/>
-      <circle cx="43.5" cy="45.6" r="1.1" fill="${bLight}"/>
-      <circle cx="32" cy="46.2" r="0.9" fill="${bDeep}"/>
-      <!-- Carved imperial wooden pot legs -->
-      <rect x="24" y="55.5" width="4.2" height="3.5" rx="1" fill="#451a03"/>
-      <rect x="43.8" y="55.5" width="4.2" height="3.5" rx="1" fill="#451a03"/>
-      <!-- Imperial Ceramic Faceted Pot with Gold Filigree Medallion -->
-      <path d="M21,46.5 L51,46.5 L47.2,56.5 C46.8,57.4 46,57.8 45,57.8 L27,57.8 C26,57.8 25.2,57.4 24.8,56.5 Z" fill="url(#${potId})" stroke="#fde047" stroke-width="0.9"/>
-      <!-- Glaze specular highlight -->
-      <path d="M25.5,48.5 L27.2,55.5" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.28"/>
-      <!-- Double gold sculptural rim -->
-      <rect x="19" y="44.2" width="34" height="3.2" rx="1.4" fill="${potTop}" stroke="#fde047" stroke-width="0.9"/>
-      <line x1="22" y1="49.5" x2="50" y2="49.5" stroke="#fde047" stroke-width="1" opacity="0.85"/>
-      <!-- Golden Phúc diamond medallion -->
-      <polygon points="36,48.8 39.8,52.6 36,56.4 32.2,52.6" fill="#b91c1c" stroke="#fde047" stroke-width="0.9"/>
-      <circle cx="36" cy="52.6" r="1.4" fill="#fde047"/>
+      <!-- Mossy base mound scattered with fallen petals -->
+      <ellipse cx="46" cy="54.5" rx="17.5" ry="3.4" fill="#15803d"/>
+      <circle cx="35" cy="54.2" r="1.4" fill="${bMid}"/>
+      <circle cx="56" cy="54.6" r="1.3" fill="${bLight}"/>
+      <circle cx="40" cy="55.6" r="1.1" fill="${bDeep}"/>
+      <circle cx="51" cy="53.8" r="1.1" fill="${bMid}"/>
+      <!-- Carved wooden chân quỳ display stand -->
+      <path d="M27,68.5 L65,68.5 L63.5,73 L59,73 L58,70.5 L34,70.5 L33,73 L28.5,73 Z" fill="#451a03" stroke="#b45309" stroke-width="0.6"/>
+      <!-- Bát Tràng Sculpted Imperial Ceramic Pot -->
+      <path d="M26,55.8 C25,62 28.5,67.5 32.5,68.8 L59.5,68.8 C63.5,67.5 67,62 66,55.8 Z" fill="url(#${potId})" stroke="#fde047" stroke-width="1"/>
+      <!-- 3D Ceramic glaze sheen -->
+      <path d="M31.5,58.5 C31,62 32.2,65 34,66.8" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.32"/>
+      <!-- Flared double-gold sculptural rim -->
+      <rect x="23.5" y="53.2" width="45" height="3.6" rx="1.6" fill="${potTop}" stroke="#fef08a" stroke-width="1"/>
+      <!-- Decorative golden meander & cloud trim -->
+      <line x1="27.5" y1="59.2" x2="64.5" y2="59.2" stroke="#fde047" stroke-width="0.9" opacity="0.85"/>
+      <path d="M32,63.2 Q35,60.8 38,63.2 M54,63.2 Q57,60.8 60,63.2" stroke="#fde047" stroke-width="0.9" stroke-linecap="round" opacity="0.8"/>
+      <!-- Ornate Golden Phúc Diamond Medallion -->
+      <polygon points="46,57.8 51.2,63 46,68.2 40.8,63" fill="#991b1b" stroke="#fef08a" stroke-width="1"/>
+      <polygon points="46,59.8 49.2,63 46,66.2 42.8,63" fill="none" stroke="#fde047" stroke-width="0.6"/>
+      <circle cx="46" cy="63" r="1.5" fill="#fef08a"/>
     </svg>`;
   }
 
