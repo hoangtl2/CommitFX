@@ -350,6 +350,39 @@
   animation: cfxRudolphGlow 2s ease-in-out infinite;
 }
 
+@keyframes cfxSnowmanWaveL {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-7deg); }
+}
+
+@keyframes cfxSnowmanWaveR {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(7deg); }
+}
+
+.cfx-snowman-arm-l {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: cfxSnowmanWaveL 4.2s ease-in-out infinite;
+}
+
+.cfx-snowman-arm-r {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: cfxSnowmanWaveR 4.2s ease-in-out 0.6s infinite;
+}
+
+@keyframes cfxRudolphBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.12); }
+}
+
+.cfx-rudolph-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cfxRudolphBlink 5.4s ease-in-out infinite;
+}
+
 @keyframes cfxTwinkle {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
@@ -443,6 +476,9 @@
 .cfx-stage.cfx-paused .cfx-shimmer,
 .cfx-stage.cfx-paused .cfx-star-halo,
 .cfx-stage.cfx-paused .cfx-rudolph-nose-halo,
+.cfx-stage.cfx-paused .cfx-rudolph-eye,
+.cfx-stage.cfx-paused .cfx-snowman-arm-l,
+.cfx-stage.cfx-paused .cfx-snowman-arm-r,
 .cfx-stage.cfx-paused .cfx-bulb-a,
 .cfx-stage.cfx-paused .cfx-bulb-b,
 .cfx-stage.cfx-paused .cfx-twinkle-a,
@@ -623,6 +659,9 @@
   .cfx-shimmer,
   .cfx-star-halo,
   .cfx-rudolph-nose-halo,
+  .cfx-rudolph-eye,
+  .cfx-snowman-arm-l,
+  .cfx-snowman-arm-r,
   .cfx-bulb-a,
   .cfx-bulb-b,
   .cfx-twinkle-a,

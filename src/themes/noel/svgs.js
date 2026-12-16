@@ -51,22 +51,64 @@
     <polygon points="6,0.9 7.3,4.2 11,4.5 8.1,6.9 9,10.5 6,8.6 3,10.5 3.9,6.9 1,4.5 4.7,4.2" fill="#fde047"/>
   </svg>`;
 
-  // Interactive diorama props (proportionately sized for bigger evolving tree)
-  const SNOWMAN = `<svg width="30" height="36" viewBox="0 0 26 32" fill="none" aria-hidden="true">
-    <ellipse cx="13" cy="29.5" rx="6.5" ry="1.8" fill="rgba(148,163,184,0.42)"/>
-    <rect x="8" y="2" width="10" height="5.5" rx="1" fill="#1e293b"/>
-    <rect x="6" y="7" width="14" height="2" rx="1" fill="#dc2626"/>
-    <circle cx="13" cy="12.5" r="4.4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.6"/>
-    <circle cx="11.4" cy="11.8" r="0.85" fill="#0f172a"/>
-    <circle cx="14.6" cy="11.8" r="0.85" fill="#0f172a"/>
-    <polygon points="13,12.5 17.5,13.5 13,14.2" fill="#f97316"/>
-    <rect x="9" y="16.2" width="8" height="2.2" rx="1" fill="#dc2626"/>
-    <rect x="14" y="17.4" width="2.2" height="4.2" rx="0.8" fill="#dc2626"/>
-    <circle cx="13" cy="23.2" r="5.8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.6"/>
-    <circle cx="13" cy="21.5" r="0.85" fill="#0f172a"/>
-    <circle cx="13" cy="24.5" r="0.85" fill="#0f172a"/>
-    <line x1="7.4" y1="21.2" x2="2.5" y2="17.8" stroke="#78350f" stroke-width="1.4" stroke-linecap="round"/>
-    <line x1="18.6" y1="21.2" x2="23.5" y2="17.8" stroke="#78350f" stroke-width="1.4" stroke-linecap="round"/>
+  // Upgraded bigger, storybook-illustrated Snowman (42x48px)
+  const SNOWMAN = `<svg width="42" height="48" viewBox="0 0 44 50" fill="none" aria-hidden="true">
+    <!-- Ground shadow -->
+    <ellipse cx="22" cy="46.5" rx="13" ry="2.4" fill="rgba(148,163,184,0.46)"/>
+    <!-- Twig arms with cute red mittens (gentle idle wave) -->
+    <g class="cfx-snowman-arm-l">
+      <path d="M12.5,31 L4.5,24.5 M7.5,27 L5,28.5" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="4.2" cy="24.2" r="2.1" fill="#dc2626"/>
+    </g>
+    <g class="cfx-snowman-arm-r">
+      <path d="M31.5,31 L39.5,24.5 M36.5,27 L39,28.5" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="39.8" cy="24.2" r="2.1" fill="#dc2626"/>
+    </g>
+    <!-- Lower plush snowball with soft icy shading -->
+    <circle cx="22" cy="36.5" r="10.2" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.7"/>
+    <path d="M13.5,41.2 A10.2,10.2 0 0,0 31.8,38.5 A10.8,9.6 0 0,1 13.5,41.2 Z" fill="#dbeafe" opacity="0.85"/>
+    <!-- Coal buttons -->
+    <circle cx="22" cy="33" r="1.25" fill="#1e293b"/>
+    <circle cx="22" cy="37.2" r="1.25" fill="#1e293b"/>
+    <circle cx="22" cy="41.4" r="1.2" fill="#1e293b"/>
+    <!-- Head snowball -->
+    <circle cx="22" cy="19.5" r="7.6" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.7"/>
+    <path d="M15.8,23.2 A7.6,7.6 0 0,0 29.2,21.5 A8,7 0 0,1 15.8,23.2 Z" fill="#e0f2fe" opacity="0.75"/>
+    <!-- Rosy cheeks -->
+    <ellipse cx="17.2" cy="21" rx="1.7" ry="1.1" fill="#fb7185" opacity="0.52"/>
+    <ellipse cx="26.8" cy="21" rx="1.7" ry="1.1" fill="#fb7185" opacity="0.52"/>
+    <!-- Expressive eyes with catchlights -->
+    <circle cx="19.2" cy="18" r="1.35" fill="#0f172a"/>
+    <circle cx="18.8" cy="17.5" r="0.45" fill="#ffffff"/>
+    <circle cx="24.8" cy="18" r="1.35" fill="#0f172a"/>
+    <circle cx="24.4" cy="17.5" r="0.45" fill="#ffffff"/>
+    <!-- Cheerful dotted smile -->
+    <circle cx="19.5" cy="22.8" r="0.55" fill="#334155"/>
+    <circle cx="21.2" cy="23.4" r="0.55" fill="#334155"/>
+    <circle cx="22.9" cy="23.4" r="0.55" fill="#334155"/>
+    <circle cx="24.5" cy="22.8" r="0.55" fill="#334155"/>
+    <!-- Sculpted carrot nose -->
+    <path d="M22,19.4 L29.2,20.8 C29.6,20.9 29.5,21.7 29,21.8 L22,21.6 Z" fill="#f97316"/>
+    <path d="M22,19.6 L28.4,20.7 L22,20.5 Z" fill="#fdba74" opacity="0.6"/>
+    <!-- Cozy knitted red & cream striped scarf -->
+    <rect x="14.2" y="25.2" width="15.6" height="4" rx="2" fill="#dc2626"/>
+    <rect x="17.2" y="25.2" width="2" height="4" fill="#fef3c7" opacity="0.85"/>
+    <rect x="24.8" y="25.2" width="2" height="4" fill="#fef3c7" opacity="0.85"/>
+    <path d="M25.2,27.6 L29.4,27.6 L30.8,35.6 L26.4,35.6 Z" fill="#b91c1c"/>
+    <path d="M26.2,31.2 L30,31.2 L30.3,32.7 L26.4,32.7 Z" fill="#fef3c7" opacity="0.85"/>
+    <!-- Festive tilted top hat with holly berry sprig -->
+    <g transform="rotate(-7 22 12)">
+      <rect x="14.5" y="3.2" width="15" height="9.2" rx="1.8" fill="#1e293b"/>
+      <rect x="14.5" y="9.8" width="15" height="2.6" fill="#dc2626"/>
+      <rect x="11" y="11.8" width="22" height="2.6" rx="1.3" fill="#0f172a"/>
+      <!-- Snow dust on hat top -->
+      <path d="M15.8,3.6 Q22,2.2 28.2,3.6" stroke="#f8fafc" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+      <!-- Holly leaves + berries -->
+      <ellipse cx="26.5" cy="11.2" rx="2.4" ry="1.1" transform="rotate(-24 26.5 11.2)" fill="#22c55e"/>
+      <ellipse cx="29.4" cy="11.5" rx="2.2" ry="1.05" transform="rotate(20 29.4 11.5)" fill="#16a34a"/>
+      <circle cx="27.8" cy="11.4" r="1.05" fill="#ef4444"/>
+      <circle cx="29.2" cy="12.3" r="0.9" fill="#ef4444"/>
+    </g>
   </svg>`;
 
   function getTreeTier(totalContributions) {
@@ -293,44 +335,62 @@
     </g>
   </svg>`;
 
-  const RUDOLPH = `<svg width="36" height="40" viewBox="0 0 38 42" fill="none" aria-hidden="true">
-    <ellipse cx="19" cy="39.4" rx="11" ry="2" fill="rgba(148,163,184,0.44)"/>
-    <!-- Antlers -->
-    <path d="M12.5,10.5 L10,4.5 M10,4.5 L7.5,5.5 M10,4.5 L11,2 M11.5,7.8 L8.5,7.8" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round"/>
-    <path d="M17.5,10.5 L20,4.5 M20,4.5 L22.5,5.5 M20,4.5 L19,2 M18.5,7.8 L21.5,7.8" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round"/>
-    <!-- Legs -->
-    <rect x="14.5" y="29" width="2.6" height="9.2" rx="1.1" fill="#78350f"/>
-    <rect x="19" y="29.5" width="2.5" height="8.7" rx="1.1" fill="#92400e"/>
-    <rect x="25.5" y="29" width="2.6" height="9.2" rx="1.1" fill="#78350f"/>
-    <rect x="29" y="29.5" width="2.5" height="8.7" rx="1.1" fill="#92400e"/>
+  // Upgraded bigger, storybook-illustrated Rudolph Reindeer (48x50px)
+  const RUDOLPH = `<svg width="48" height="50" viewBox="0 0 54 56" fill="none" aria-hidden="true">
+    <!-- Ground shadow -->
+    <ellipse cx="29" cy="52.6" rx="16.5" ry="2.6" fill="rgba(148,163,184,0.46)"/>
+    <!-- Graceful sculpted golden-oak antlers -->
+    <path d="M18.5,15 C16.5,10 14,7.5 11.5,5.5 M14.2,8.4 L10,9.2 M16,10.5 L15.8,4.2" stroke="#fde68a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24.5,15 C26.8,9.8 29.8,7.2 33,5.2 M28.8,8.5 L33.5,9.6 M27,10.5 L28,3.8" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24.5,15 C26.8,9.8 29.8,7.2 33,5.2 M28.8,8.5 L33.5,9.6 M27,10.5 L28,3.8" stroke="#fef08a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Back legs (darker warm chestnut) -->
+    <path d="M25.5,38 L24.5,49.5 C24.4,50.4 25.2,51 26.2,51 L27.6,51 C28.4,51 29,50.3 29,49.4 L29.2,38 Z" fill="#78350f"/>
+    <path d="M39.5,38 L40.5,49.5 C40.6,50.4 41.4,51 42.4,51 L43.8,51 C44.6,51 45.2,50.3 45,49.4 L43.4,38 Z" fill="#78350f"/>
+    <!-- Front legs -->
+    <path d="M20.2,37 L19.4,50 C19.3,50.9 20.1,51.6 21.1,51.6 L22.7,51.6 C23.6,51.6 24.2,50.9 24.2,50 L24.6,37 Z" fill="#92400e"/>
+    <path d="M35.2,37 L36.2,50 C36.3,50.9 37.1,51.6 38.1,51.6 L39.7,51.6 C40.6,51.6 41.2,50.9 41.1,50 L39.8,37 Z" fill="#92400e"/>
     <!-- Hooves -->
-    <rect x="14.3" y="36.8" width="3" height="2" rx="0.8" fill="#1e293b"/>
-    <rect x="18.8" y="36.8" width="2.9" height="2" rx="0.8" fill="#1e293b"/>
-    <rect x="25.3" y="36.8" width="3" height="2" rx="0.8" fill="#1e293b"/>
-    <rect x="28.8" y="36.8" width="2.9" height="2" rx="0.8" fill="#1e293b"/>
-    <!-- Little white tail -->
-    <ellipse cx="32.8" cy="23.5" rx="2.4" ry="1.8" fill="#fef3c7"/>
-    <!-- Body -->
-    <rect x="13" y="20.5" width="19" height="10.5" rx="5.2" fill="#92400e"/>
-    <ellipse cx="22.5" cy="28" rx="6.5" ry="2.4" fill="#b45309" opacity="0.65"/>
-    <!-- Neck -->
-    <rect x="12.5" y="14.5" width="6.5" height="9" rx="3" fill="#92400e"/>
-    <!-- Festive red scarf + gold jingle bell -->
-    <rect x="11.5" y="19.2" width="8.6" height="2.8" rx="1.2" fill="#dc2626"/>
-    <rect x="17.2" y="20.6" width="2.4" height="5" rx="1" fill="#dc2626"/>
-    <circle cx="14.6" cy="22.8" r="1.5" fill="#fde047"/>
+    <rect x="19.3" y="49.2" width="4.9" height="2.6" rx="1.1" fill="#1e293b"/>
+    <rect x="24.5" y="48.8" width="4.5" height="2.4" rx="1" fill="#1e293b"/>
+    <rect x="36.2" y="49.2" width="4.9" height="2.6" rx="1.1" fill="#1e293b"/>
+    <rect x="40.5" y="48.8" width="4.5" height="2.4" rx="1" fill="#1e293b"/>
+    <!-- Fluffy white-tipped tail -->
+    <path d="M44.5,30 C48.5,27 51,28.8 49.5,32.5 C48.2,34.8 45.5,34.8 44,33.2 Z" fill="#92400e"/>
+    <path d="M47,29 C49.6,28 51,29.5 49.6,32.2 C48.6,33.8 46.8,33.6 46,32.5 Z" fill="#fef3c7"/>
+    <!-- Soft curved reindeer body with warm belly & chest fur -->
+    <ellipse cx="32.5" cy="34.5" rx="13.5" ry="7.8" fill="#92400e"/>
+    <ellipse cx="33" cy="32.5" rx="11.2" ry="4.5" fill="#b45309" opacity="0.65"/>
+    <ellipse cx="32.2" cy="39.5" rx="8.8" ry="3.2" fill="#fde68a" opacity="0.72"/>
+    <!-- Neck & fluffy cream chest tuft -->
+    <path d="M18.5,21.5 C18.5,19 25.5,19 26.8,22.5 L29,34.5 C26.5,37.8 20.5,37.8 18.8,34 Z" fill="#92400e"/>
+    <path d="M19.2,29.5 C21,28 24.2,28.5 24.8,31.2 C25.2,33.5 23.2,36.2 21,36.2 C18.8,36.2 18,33 19.2,29.5 Z" fill="#fef3c7" opacity="0.9"/>
+    <!-- Festive red collar scarf + gleaming gold jingle bell -->
+    <path d="M17.5,26.2 Q23.2,29.5 28.5,25.8 L29.2,29.2 Q23.2,32.8 17,29.5 Z" fill="#dc2626"/>
+    <path d="M24.2,29.4 L28,28.4 L29.5,35.2 L25.6,35.6 Z" fill="#b91c1c"/>
+    <circle cx="21.5" cy="31.8" r="2.6" fill="#f59e0b"/>
+    <circle cx="21.5" cy="31.5" r="2.1" fill="#fde047"/>
+    <circle cx="20.7" cy="30.7" r="0.65" fill="#fef9c3"/>
     <!-- Ears -->
-    <ellipse cx="18.8" cy="11.8" rx="2.6" ry="1.4" transform="rotate(-22 18.8 11.8)" fill="#78350f"/>
-    <!-- Head & muzzle -->
-    <circle cx="14.5" cy="13.5" r="4.6" fill="#b45309"/>
-    <ellipse cx="10.5" cy="15.2" rx="3.4" ry="2.5" fill="#d97706"/>
-    <!-- Eye -->
-    <circle cx="13.4" cy="12.4" r="1.05" fill="#0f172a"/>
-    <circle cx="13.1" cy="12" r="0.35" fill="#ffffff"/>
-    <!-- Glowing Rudolph red nose -->
-    <circle class="cfx-rudolph-nose-halo" cx="7.4" cy="14.8" r="3.8" fill="rgba(239,68,68,0.42)"/>
-    <circle class="cfx-rudolph-nose" cx="7.4" cy="14.8" r="2.1" fill="#ef4444"/>
-    <circle cx="6.8" cy="14.2" r="0.6" fill="#fecaca"/>
+    <ellipse cx="26.8" cy="16.5" rx="4.2" ry="2.2" transform="rotate(-24 26.8 16.5)" fill="#78350f"/>
+    <ellipse cx="26.8" cy="16.6" rx="2.6" ry="1.1" transform="rotate(-24 26.8 16.6)" fill="#fca5a5" opacity="0.7"/>
+    <!-- Sculpted head & soft warm muzzle -->
+    <circle cx="20.5" cy="19.2" r="6.8" fill="#b45309"/>
+    <ellipse cx="13.8" cy="21.2" rx="5.5" ry="4.1" fill="#d97706"/>
+    <ellipse cx="13.2" cy="22.4" rx="4.2" ry="2.5" fill="#fef3c7" opacity="0.65"/>
+    <!-- Rosy cheek -->
+    <ellipse cx="19.6" cy="22.4" rx="1.8" ry="1.1" fill="#fb7185" opacity="0.45"/>
+    <!-- Expressive shiny eye with gentle periodic blink -->
+    <g class="cfx-rudolph-eye">
+      <circle cx="18.6" cy="17.8" r="1.75" fill="#0f172a"/>
+      <circle cx="18" cy="17.2" r="0.6" fill="#ffffff"/>
+      <circle cx="19.2" cy="18.4" r="0.3" fill="#ffffff"/>
+    </g>
+    <!-- Cute gentle smile -->
+    <path d="M11.6,23.2 Q13.6,24.6 15.8,23.5" stroke="#78350f" stroke-width="1" stroke-linecap="round" fill="none"/>
+    <!-- Radiant Rudolph jewel-red nose -->
+    <circle class="cfx-rudolph-nose-halo" cx="8.6" cy="20" r="5.5" fill="rgba(239,68,68,0.45)"/>
+    <circle class="cfx-rudolph-nose" cx="8.6" cy="20" r="3.1" fill="#ef4444"/>
+    <circle cx="7.7" cy="19" r="1" fill="#fecaca"/>
   </svg>`;
 
   const GIFT_PILE = `<svg width="34" height="24" viewBox="0 0 34 24" fill="none" aria-hidden="true">
