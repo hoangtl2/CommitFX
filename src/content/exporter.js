@@ -36,7 +36,6 @@
       }
     }
 
-    // Fallback: build weekly columns from chronologically sorted days
     const stats = root.StatsParser.parseGraphStats(stage);
     const cols = [];
     let currentCol = new Array(7).fill(null);
@@ -50,6 +49,90 @@
     }
     if (currentCol.some(Boolean)) cols.push(currentCol);
     return cols;
+  }
+
+  function parseActivityOverview() {
+    const svg =
+      document.querySelector('svg.js-activity-overview-graph') ||
+      document.querySelector('.js-activity-overview-graph-container svg');
+    if (!svg) return null;
+
+    const card = svg.closest('.activity-overview-box') || svg.parentElement;
+
+    // 1. Extract contributed repository names & "and N other repositories"
+    const repos = [];
+    let moreReposText = '';
+    if (card) {
+      card.querySelectorAll('a[data-hovercard-type="repository"], .wb-break-word a, a.text-bold').forEach((a) => {
+        const name = (a.textContent || '').replace(/\s+/g, ' ').trim();
+        if (name && name.includes('/') && !repos.includes(name) && repos.length < 3) {
+          repos.push(name);
+        }
+      });
+      const rawText = (card.textContent || '').replace(/\s+/g, ' ');
+      const moreMatch = rawText.match(/and\s+\d+\s+other\s+repositor(?:y|ies)/i);
+      if (moreMatch) moreReposText = moreMatch[0];
+    }
+
+    // 2. Measure real axis center, radius, and normalized ratios per direction
+    const axes = Array.from(svg.querySelectorAll('line.activity-overview-axis, line'));
+    let hLine = null;
+    let vLine = null;
+    for (const line of axes) {
+      if (line.closest('.cfx-radar-injected')) continue;
+      const x1 = Number(line.getAttribute('x1'));
+      const y1 = Number(line.getAttribute('y1'));
+      const x2 = Number(line.getAttribute('x2'));
+      const y2 = Number(line.getAttribute('y2'));
+      if ([x1, y1, x2, y2].some(Number.isNaN)) continue;
+      if (Math.abs(x2 - x1) > 30 && Math.abs(y2 - y1) < 2 && !hLine) hLine = { el: line, x1, y1, x2, y2 };
+      if (Math.abs(y2 - y1) > 30 && Math.abs(x2 - x1) < 2 && !vLine) vLine = { el: line, x1, y1, x2, y2 };
+    }
+    if (!hLine || !vLine) return null;
+
+    const cx = (hLine.x1 + hLine.x2) / 2;
+    const cy = (vLine.y1 + vLine.y2) / 2;
+    const R = Math.min(Math.abs(hLine.x2 - hLine.x1) / 2, Math.abs(vLine.y2 - vLine.y1) / 2);
+    if (R < 15) return null;
+
+    const ratios = { top: 0.06, right: 0.06, bottom: 0.06, left: 0.06 };
+    const parentGroup = hLine.el.parentNode;
+    parentGroup.querySelectorAll('.activity-overview-point, ellipse, circle').forEach((node) => {
+      if (node.closest('.cfx-radar-injected')) return;
+      const px = Number(node.getAttribute('cx'));
+      const py = Number(node.getAttribute('cy'));
+      if (Number.isNaN(px) || Number.isNaN(py)) return;
+      const dx = px - cx;
+      const dy = py - cy;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        if (dx < -4) ratios.left = Math.min(1, Math.abs(dx) / R);
+        else if (dx > 4) ratios.right = Math.min(1, Math.abs(dx) / R);
+      } else {
+        if (dy < -4) ratios.top = Math.min(1, Math.abs(dy) / R);
+        else if (dy > 4) ratios.bottom = Math.min(1, Math.abs(dy) / R);
+      }
+    });
+
+    // 3. Extract percentage labels near each quadrant
+    const pct = { top: '', right: '', bottom: '', left: '' };
+    svg.querySelectorAll('text.activity-overview-percentage').forEach((txt) => {
+      const val = (txt.textContent || '').trim();
+      if (!val) return;
+      const tx = Number(txt.getAttribute('x'));
+      const ty = Number(txt.getAttribute('y'));
+      if (Number.isNaN(tx) || Number.isNaN(ty)) return;
+      const dx = tx - cx;
+      const dy = ty - cy;
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        if (dx < 0) pct.left = val;
+        else pct.right = val;
+      } else {
+        if (dy < 0) pct.top = val;
+        else pct.bottom = val;
+      }
+    });
+
+    return { repos, moreReposText, ratios, pct };
   }
 
   function drawStar5(ctx, cx, cy, outerR, innerR, color) {
@@ -66,6 +149,28 @@
     }
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStar4(ctx, cx, cy, outerR, innerR, fill, stroke) {
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = -Math.PI / 2 + (i * Math.PI) / 4;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -113,7 +218,6 @@
       ctx.fill();
       ctx.shadowBlur = 0;
 
-      // Subtle glass top highlight on active cells
       if (level > 0 && level < 4) {
         ctx.fillStyle = `rgba(255, 255, 255, ${0.18 + level * 0.06})`;
         ctx.fillRect(x + 1.5, y + 0.5, size - 3, 1);
@@ -125,7 +229,6 @@
       ctx.shadowBlur = 0;
     }
 
-    // Crafted Lv3 & Lv4 vector artwork
     if (presetId === 'evergreen') {
       if (level === 3) {
         ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
@@ -140,22 +243,17 @@
         const s = size / 12;
         ctx.shadowColor = palette.glow4;
         ctx.shadowBlur = 9;
-        // Box body
         roundRectPath(ctx, x + 1.4 * s, y + 4.8 * s, 9.2 * s, 6.4 * s, 1.2 * s);
         ctx.fillStyle = '#0d9488';
         ctx.fill();
         ctx.shadowBlur = 0;
-        // Lid
         roundRectPath(ctx, x + 0.8 * s, y + 3 * s, 10.4 * s, 2.4 * s, 0.8 * s);
         ctx.fillStyle = '#2dd4bf';
         ctx.fill();
-        // Lid shadow
         ctx.fillStyle = 'rgba(0,0,0,0.22)';
         ctx.fillRect(x + 1.4 * s, y + 5.3 * s, 9.2 * s, 0.8 * s);
-        // Ribbon
         ctx.fillStyle = '#fef08a';
         ctx.fillRect(x + 5.2 * s, y + 3 * s, 1.6 * s, 8.2 * s);
-        // Bow
         ctx.beginPath();
         ctx.ellipse(x + 4.6 * s, y + 2.4 * s, 1.4 * s, 0.85 * s, -0.4, 0, Math.PI * 2);
         ctx.ellipse(x + 7.4 * s, y + 2.4 * s, 1.4 * s, 0.85 * s, 0.4, 0, Math.PI * 2);
@@ -221,10 +319,8 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(0.95, 0.95);
-    // Shadow
     ctx.fillStyle = 'rgba(148, 163, 184, 0.46)';
     ctx.beginPath(); ctx.ellipse(22, 46.5, 13, 2.4, 0, 0, Math.PI * 2); ctx.fill();
-    // Twig arms + mittens
     ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(12.5, 31); ctx.lineTo(4.5, 24.5);
@@ -233,16 +329,13 @@
     ctx.fillStyle = '#dc2626';
     ctx.beginPath(); ctx.arc(4.2, 24.2, 2.1, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(39.8, 24.2, 2.1, 0, Math.PI * 2); ctx.fill();
-    // Body & head snowballs
     ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 0.7;
     ctx.beginPath(); ctx.arc(22, 36.5, 10.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.arc(22, 19.5, 7.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    // Rosy cheeks
     ctx.fillStyle = 'rgba(251, 113, 133, 0.5)';
     ctx.beginPath(); ctx.ellipse(17.2, 21, 1.7, 1.1, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(26.8, 21, 1.7, 1.1, 0, 0, Math.PI * 2); ctx.fill();
-    // Eyes & coal buttons
     ctx.fillStyle = '#0f172a';
     for (const [dx, dy, dr] of [[19.2, 18, 1.35], [24.8, 18, 1.35], [22, 33, 1.25], [22, 37.2, 1.25], [22, 41.4, 1.2]]) {
       ctx.beginPath(); ctx.arc(dx, dy, dr, 0, Math.PI * 2); ctx.fill();
@@ -250,15 +343,12 @@
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.arc(18.8, 17.5, 0.45, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(24.4, 17.5, 0.45, 0, Math.PI * 2); ctx.fill();
-    // Carrot nose
     ctx.fillStyle = '#f97316';
     ctx.beginPath(); ctx.moveTo(22, 19.4); ctx.lineTo(29.2, 21); ctx.lineTo(22, 21.6); ctx.closePath(); ctx.fill();
-    // Striped scarf
     ctx.fillStyle = '#dc2626'; roundRectPath(ctx, 14.2, 25.2, 15.6, 4, 2); ctx.fill();
     ctx.fillStyle = '#fef3c7'; ctx.fillRect(17.2, 25.2, 2, 4); ctx.fillRect(24.8, 25.2, 2, 4);
     ctx.fillStyle = '#b91c1c';
     ctx.beginPath(); ctx.moveTo(25.2, 27.6); ctx.lineTo(29.4, 27.6); ctx.lineTo(30.8, 35.6); ctx.lineTo(26.4, 35.6); ctx.closePath(); ctx.fill();
-    // Tilted top hat + holly
     ctx.save();
     ctx.translate(22, 12); ctx.rotate(-0.12); ctx.translate(-22, -12);
     ctx.fillStyle = '#1e293b'; roundRectPath(ctx, 14.5, 3.2, 15, 9.2, 1.8); ctx.fill();
@@ -277,10 +367,8 @@
     ctx.scale(scale, scale);
     ctx.fillStyle = 'rgba(148, 163, 184, 0.44)';
     ctx.beginPath(); ctx.ellipse(16, 33.5, 10, 2, 0, 0, Math.PI * 2); ctx.fill();
-    // Trunk
     ctx.fillStyle = '#78350f';
     roundRectPath(ctx, 13.8, 28.5, 4.4, 4.5, 0.7); ctx.fill();
-    // Foliage tiers (3 or 4 tiers depending on evolution)
     const tiers = tier >= 4
       ? [
           [[16, 20], [3, 29.5], [29, 29.5], '#16a34a'],
@@ -297,7 +385,6 @@
       ctx.fillStyle = col;
       ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.closePath(); ctx.fill();
     }
-    // Royal golden garland on tier 4 & 5
     if (tier >= 4) {
       ctx.strokeStyle = '#fde047';
       ctx.lineWidth = 1;
@@ -306,7 +393,6 @@
       ctx.moveTo(7, 23.5); ctx.quadraticCurveTo(16, 27.5, 25, 23.2);
       ctx.stroke();
     }
-    // Star (with glowing aura on tier 4 & 5)
     if (tier >= 4) {
       ctx.save();
       ctx.shadowColor = '#fde047';
@@ -316,7 +402,6 @@
     } else {
       drawStar5(ctx, 16, 5.2, 3.8, 1.7, '#fde047');
     }
-    // Twinkling lights
     const lights = [
       [13.5, 13.5, '#fde047'], [18.5, 17.5, '#fb7185'],
       [11, 21.5, '#38bdf8'], [20, 25, '#fde047'],
@@ -329,7 +414,6 @@
       ctx.beginPath(); ctx.arc(lx, ly, 1.25, 0, Math.PI * 2); ctx.fill();
     }
     ctx.shadowBlur = 0;
-    // Gifts scaled by tier
     if (tier >= 3) {
       ctx.fillStyle = '#0d9488'; roundRectPath(ctx, 23, 26.5, 7, 5.5, 1); ctx.fill();
       ctx.fillStyle = '#2dd4bf'; roundRectPath(ctx, 22.4, 25.5, 8.2, 1.8, 0.6); ctx.fill();
@@ -347,7 +431,6 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(0.82, 0.82);
-    // Soft chimney smoke wisps rising from stone chimney (49, 16)
     const smokeRgb = isLightMode ? '148, 163, 184' : '226, 232, 240';
     const puffs = [[49, 13, 3.4, 0.36], [52, 5, 4.8, 0.26], [56, -4, 6.4, 0.17], [60, -13, 7.6, 0.09]];
     for (const [px, py, pr, alpha] of puffs) {
@@ -357,21 +440,16 @@
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
     }
-    // Warm golden snow reflection
     ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
     ctx.beginPath(); ctx.ellipse(35, 60, 22, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-    // Stone chimney
     ctx.fillStyle = '#64748b'; roundRectPath(ctx, 45.5, 19, 6.5, 14, 1); ctx.fill();
     ctx.fillStyle = '#94a3b8'; roundRectPath(ctx, 44.5, 17.5, 8.5, 2.4, 0.8); ctx.fill();
     ctx.fillStyle = '#f8fafc'; roundRectPath(ctx, 45.2, 17, 7, 1.2, 0.6); ctx.fill();
-    // Timber A-frame walls
     ctx.fillStyle = '#451a03';
     ctx.beginPath(); ctx.moveTo(35, 12); ctx.lineTo(12, 58); ctx.lineTo(58, 58); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#78350f';
     ctx.beginPath(); ctx.moveTo(35, 14); ctx.lineTo(15, 58); ctx.lineTo(55, 58); ctx.closePath(); ctx.fill();
-    // Stone base
     ctx.fillStyle = '#475569'; roundRectPath(ctx, 14, 54, 42, 4.5, 1); ctx.fill();
-    // Glowing A-frame upper triangular window
     ctx.save();
     ctx.shadowColor = 'rgba(253, 224, 71, 0.85)';
     ctx.shadowBlur = 8;
@@ -382,7 +460,6 @@
     ctx.restore();
     ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.3;
     ctx.beginPath(); ctx.moveTo(35, 21); ctx.lineTo(35, 38); ctx.stroke();
-    // Lower 4-pane window
     ctx.save();
     ctx.shadowColor = 'rgba(253, 224, 71, 0.75)';
     ctx.shadowBlur = 7;
@@ -392,18 +469,15 @@
     ctx.fillStyle = '#fef08a'; ctx.fillRect(27, 42, 4.5, 4);
     ctx.fillStyle = '#fde047'; ctx.fillRect(21.5, 47, 4.5, 4);
     ctx.fillStyle = '#fef08a'; ctx.fillRect(27, 47, 4.5, 4);
-    // Wooden door + wreath
     ctx.fillStyle = '#2e1103'; roundRectPath(ctx, 37, 41, 10.5, 14.5, 1.2); ctx.fill();
     ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.arc(42.2, 46, 2.2, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(42.2, 44, 0.7, 0, Math.PI * 2); ctx.fill();
-    // Crisp snowy A-frame roof edges
     ctx.fillStyle = '#f8fafc';
     ctx.beginPath();
     ctx.moveTo(35, 8.5); ctx.lineTo(8.5, 56.5); ctx.lineTo(14, 56.5);
     ctx.lineTo(35, 16.5); ctx.lineTo(56, 56.5); ctx.lineTo(61.5, 56.5);
     ctx.closePath(); ctx.fill();
-    // Eaves fairy lights
     for (const [lx, ly, col] of [[23, 36, '#fde047'], [35, 15, '#fb7185'], [47, 36, '#38bdf8']]) {
       ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 5;
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(lx, ly, 1.6, 0, Math.PI * 2); ctx.fill();
@@ -418,7 +492,6 @@
     ctx.scale(0.88, 0.88);
     ctx.fillStyle = 'rgba(148, 163, 184, 0.46)';
     ctx.beginPath(); ctx.ellipse(29, 52.6, 16.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
-    // Sculpted antlers
     ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2; ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(18.5, 15); ctx.quadraticCurveTo(15.5, 9, 11.5, 5.5);
@@ -428,7 +501,6 @@
     ctx.moveTo(28.8, 8.5); ctx.lineTo(33.5, 9.6);
     ctx.moveTo(27, 10.5); ctx.lineTo(28, 3.8);
     ctx.stroke();
-    // Legs + hooves
     ctx.fillStyle = '#78350f';
     roundRectPath(ctx, 24.8, 38, 4.2, 13, 1.5); ctx.fill();
     roundRectPath(ctx, 40, 38, 4.2, 13, 1.5); ctx.fill();
@@ -438,7 +510,6 @@
     ctx.fillStyle = '#1e293b';
     roundRectPath(ctx, 19.4, 49.2, 4.9, 2.6, 1); ctx.fill();
     roundRectPath(ctx, 36, 49.2, 4.9, 2.6, 1); ctx.fill();
-    // Tail, body & cream chest tuft
     ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(47.8, 30.8, 3, 2.1, -0.3, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#92400e';
     ctx.beginPath(); ctx.ellipse(32.5, 34.5, 13.5, 7.8, 0, 0, Math.PI * 2); ctx.fill();
@@ -448,18 +519,15 @@
     roundRectPath(ctx, 18.5, 20.5, 9.5, 15, 4.2); ctx.fill();
     ctx.fillStyle = '#fef3c7';
     ctx.beginPath(); ctx.ellipse(21.5, 32.5, 3.2, 3.6, 0, 0, Math.PI * 2); ctx.fill();
-    // Scarf & gold jingle bell
     ctx.fillStyle = '#dc2626';
     roundRectPath(ctx, 17.2, 26.2, 11.6, 3.6, 1.6); ctx.fill();
     roundRectPath(ctx, 24.5, 28.5, 3.8, 7, 1.2); ctx.fill();
     ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(21.5, 31.6, 2.4, 0, Math.PI * 2); ctx.fill();
-    // Ear, head, muzzle & eye
     ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.ellipse(26.8, 16.5, 4.2, 2.2, -0.4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(20.5, 19.2, 6.8, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.ellipse(13.8, 21.2, 5.5, 4.1, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(18.6, 17.8, 1.75, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(18, 17.2, 0.6, 0, Math.PI * 2); ctx.fill();
-    // Glowing red nose
     ctx.save();
     ctx.shadowColor = '#ef4444'; ctx.shadowBlur = 10;
     ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(8.6, 20, 3.1, 0, Math.PI * 2); ctx.fill();
@@ -473,14 +541,326 @@
     ctx.translate(x, y);
     ctx.fillStyle = 'rgba(148, 163, 184, 0.4)';
     ctx.beginPath(); ctx.ellipse(17, 22, 13, 2, 0, 0, Math.PI * 2); ctx.fill();
-    // Red gift
     ctx.fillStyle = '#dc2626'; roundRectPath(ctx, 5, 11, 12, 10, 1.4); ctx.fill();
     ctx.fillStyle = '#ef4444'; roundRectPath(ctx, 4, 8.5, 14, 3, 0.9); ctx.fill();
     ctx.fillStyle = '#fde68a'; ctx.fillRect(10.1, 8.5, 1.8, 12.5);
-    // Blue gift
     ctx.fillStyle = '#0284c7'; roundRectPath(ctx, 18.5, 14.5, 10, 6.8, 1.2); ctx.fill();
     ctx.fillStyle = '#38bdf8'; roundRectPath(ctx, 17.8, 12.5, 11.4, 2.4, 0.8); ctx.fill();
     ctx.fillStyle = '#e0f2fe'; ctx.fillRect(22.8, 12.5, 1.4, 8.8);
+    ctx.restore();
+  }
+
+  function drawActivityRadarPanel(ctx, x, y, w, h, activity, stats, preset, isLightMode) {
+    const palette = isLightMode ? preset.light : preset.dark;
+    const rTok = palette.radar;
+    const textPrimary = isLightMode ? '#0f172a' : '#f8fafc';
+    const textMuted = isLightMode ? '#475569' : '#94a3b8';
+
+    ctx.save();
+    roundRectPath(ctx, x, y, w, h, 14);
+    ctx.save();
+    ctx.clip();
+
+    // Panel background matching card theme
+    const bgGrad = ctx.createLinearGradient(x, y, x, y + h);
+    if (isLightMode) {
+      bgGrad.addColorStop(0, '#f0f7ff');
+      bgGrad.addColorStop(1, '#ffffff');
+    } else if (preset.id === 'evergreen') {
+      bgGrad.addColorStop(0, '#0a181f');
+      bgGrad.addColorStop(1, '#0d131a');
+    } else if (preset.id === 'village') {
+      bgGrad.addColorStop(0, '#1a1423');
+      bgGrad.addColorStop(1, '#10131d');
+    } else {
+      bgGrad.addColorStop(0, '#0a162a');
+      bgGrad.addColorStop(1, '#0d131f');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(x, y, w, h);
+
+    // Top-right ambient aurora sheen over radar
+    const aurGrad = ctx.createRadialGradient(x + w * 0.72, y + 10, 10, x + w * 0.72, y + 25, w * 0.36);
+    aurGrad.addColorStop(0, isLightMode ? 'rgba(56, 189, 248, 0.14)' : palette.auroraCanvas[0]);
+    aurGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aurGrad;
+    ctx.fillRect(x, y, w, h * 0.75);
+
+    // Center divider between left Activity Overview & right Radar
+    const midX = x + w * 0.46;
+    ctx.strokeStyle = isLightMode ? 'rgba(15, 23, 42, 0.1)' : 'rgba(148, 163, 184, 0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(midX, y + 20);
+    ctx.lineTo(midX, y + h - 20);
+    ctx.stroke();
+
+    // --- LEFT COLUMN: Activity Overview Repos + Holiday Summary Chips ---
+    const lx = x + 28;
+    ctx.font = '700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillStyle = textPrimary;
+    ctx.fillText('Activity overview', lx, y + 36);
+
+    // Snowflake repo bullet
+    drawCrystalFlake(ctx, lx + 7, y + 60, 5.5, 0, rTok.bright, 1.3);
+
+    ctx.font = '500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillStyle = textMuted;
+    ctx.fillText('Contributed to', lx + 20, y + 64);
+
+    let repoY = y + 84;
+    const repoList = activity.repos.length > 0 ? activity.repos : [`${stats.username}/CommitFX`];
+    ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.fillStyle = isLightMode ? '#0369a1' : '#60a5fa';
+    for (const repo of repoList.slice(0, 3)) {
+      const clipped = repo.length > 36 ? `${repo.slice(0, 35)}…` : repo;
+      ctx.fillText(clipped, lx + 20, repoY);
+      repoY += 18;
+    }
+    if (activity.moreReposText) {
+      ctx.font = '400 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = textMuted;
+      ctx.fillText(activity.moreReposText, lx + 20, repoY);
+    }
+
+    // Bottom left: Compact Holiday Summary Chips (Tree Tier + Peak Day)
+    const treeTier = root.NoelSVGs.getTreeTier(stats.totalContributions);
+    const chipY = y + h - 42;
+    const chipText1 = `${treeTier.name} (Lv.${treeTier.tier})`;
+    const chipText2 = stats.peakDay
+      ? `Peak: ${stats.peakDay.count} (${stats.peakDay.dateLabel})`
+      : `Active: ${stats.activeDays}d`;
+
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    const c1W = ctx.measureText(chipText1).width + 16;
+    roundRectPath(ctx, lx, chipY, c1W, 24, 12);
+    ctx.fillStyle = isLightMode ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.07)';
+    ctx.fill();
+    ctx.strokeStyle = isLightMode ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.14)';
+    ctx.stroke();
+    ctx.fillStyle = rTok.bright;
+    ctx.fillText(chipText1, lx + 8, chipY + 15.5);
+
+    const c2X = lx + c1W + 8;
+    const c2W = ctx.measureText(chipText2).width + 16;
+    if (c2X + c2W < midX - 10) {
+      roundRectPath(ctx, c2X, chipY, c2W, 24, 12);
+      ctx.fillStyle = isLightMode ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.07)';
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = textPrimary;
+      ctx.fillText(chipText2, c2X + 8, chipY + 15.5);
+    }
+
+    // --- RIGHT COLUMN: Aurora Pulse Radar ---
+    const rcx = midX + (x + w - midX) / 2;
+    const rcy = y + h / 2 + 2;
+    const R = 68;
+
+    // Ambient center glow
+    const hubGrad = ctx.createRadialGradient(rcx, rcy, 2, rcx, rcy, R * 0.96);
+    hubGrad.addColorStop(0, isLightMode ? 'rgba(14, 165, 233, 0.12)' : 'rgba(82, 197, 255, 0.16)');
+    hubGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = hubGrad;
+    ctx.beginPath(); ctx.arc(rcx, rcy, R * 0.96, 0, Math.PI * 2); ctx.fill();
+
+    // 3 Concentric polar rings
+    ctx.strokeStyle = rTok.ring;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 3.5]);
+    ctx.beginPath(); ctx.arc(rcx, rcy, R * 0.34, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.arc(rcx, rcy, R * 0.67, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(rcx, rcy, R, 0, Math.PI * 2); ctx.stroke();
+
+    // Diagonal hairlines
+    const diag = R * 0.7071;
+    ctx.strokeStyle = rTok.ring;
+    ctx.lineWidth = 0.85;
+    ctx.setLineDash([2, 5]);
+    ctx.beginPath();
+    ctx.moveTo(rcx - diag, rcy - diag); ctx.lineTo(rcx + diag, rcy + diag);
+    ctx.moveTo(rcx + diag, rcy - diag); ctx.lineTo(rcx - diag, rcy + diag);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 15-degree compass ticks
+    for (let deg = 0; deg < 360; deg += 15) {
+      if (deg % 90 === 0) continue;
+      const rad = (deg * Math.PI) / 180;
+      const isMajor = deg % 45 === 0;
+      const innerR = R - (isMajor ? 5 : 2.6);
+      ctx.strokeStyle = isMajor ? rTok.axis : rTok.ring;
+      ctx.lineWidth = isMajor ? 1.15 : 0.85;
+      ctx.beginPath();
+      ctx.moveTo(rcx + Math.cos(rad) * innerR, rcy + Math.sin(rad) * innerR);
+      ctx.lineTo(rcx + Math.cos(rad) * R, rcy + Math.sin(rad) * R);
+      ctx.stroke();
+    }
+
+    // 2-Layer Sweeping Aurora Radar Beam (frozen at a dramatic upper-right angle!)
+    const rayAngle = -Math.PI / 4; // 45 deg top-right
+    const sweepSpan = (68 * Math.PI) / 180;
+    const sweepGrad = ctx.createLinearGradient(
+      rcx + Math.cos(rayAngle) * R,
+      rcy + Math.sin(rayAngle) * R,
+      rcx + Math.cos(rayAngle - sweepSpan) * R,
+      rcy + Math.sin(rayAngle - sweepSpan) * R
+    );
+    sweepGrad.addColorStop(0, isLightMode ? 'rgba(14, 165, 233, 0.28)' : palette.auroraCanvas[0]);
+    sweepGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sweepGrad;
+    ctx.beginPath();
+    ctx.moveTo(rcx, rcy);
+    ctx.arc(rcx, rcy, R, rayAngle - sweepSpan, rayAngle);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp leading scanner ray + glowing tip dot
+    ctx.save();
+    ctx.shadowColor = rTok.primary;
+    ctx.shadowBlur = 7;
+    ctx.strokeStyle = rTok.bright;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(rcx, rcy);
+    ctx.lineTo(rcx + Math.cos(rayAngle) * R, rcy + Math.sin(rayAngle) * R);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(rcx + Math.cos(rayAngle) * R, rcy + Math.sin(rayAngle) * R, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 4 Main Axes
+    ctx.strokeStyle = rTok.axis;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(rcx, rcy - R); ctx.lineTo(rcx, rcy + R);
+    ctx.moveTo(rcx - R, rcy); ctx.lineTo(rcx + R, rcy);
+    ctx.stroke();
+
+    // Real Data Polygon
+    const ptTop = [rcx, rcy - Math.max(4, R * activity.ratios.top)];
+    const ptRight = [rcx + Math.max(4, R * activity.ratios.right), rcy];
+    const ptBottom = [rcx, rcy + Math.max(4, R * activity.ratios.bottom)];
+    const ptLeft = [rcx - Math.max(4, R * activity.ratios.left), rcy];
+
+    const polyGrad = ctx.createRadialGradient(rcx, rcy, 4, rcx, rcy, R);
+    polyGrad.addColorStop(0, isLightMode ? 'rgba(14, 165, 233, 0.34)' : palette.auroraCanvas[0]);
+    polyGrad.addColorStop(1, isLightMode ? 'rgba(14, 165, 233, 0.14)' : palette.auroraCanvas[1]);
+
+    ctx.save();
+    ctx.shadowColor = rTok.primary;
+    ctx.shadowBlur = 9;
+    ctx.beginPath();
+    ctx.moveTo(ptTop[0], ptTop[1]);
+    ctx.lineTo(ptRight[0], ptRight[1]);
+    ctx.lineTo(ptBottom[0], ptBottom[1]);
+    ctx.lineTo(ptLeft[0], ptLeft[1]);
+    ctx.closePath();
+    ctx.fillStyle = polyGrad;
+    ctx.fill();
+    ctx.strokeStyle = rTok.bright;
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.restore();
+
+    // Active vertex crystal star beacons + traveling pulse dot
+    const vertices = [
+      { pt: ptTop, ratio: activity.ratios.top },
+      { pt: ptRight, ratio: activity.ratios.right },
+      { pt: ptBottom, ratio: activity.ratios.bottom },
+      { pt: ptLeft, ratio: activity.ratios.left }
+    ];
+    for (const v of vertices) {
+      if (v.ratio <= 0.08) continue;
+      const [vx, vy] = v.pt;
+      // Mid-axis energy pulse orb
+      const mx = rcx + (vx - rcx) * 0.52;
+      const my = rcy + (vy - rcy) * 0.52;
+      ctx.save();
+      ctx.shadowColor = rTok.accent;
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(mx, my, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Vertex halo + 4-point star
+      ctx.save();
+      ctx.fillStyle = rTok.primary;
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath(); ctx.arc(vx, vy, v.ratio > 0.45 ? 8 : 6, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.shadowColor = rTok.primary;
+      ctx.shadowBlur = 7;
+      drawStar4(ctx, vx, vy, v.ratio > 0.45 ? 5.6 : 4.2, 1.8, '#ffffff', rTok.bright);
+      ctx.restore();
+    }
+
+    // Crystalline frost center hub
+    drawCrystalFlake(ctx, rcx, rcy, 5, 0, rTok.bright, 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(rcx, rcy, 2.2, 0, Math.PI * 2); ctx.fill();
+
+    // Axis labels + percentages
+    ctx.textAlign = 'center';
+    ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillStyle = textMuted;
+    ctx.fillText('Code review', rcx, rcy - R - 10);
+    if (activity.pct.top) {
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = textPrimary;
+      ctx.fillText(activity.pct.top, rcx, rcy - R - 23);
+    }
+
+    ctx.textAlign = 'left';
+    ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillStyle = textMuted;
+    ctx.fillText('Issues', rcx + R + 10, rcy + 4);
+    if (activity.pct.right) {
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = textPrimary;
+      ctx.fillText(activity.pct.right, rcx + R + 10, rcy - 9);
+    }
+
+    ctx.textAlign = 'center';
+    if (activity.pct.bottom) {
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = textPrimary;
+      ctx.fillText(activity.pct.bottom, rcx, rcy + R + 15);
+      ctx.font = '500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = textMuted;
+      ctx.fillText('Pull requests', rcx, rcy + R + 28);
+    } else {
+      ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = textMuted;
+      ctx.fillText('Pull requests', rcx, rcy + R + 16);
+    }
+
+    ctx.textAlign = 'right';
+    if (activity.pct.left) {
+      ctx.font = '700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = textPrimary;
+      ctx.fillText(activity.pct.left, rcx - R - 10, rcy - 1);
+      ctx.font = '500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = textMuted;
+      ctx.fillText('Commits', rcx - R - 10, rcy + 13);
+    } else {
+      ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = textMuted;
+      ctx.fillText('Commits', rcx - R - 10, rcy + 4);
+    }
+
+    ctx.textAlign = 'left';
+    ctx.restore();
+
+    // Panel border
+    roundRectPath(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 14);
+    ctx.strokeStyle = isLightMode ? 'rgba(15, 23, 42, 0.14)' : 'rgba(148, 163, 184, 0.24)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -493,9 +873,14 @@
     const palette = isLightMode ? preset.light : preset.dark;
     const stats = root.StatsParser.parseGraphStats(stage);
     const matrix = extractMatrix(stage);
+    const activity = settings.showRadarFX ? parseActivityOverview() : null;
 
     const W = 900;
-    const H = 294;
+    const TOP_H = 294;
+    const GAP_H = 12;
+    const RADAR_H = 216;
+    const FOOTER_H = activity ? 24 : 0;
+    const H = activity ? TOP_H + GAP_H + RADAR_H + FOOTER_H : TOP_H;
     const DPR = 2;
 
     const canvas = document.createElement('canvas');
@@ -504,12 +889,18 @@
     const ctx = canvas.getContext('2d');
     ctx.scale(DPR, DPR);
 
-    // 1. Rounded card clipping & winter sky background
-    roundRectPath(ctx, 0, 0, W, H, 16);
+    // Subtle outer canvas backdrop when capturing both stacked cards
+    if (activity) {
+      ctx.fillStyle = isLightMode ? '#f6f8fa' : '#090d14';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // ==================== TOP CARD: NOEL CONTRIBUTION DIORAMA ====================
+    roundRectPath(ctx, 0, 0, W, TOP_H, 16);
     ctx.save();
     ctx.clip();
 
-    const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, TOP_H);
     if (isLightMode) {
       bgGrad.addColorStop(0, '#eaf5ff');
       bgGrad.addColorStop(0.65, '#f8fafc');
@@ -528,9 +919,9 @@
       bgGrad.addColorStop(1, '#11253f');
     }
     ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W, TOP_H);
 
-    // 2. 2-Ribbon Aurora Borealis glow
+    // 2-Ribbon Aurora Borealis glow
     if (settings.showAurora) {
       const [c1, c2] = palette.auroraCanvas || ['rgba(56, 189, 248, 0.3)', 'rgba(103, 232, 249, 0.2)'];
       const g1 = ctx.createRadialGradient(W * 0.28, 8, 12, W * 0.28, 22, W * 0.42);
@@ -546,7 +937,7 @@
       ctx.fillRect(0, 0, W, 155);
     }
 
-    // 3. Subtle twinkling stars (dark mode)
+    // Subtle twinkling stars (dark mode)
     if (!isLightMode) {
       for (let i = 0; i < 20; i++) {
         const sx = ((Math.sin(i * 41.3) * 0.5 + 0.5) * (W - 40)) + 20;
@@ -559,7 +950,7 @@
       }
     }
 
-    // 4. Roofline snow overhang & glowing fairy lights
+    // Roofline snow overhang & glowing fairy lights
     if (settings.showLights) {
       ctx.fillStyle = isLightMode ? 'rgba(186, 230, 253, 0.42)' : 'rgba(241, 245, 249, 0.22)';
       ctx.beginPath();
@@ -600,7 +991,7 @@
       }
     }
 
-    // 5. Card Header: @username · year · total contributions
+    // Header: @username · year · total contributions
     const textPrimary = isLightMode ? '#0f172a' : '#f8fafc';
     const textMuted = isLightMode ? '#475569' : '#94a3b8';
 
@@ -614,7 +1005,6 @@
     ctx.fillStyle = textMuted;
     ctx.fillText(`·  ${stats.totalContributions.toLocaleString()} contributions in ${stats.year}`, 34 + userW + 10, 48);
 
-    // Right stats pill
     const pillText = stats.longestStreak > 0
       ? `${preset.name}  ·  Streak ${stats.longestStreak}d`
       : preset.name;
@@ -630,7 +1020,7 @@
     ctx.fillStyle = isLightMode ? '#1e293b' : '#e2e8f0';
     ctx.fillText(pillText, pillX + 10, 47);
 
-    // 6. Contribution Grid (centered horizontally)
+    // Contribution Grid
     const numCols = Math.min(matrix.length, 54);
     const cellSize = 12.5;
     const gap = 3.2;
@@ -638,7 +1028,6 @@
     const startX = Math.max(34, Math.round((W - gridW) / 2));
     const startY = 86;
 
-    // Month labels above starting columns
     ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillStyle = textMuted;
     let lastMonth = -1;
@@ -656,7 +1045,6 @@
       }
     }
 
-    // Draw every cell cleanly (no yellow streak border over cell artwork)
     for (let c = 0; c < numCols; c++) {
       const col = matrix[c] || [];
       for (let r = 0; r < 7; r++) {
@@ -669,13 +1057,13 @@
       }
     }
 
-    // 7. Decorative 3-layer Snowfall over the card
+    // 3-layer Snowfall over top card
     if (settings.snowDensity !== 'off') {
       const snowRgb = isLightMode ? '92, 146, 214' : '244, 248, 255';
-      const flakeCount = settings.snowDensity === 'heavy' ? 110 : 48;
+      const flakeCount = settings.snowDensity === 'heavy' ? 115 : 48;
       for (let i = 0; i < flakeCount; i++) {
         const fx = ((Math.sin(i * 91.7 + 1.3) * 0.5 + 0.5) * (W - 20)) + 10;
-        const fy = ((Math.sin(i * 37.9 + 5.1) * 0.5 + 0.5) * (H - 36)) + 12;
+        const fy = ((Math.sin(i * 37.9 + 5.1) * 0.5 + 0.5) * (TOP_H - 36)) + 12;
         if (i % 7 === 0) {
           drawCrystalFlake(ctx, fx, fy, 3 + (i % 3), i * 0.5, `rgba(${snowRgb}, 0.65)`, 0.95);
         } else {
@@ -688,27 +1076,25 @@
       }
     }
 
-    // 8. Sleek Bottom Snowbank + Diorama Props
+    // Sleek Bottom Snowbank + Diorama Props
     if (settings.showDiorama) {
-      // Back snow wave
       ctx.fillStyle = isLightMode ? 'rgba(125, 211, 252, 0.34)' : 'rgba(186, 230, 253, 0.28)';
       ctx.beginPath();
-      ctx.moveTo(0, H - 15);
-      ctx.quadraticCurveTo(W * 0.2, H - 28, W * 0.42, H - 16);
-      ctx.quadraticCurveTo(W * 0.7, H - 6, W, H - 20);
-      ctx.lineTo(W, H);
-      ctx.lineTo(0, H);
+      ctx.moveTo(0, TOP_H - 15);
+      ctx.quadraticCurveTo(W * 0.2, TOP_H - 28, W * 0.42, TOP_H - 16);
+      ctx.quadraticCurveTo(W * 0.7, TOP_H - 6, W, TOP_H - 20);
+      ctx.lineTo(W, TOP_H);
+      ctx.lineTo(0, TOP_H);
       ctx.closePath();
       ctx.fill();
 
-      // Front crisp snowbank
       ctx.fillStyle = isLightMode ? 'rgba(241, 245, 249, 0.96)' : 'rgba(241, 245, 249, 0.9)';
       ctx.beginPath();
-      ctx.moveTo(0, H - 11);
-      ctx.quadraticCurveTo(W * 0.25, H - 22, W * 0.52, H - 12);
-      ctx.quadraticCurveTo(W * 0.78, H - 4, W, H - 15);
-      ctx.lineTo(W, H);
-      ctx.lineTo(0, H);
+      ctx.moveTo(0, TOP_H - 11);
+      ctx.quadraticCurveTo(W * 0.25, TOP_H - 22, W * 0.52, TOP_H - 12);
+      ctx.quadraticCurveTo(W * 0.78, TOP_H - 4, W, TOP_H - 15);
+      ctx.lineTo(W, TOP_H);
+      ctx.lineTo(0, TOP_H);
       ctx.closePath();
       ctx.fill();
 
@@ -717,41 +1103,52 @@
       const scene = settings.dioramaScene || 'full';
 
       if (scene === 'cabin') {
-        drawCabinProp(ctx, 16, H - 52, isLightMode);
-        drawTreeProp(ctx, 74, H - treeH - 3, treeTier.tier);
-        drawGiftPileProp(ctx, W - 64, H - 28);
+        drawCabinProp(ctx, 16, TOP_H - 52, isLightMode);
+        drawTreeProp(ctx, 74, TOP_H - treeH - 3, treeTier.tier);
+        drawGiftPileProp(ctx, W - 64, TOP_H - 28);
       } else if (scene === 'rudolph') {
-        drawRudolphProp(ctx, 14, H - 51);
-        drawTreeProp(ctx, 68, H - treeH - 3, treeTier.tier);
-        drawGiftPileProp(ctx, W - 64, H - 28);
+        drawRudolphProp(ctx, 14, TOP_H - 51);
+        drawTreeProp(ctx, 68, TOP_H - treeH - 3, treeTier.tier);
+        drawGiftPileProp(ctx, W - 64, TOP_H - 28);
       } else if (scene === 'classic') {
-        drawSnowmanProp(ctx, 16, H - 48);
-        drawTreeProp(ctx, 62, H - treeH - 3, treeTier.tier);
-        drawGiftPileProp(ctx, W - 64, H - 28);
+        drawSnowmanProp(ctx, 16, TOP_H - 48);
+        drawTreeProp(ctx, 62, TOP_H - treeH - 3, treeTier.tier);
+        drawGiftPileProp(ctx, W - 64, TOP_H - 28);
       } else {
-        // 'full': Bigger Snowman + Evolving Tree on left | Bigger Rudolph + A-Frame Chalet + Gift Pile on right
-        drawSnowmanProp(ctx, 16, H - 48);
-        drawTreeProp(ctx, 62, H - treeH - 3, treeTier.tier);
-        drawRudolphProp(ctx, W - 174, H - 51);
-        drawCabinProp(ctx, W - 120, H - 52, isLightMode);
-        drawGiftPileProp(ctx, W - 62, H - 28);
+        drawSnowmanProp(ctx, 16, TOP_H - 48);
+        drawTreeProp(ctx, 62, TOP_H - treeH - 3, treeTier.tier);
+        drawRudolphProp(ctx, W - 174, TOP_H - 51);
+        drawCabinProp(ctx, W - 120, TOP_H - 52, isLightMode);
+        drawGiftPileProp(ctx, W - 62, TOP_H - 28);
       }
     }
 
-    // Subtle footer signature
-    ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    ctx.fillStyle = settings.showDiorama ? '#475569' : textMuted;
-    const footerText = 'Made with CommitFX · Noel Edition';
-    const fw = ctx.measureText(footerText).width;
-    ctx.fillText(footerText, (W - fw) / 2, H - 6);
+    if (!activity) {
+      ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = settings.showDiorama ? '#475569' : textMuted;
+      const footerText = 'Made with CommitFX · Noel Edition';
+      const fw = ctx.measureText(footerText).width;
+      ctx.fillText(footerText, (W - fw) / 2, TOP_H - 6);
+    }
 
     ctx.restore();
 
-    // Outer subtle border
-    roundRectPath(ctx, 0.5, 0.5, W - 1, H - 1, 16);
+    // Top card border
+    roundRectPath(ctx, 0.5, 0.5, W - 1, TOP_H - 1, 16);
     ctx.strokeStyle = isLightMode ? 'rgba(15, 23, 42, 0.14)' : 'rgba(148, 163, 184, 0.28)';
     ctx.lineWidth = 1;
     ctx.stroke();
+
+    // ==================== BOTTOM CARD: ACTIVITY OVERVIEW + AURORA RADAR ====================
+    if (activity) {
+      drawActivityRadarPanel(ctx, 0, TOP_H + GAP_H, W, RADAR_H, activity, stats, preset, isLightMode);
+
+      ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillStyle = textMuted;
+      const footerText = 'Made with CommitFX · Noel Edition';
+      const fw = ctx.measureText(footerText).width;
+      ctx.fillText(footerText, (W - fw) / 2, H - 7);
+    }
 
     const safeUser = stats.username.replace(/[^a-zA-Z0-9_-]/g, '') || 'github';
     const filename = `commitfx-${safeUser}-${stats.year}.png`;
