@@ -9,6 +9,7 @@
     preset: 'evergreen', // 'evergreen' | 'nordic' | 'village'
     snowDensity: 'heavy', // 'off' | 'light' | 'heavy'
     showLights: true,
+    showAurora: true,
     showDiorama: true,
     showClickBurst: true,
     paused: false

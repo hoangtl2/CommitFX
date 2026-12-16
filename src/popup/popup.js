@@ -99,7 +99,8 @@
     if (!preset) return;
 
     const pal = preset.dark;
-    previewStage.style.background = `${pal.aurora}, ${pal.stageBg}`;
+    const auroraBg = settings.showAurora ? `${pal.auroraPrimary}, ${pal.auroraSecondary}, ` : '';
+    previewStage.style.background = `${auroraBg}${pal.stageBg}`;
     previewRoofline.innerHTML = settings.showLights ? theme.svgs.buildRoofline(preset.bulbs, false) : '';
     previewSnowbank.innerHTML = settings.showDiorama ? theme.svgs.buildSnowbank(false) : '';
 

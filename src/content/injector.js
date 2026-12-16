@@ -37,7 +37,8 @@
   function clearCssVars(el) {
     const vars = [
       '--cfx-stage-bg',
-      '--cfx-aurora',
+      '--cfx-aurora-1',
+      '--cfx-aurora-2',
       '--cfx-bg-0',
       '--cfx-bg-1',
       '--cfx-bg-2',
@@ -72,6 +73,10 @@
         cellClickHandler = null;
       }
       activeStage.querySelectorAll('.cfx-injected').forEach((node) => node.remove());
+      activeStage.querySelectorAll('.cfx-shimmer').forEach((cell) => {
+        cell.classList.remove('cfx-shimmer');
+        cell.style.removeProperty('--cfx-shimmer-delay');
+      });
       activeStage.classList.remove('cfx-stage', 'cfx-paused', 'cfx-no-lights', 'cfx-no-diorama');
       clearCssVars(activeStage);
       activeStage = null;
@@ -85,7 +90,8 @@
   function applyThemeVars(stage, preset, isLightMode) {
     const palette = isLightMode ? preset.light : preset.dark;
     stage.style.setProperty('--cfx-stage-bg', palette.stageBg);
-    stage.style.setProperty('--cfx-aurora', palette.aurora);
+    stage.style.setProperty('--cfx-aurora-1', palette.auroraPrimary);
+    stage.style.setProperty('--cfx-aurora-2', palette.auroraSecondary);
     stage.style.setProperty('--cfx-bg-0', palette.levels[0]);
     stage.style.setProperty('--cfx-bg-1', palette.levels[1]);
     stage.style.setProperty('--cfx-bg-2', palette.levels[2]);
@@ -153,14 +159,28 @@
     stage.classList.toggle('cfx-no-diorama', !settings.showDiorama);
     applyThemeVars(stage, preset, isLightMode);
 
-    // 0. Soft vibrant Aurora Borealis glow behind graph
-    let aurora = stage.querySelector('.cfx-aurora');
-    if (!aurora) {
-      aurora = document.createElement('div');
-      aurora.className = 'cfx-aurora cfx-injected';
-      aurora.setAttribute('aria-hidden', 'true');
-      stage.prepend(aurora);
+    // 0. Animated 2-ribbon Aurora Borealis glow behind graph (toggleable)
+    let aurora = stage.querySelector('.cfx-aurora-layer');
+    if (settings.showAurora) {
+      if (!aurora) {
+        aurora = document.createElement('div');
+        aurora.className = 'cfx-aurora-layer cfx-injected';
+        aurora.setAttribute('aria-hidden', 'true');
+        aurora.innerHTML = '<div class="cfx-aurora-ribbon cfx-aurora-ribbon-1"></div><div class="cfx-aurora-ribbon cfx-aurora-ribbon-2"></div>';
+        stage.prepend(aurora);
+      }
+    } else if (aurora) {
+      aurora.remove();
     }
+
+    // Subtle staggered shimmer on a tasteful subset of Level 4 cells
+    const lv4Cells = stage.querySelectorAll('td.ContributionCalendar-day[data-level="4"]');
+    lv4Cells.forEach((cell, idx) => {
+      if (idx % 3 === 0) {
+        cell.classList.add('cfx-shimmer');
+        cell.style.setProperty('--cfx-shimmer-delay', `${((idx * 1.1) % 4.4).toFixed(1)}s`);
+      }
+    });
 
     // 1. Roofline fairy lights + snow overhang
     let roofline = stage.querySelector('.cfx-roofline');
