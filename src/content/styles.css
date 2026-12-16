@@ -846,11 +846,244 @@
    ========================================================================== */
 
 .cfx-stage.cfx-theme-tet {
-  padding-top: 25px !important;
+  padding-top: 34px !important;
+  border-color: var(--cfx-stage-border, rgba(253, 224, 71, 0.42)) !important;
+  box-shadow: var(--cfx-stage-shadow, none) !important;
+}
+
+.cfx-stage.cfx-theme-tet.cfx-has-scrolls {
+  padding-left: 34px !important;
+  padding-right: 34px !important;
 }
 
 .cfx-stage.cfx-theme-tet.cfx-no-lights {
-  padding-top: 10px !important;
+  padding-top: 12px !important;
+}
+
+/* Rotating 12-Ray Đông Sơn Sunburst Backdrop */
+.cfx-dongson-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cfx-dongson-halo {
+  position: absolute;
+  width: 560px;
+  height: 340px;
+  background: var(--cfx-aurora-1);
+  filter: blur(16px);
+}
+
+@keyframes cfxDongSonSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.cfx-dongson-svg {
+  width: 420px;
+  height: 420px;
+  opacity: var(--cfx-sun-opacity, 0.13);
+  animation: cfxDongSonSpin 95s linear infinite;
+  will-change: transform;
+}
+
+/* 4-Corner Gold Meander Filigree (Chữ Vạn) */
+.cfx-tet-filigree {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.84;
+}
+
+.cfx-tet-filigree-tl { top: 5px; left: 5px; }
+.cfx-tet-filigree-tr { top: 5px; right: 5px; transform: scaleX(-1); }
+.cfx-tet-filigree-bl { bottom: 5px; left: 5px; transform: scaleY(-1); }
+.cfx-tet-filigree-br { bottom: 5px; right: 5px; transform: scale(-1, -1); }
+
+/* Top Architectural Frame: Asymmetric Corner Blossom Branches + Hoành Phi Plaque */
+.cfx-tet-top-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.cfx-tet-branch-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 245px;
+  height: 56px;
+}
+
+.cfx-tet-branch-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 245px;
+  height: 56px;
+}
+
+.cfx-tet-hoanh-phi {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2.5px 14px;
+  border-radius: 999px;
+  background: var(--cfx-plaque-bg, linear-gradient(180deg, #991b1b 0%, #5c0b10 100%));
+  border: 1px solid var(--cfx-gold-border, rgba(253, 224, 71, 0.58));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(254, 240, 138, 0.3);
+  color: var(--cfx-plaque-text, #fef08a);
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Slim Left & Right Vertical Calligraphic Scrolls (Câu Đối Đỏ) */
+.cfx-tet-scroll {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-54%);
+  z-index: 6;
+  width: 22px;
+  padding: 6px 2px;
+  border-radius: 4px;
+  background: var(--cfx-scroll-bg, linear-gradient(180deg, #991b1b 0%, #6b0f16 100%));
+  border: 1px solid var(--cfx-gold-border, rgba(253, 224, 71, 0.58));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.cfx-tet-scroll::before,
+.cfx-tet-scroll::after {
+  content: "";
+  width: 26px;
+  height: 3.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #b45309, #fde047, #b45309);
+  position: absolute;
+  left: -3px;
+}
+
+.cfx-tet-scroll::before { top: -2px; }
+.cfx-tet-scroll::after { bottom: -2px; }
+
+.cfx-tet-scroll-left { left: 8px; }
+.cfx-tet-scroll-right { right: 8px; }
+
+.cfx-tet-scroll-text {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: ui-serif, Georgia, Cambria, serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--cfx-scroll-text, #fde047);
+  line-height: 1;
+}
+
+@media (max-width: 960px) {
+  .cfx-stage.cfx-theme-tet.cfx-has-scrolls {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+  .cfx-tet-scroll {
+    display: none !important;
+  }
+}
+
+/* Interactive Clickable Braided Red Firecracker String (Tràng Pháo Đỏ) */
+.cfx-firecracker-btn {
+  position: absolute;
+  top: 22px;
+  right: 32px;
+  z-index: 16;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 2px;
+  line-height: 0;
+  cursor: pointer;
+  transform-origin: top center;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: cfxLanternSwayA 4.2s ease-in-out infinite;
+}
+
+.cfx-firecracker-btn:hover {
+  transform: scale(1.12) rotate(-4deg);
+}
+
+.cfx-firecracker-btn:focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@keyframes cfxCrackerShake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-2px) rotate(-4deg); }
+  75% { transform: translateX(2px) rotate(4deg); }
+}
+
+.cfx-firecracker-btn.cfx-burning {
+  animation: cfxCrackerShake 90ms linear infinite;
+}
+
+.cfx-cracker-popped {
+  opacity: 0.16;
+  transform: scale(0.7);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+/* Elevated Tet Bottom Balustrade & Props */
+.cfx-stage.cfx-theme-tet .cfx-diorama-footer {
+  height: 58px;
+  margin-top: 8px;
+  padding: 0 28px 2px;
+}
+
+.cfx-stage.cfx-theme-tet.cfx-has-scrolls .cfx-diorama-footer {
+  margin-left: -34px;
+  margin-right: -34px;
+  padding: 0 36px 2px;
+}
+
+@media (max-width: 960px) {
+  .cfx-stage.cfx-theme-tet.cfx-has-scrolls .cfx-diorama-footer {
+    margin-left: -12px;
+    margin-right: -12px;
+    padding: 0 16px 2px;
+  }
+}
+
+.cfx-balustrade-svg {
+  height: 24px !important;
+}
+
+.cfx-lion-drum-btn:hover {
+  transform: translateY(-2px) scale(1.07);
+}
+
+.cfx-lion-drum-btn.cfx-beat {
+  transform: scale(1.14, 0.92);
 }
 
 .cfx-stage.cfx-theme-tet .cfx-roofline,
@@ -1012,6 +1245,8 @@
 
 .cfx-stage.cfx-paused .cfx-lantern-a,
 .cfx-stage.cfx-paused .cfx-lantern-b,
+.cfx-stage.cfx-paused .cfx-dongson-svg,
+.cfx-stage.cfx-paused .cfx-firecracker-btn,
 .cfx-stage.cfx-paused .cfx-lion-eye,
 .cfx-stage.cfx-paused .cfx-lion-ribbon-l,
 .cfx-stage.cfx-paused .cfx-lion-ribbon-r {
@@ -1021,6 +1256,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cfx-lantern-a,
   .cfx-lantern-b,
+  .cfx-dongson-svg,
+  .cfx-firecracker-btn,
   .cfx-lion-eye,
   .cfx-lion-ribbon-l,
   .cfx-lion-ribbon-r {
