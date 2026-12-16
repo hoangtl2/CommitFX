@@ -191,10 +191,29 @@
     ctx.restore();
   }
 
-  function drawCellArtwork(ctx, x, y, size, presetId, level, isXmas, palette) {
+  function drawCellArtwork(ctx, x, y, size, presetId, level, isSpecial, palette, isTet = false) {
     ctx.save();
 
-    if (isXmas && level > 0) {
+    if (isSpecial && level > 0) {
+      if (isTet) {
+        ctx.shadowColor = 'rgba(253, 224, 71, 0.94)';
+        ctx.shadowBlur = 9;
+        roundRectPath(ctx, x, y, size, size, 2.5);
+        ctx.fillStyle = '#b91c1c';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        const cx = x + size / 2;
+        const cy = y + size / 2;
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(cx, cy, size * 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(cx, cy, size * 0.33, 0, Math.PI * 2); ctx.fill();
+        const sq = size * 0.24;
+        ctx.fillStyle = '#b91c1c';
+        ctx.fillRect(cx - sq / 2, cy - sq / 2, sq, sq);
+        ctx.restore();
+        return;
+      }
       ctx.shadowColor = 'rgba(253, 224, 71, 0.9)';
       ctx.shadowBlur = 9;
       roundRectPath(ctx, x, y, size, size, 2.5);
@@ -309,6 +328,85 @@
         roundRectPath(ctx, x + 0.6 * s, y + 10.2 * s, 10.8 * s, 1.5 * s, 0.7 * s);
         ctx.fillStyle = '#f1f5f9';
         ctx.fill();
+      }
+    } else if (presetId === 'mai-vang') {
+      const s = size / 12;
+      if (level === 3) {
+        const pts = [[6, 3.6], [8.3, 5.3], [7.4, 8], [4.6, 8], [3.7, 5.3]];
+        ctx.fillStyle = 'rgba(254, 249, 195, 0.92)';
+        for (const [px, py] of pts) {
+          ctx.beginPath(); ctx.arc(x + px * s, y + py * s, 1.3 * s, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath(); ctx.arc(x + 6 * s, y + 6 * s, 1.05 * s, 0, Math.PI * 2); ctx.fill();
+      } else if (level === 4) {
+        ctx.shadowColor = palette.glow4;
+        ctx.shadowBlur = 9;
+        roundRectPath(ctx, x + 1.5 * s, y + 0.9 * s, 9 * s, 10.2 * s, 1.4 * s);
+        ctx.fillStyle = '#dc2626';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 0.9 * s;
+        ctx.beginPath();
+        ctx.moveTo(x + 1.8 * s, y + 2.8 * s);
+        ctx.quadraticCurveTo(x + 6 * s, y + 5.6 * s, x + 10.2 * s, y + 2.8 * s);
+        ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(x + 6 * s, y + 5.4 * s, 1.85 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(x + 6 * s, y + 5.4 * s, 1.2 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(x + 5.45 * s, y + 4.85 * s, 1.1 * s, 1.1 * s);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(x + 2.8 * s, y + 9.2 * s, 6.4 * s, 0.8 * s);
+      }
+    } else if (presetId === 'dao-xuan') {
+      const s = size / 12;
+      if (level === 3) {
+        ctx.fillStyle = 'rgba(255, 228, 230, 0.9)';
+        ctx.beginPath(); ctx.arc(x + 6 * s, y + 6 * s, 1.8 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(x + 6 * s, y + 6 * s, 0.7 * s, 0, Math.PI * 2); ctx.fill();
+      } else if (level === 4) {
+        ctx.shadowColor = palette.glow4;
+        ctx.shadowBlur = 9;
+        const petals = [
+          [6, 3.1, '#fecdd3'], [8.8, 5.1, '#fda4af'], [7.7, 8.4, '#fecdd3'],
+          [4.3, 8.4, '#fda4af'], [3.2, 5.1, '#fecdd3']
+        ];
+        for (const [px, py, col] of petals) {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(x + px * s, y + py * s, 2.3 * s, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath(); ctx.arc(x + 6 * s, y + 6 * s, 1.65 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(x + 6 * s, y + 6 * s, 0.9 * s, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (presetId === 'hoi-an') {
+      const s = size / 12;
+      if (level === 3) {
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.7)';
+        ctx.lineWidth = 0.9 * s;
+        ctx.beginPath(); ctx.ellipse(x + 6 * s, y + 6 * s, 3.1 * s, 3.9 * s, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(x + 6 * s, y + 6 * s, 1.3 * s, 0, Math.PI * 2); ctx.fill();
+      } else if (level === 4) {
+        ctx.shadowColor = palette.glow4;
+        ctx.shadowBlur = 9;
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.ellipse(x + 6 * s, y + 5.7 * s, 4.3 * s, 3.8 * s, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.ellipse(x + 6 * s, y + 5.7 * s, 2.6 * s, 3.6 * s, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.ellipse(x + 6 * s, y + 5.7 * s, 1.15 * s, 3.1 * s, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(x + 4.1 * s, y + 0.9 * s, 3.8 * s, 1.1 * s);
+        ctx.fillRect(x + 4.3 * s, y + 9.3 * s, 3.4 * s, 1 * s);
+        ctx.fillRect(x + 5.5 * s, y + 10.2 * s, 1 * s, 1.4 * s);
       }
     }
 
@@ -550,7 +648,137 @@
     ctx.restore();
   }
 
-  function drawActivityRadarPanel(ctx, x, y, w, h, activity, stats, preset, isLightMode) {
+  function drawLionProp(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(0.92, 0.92);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath(); ctx.ellipse(24, 46.8, 14.5, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.moveTo(24, 4); ctx.lineTo(27.5, 12.5); ctx.lineTo(20.5, 12.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(24, 4.2, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#dc2626';
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.2;
+    roundRectPath(ctx, 10.5, 12.5, 27, 24, 11.5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(24, 17.5, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff7ed'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(12.5, 21.5); ctx.quadraticCurveTo(16.5, 17.5, 21, 20.5);
+    ctx.moveTo(35.5, 21.5); ctx.quadraticCurveTo(31.5, 17.5, 27, 20.5);
+    ctx.stroke();
+    for (const [ex, px] of [[17.2, 17.6], [30.8, 30.4]]) {
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex, 24.2, 3.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e1b4b'; ctx.beginPath(); ctx.arc(px, 24.2, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath(); ctx.ellipse(24, 28.2, 4.2, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff7ed';
+    for (const [cx, cy, cr] of [[14.5, 36.2, 2.7], [19.2, 38.2, 3], [24, 39, 3.2], [28.8, 38.2, 3], [33.5, 36.2, 2.7]]) {
+      ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawTetTreeProp(ctx, x, y, tier = 3, treeKind = 'mai') {
+    ctx.save();
+    const scale = 0.72 + tier * 0.1;
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    const potColor = treeKind === 'dao' ? '#0f766e' : '#b91c1c';
+    const potRim = treeKind === 'dao' ? '#2dd4bf' : '#ef4444';
+    const blossomA = treeKind === 'dao' ? '#fecdd3' : treeKind === 'quat' ? '#fb923c' : '#fde047';
+    const blossomB = treeKind === 'dao' ? '#fb7185' : treeKind === 'quat' ? '#f97316' : '#facc15';
+
+    ctx.strokeStyle = '#5c2d16'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(24, 41); ctx.quadraticCurveTo(22.5, 34, 24, 24); ctx.stroke();
+
+    if (treeKind === 'quat') {
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath(); ctx.ellipse(24, 23, 8 + tier * 2.1, 7 + tier * 1.7, 0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(24, 37); ctx.quadraticCurveTo(20, 29, 13, 21);
+      ctx.moveTo(24, 34); ctx.quadraticCurveTo(28, 27, 36, 20);
+      ctx.moveTo(24, 31); ctx.lineTo(24, 11);
+      ctx.stroke();
+    }
+
+    const spots = [
+      [24, 24], [18, 28], [30, 27], [14, 22], [34, 22],
+      [24, 17], [11, 27], [37, 26], [19, 14], [29, 14],
+      [13, 15], [35, 15], [24, 10], [8, 21], [40, 21]
+    ];
+    const count = tier === 1 ? 3 : tier === 2 ? 6 : tier === 3 ? 10 : tier === 4 ? 13 : 15;
+    for (let i = 0; i < count; i++) {
+      const [bx, by] = spots[i];
+      const col = i % 2 === 0 ? blossomA : blossomB;
+      ctx.save();
+      ctx.shadowColor = col; ctx.shadowBlur = 5;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(bx, by, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    if (tier >= 3) {
+      ctx.fillStyle = '#dc2626';
+      roundRectPath(ctx, 13.5, 28, 3.2, 4.4, 0.6); ctx.fill();
+      roundRectPath(ctx, 31.5, 27.5, 3.2, 4.4, 0.6); ctx.fill();
+    }
+
+    ctx.fillStyle = potColor;
+    ctx.beginPath();
+    ctx.moveTo(15.5, 39.5); ctx.lineTo(32.5, 39.5);
+    ctx.lineTo(30, 49.5); ctx.lineTo(18, 49.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = potRim;
+    roundRectPath(ctx, 14.2, 37.5, 19.6, 2.6, 1.1); ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(16.4, 42.5, 15.2, 1.5);
+    ctx.restore();
+  }
+
+  function drawTeaProp(ctx, x, y, isLightMode) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(0.9, 0.9);
+    const smokeRgb = isLightMode ? '180, 140, 95' : '254, 243, 199';
+    for (const [px, py, pr, a] of [[31, 21, 2.6, 0.36], [32.5, 14, 3.8, 0.24], [34.5, 6, 5, 0.14]]) {
+      const grad = ctx.createRadialGradient(px, py, 0.5, px, py, pr);
+      grad.addColorStop(0, `rgba(${smokeRgb}, ${a})`);
+      grad.addColorStop(1, `rgba(${smokeRgb}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#78350f'; roundRectPath(ctx, 7, 40.5, 44, 3.8, 1.8); ctx.fill();
+    ctx.fillStyle = '#15803d'; roundRectPath(ctx, 11, 23, 18, 17.5, 2.4); ctx.fill();
+    ctx.fillStyle = '#16a34a'; roundRectPath(ctx, 12.5, 24.5, 15, 14.5, 1.6); ctx.fill();
+    ctx.fillStyle = '#fef3c7'; ctx.fillRect(19, 23, 2, 17.5); ctx.fillRect(11, 30.8, 18, 2);
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.ellipse(39.5, 34.5, 7.2, 6.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(39.5, 26.8, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLixiPileProp(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath(); ctx.ellipse(21, 29, 16, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#b91c1c'; roundRectPath(ctx, 7, 11, 11.5, 16, 1.8); ctx.fill();
+    ctx.fillStyle = '#dc2626'; roundRectPath(ctx, 13, 8, 12.5, 18.5, 2); ctx.fill();
+    ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(19.2, 15.4, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.arc(31.5, 22.5, 5.2, 0, Math.PI); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.ellipse(31.5, 21.8, 3.4, 2.1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawActivityRadarPanel(ctx, x, y, w, h, activity, stats, preset, isLightMode, isTet = false) {
     const palette = isLightMode ? preset.light : preset.dark;
     const rTok = palette.radar;
     const textPrimary = isLightMode ? '#0f172a' : '#f8fafc';
@@ -564,8 +792,17 @@
     // Panel background matching card theme
     const bgGrad = ctx.createLinearGradient(x, y, x, y + h);
     if (isLightMode) {
-      bgGrad.addColorStop(0, '#f0f7ff');
+      bgGrad.addColorStop(0, isTet ? '#fff7eb' : '#f0f7ff');
       bgGrad.addColorStop(1, '#ffffff');
+    } else if (preset.id === 'mai-vang') {
+      bgGrad.addColorStop(0, '#190d09');
+      bgGrad.addColorStop(1, '#110908');
+    } else if (preset.id === 'dao-xuan') {
+      bgGrad.addColorStop(0, '#1a0b11');
+      bgGrad.addColorStop(1, '#120a0f');
+    } else if (preset.id === 'hoi-an') {
+      bgGrad.addColorStop(0, '#081817');
+      bgGrad.addColorStop(1, '#140f0e');
     } else if (preset.id === 'evergreen') {
       bgGrad.addColorStop(0, '#0a181f');
       bgGrad.addColorStop(1, '#0d131a');
@@ -624,7 +861,8 @@
     }
 
     // Bottom left: Compact Holiday Summary Chips (Tree Tier + Peak Day)
-    const treeTier = root.NoelSVGs.getTreeTier(stats.totalContributions);
+    const svgs = isTet && root.TetSVGs ? root.TetSVGs : root.NoelSVGs;
+    const treeTier = svgs.getTreeTier(stats.totalContributions);
     const chipY = y + h - 42;
     const chipText1 = `${treeTier.name} (Lv.${treeTier.tier})`;
     const chipText2 = stats.peakDay
@@ -865,11 +1103,13 @@
   }
 
   function exportSnapshotPNG(stage, settings, isLightMode) {
+    const theme = root.ThemeRegistry.get(settings.theme);
     const preset = root.ThemeRegistry.getPreset(settings.theme, settings.preset);
     if (!preset || !stage) {
       return Promise.resolve({ ok: false, error: 'Could not find a contribution graph on this page.' });
     }
 
+    const isTet = Boolean(theme && theme.id === 'tet');
     const palette = isLightMode ? preset.light : preset.dark;
     const stats = root.StatsParser.parseGraphStats(stage);
     const matrix = extractMatrix(stage);
@@ -891,32 +1131,38 @@
 
     // Subtle outer canvas backdrop when capturing both stacked cards
     if (activity) {
-      ctx.fillStyle = isLightMode ? '#f6f8fa' : '#090d14';
+      ctx.fillStyle = isLightMode ? '#f6f8fa' : (isTet ? '#0d0707' : '#090d14');
       ctx.fillRect(0, 0, W, H);
     }
 
-    // ==================== TOP CARD: NOEL CONTRIBUTION DIORAMA ====================
+    // ==================== TOP CARD: CONTRIBUTION DIORAMA ====================
     roundRectPath(ctx, 0, 0, W, TOP_H, 16);
     ctx.save();
     ctx.clip();
 
     const bgGrad = ctx.createLinearGradient(0, 0, 0, TOP_H);
     if (isLightMode) {
-      bgGrad.addColorStop(0, '#eaf5ff');
-      bgGrad.addColorStop(0.65, '#f8fafc');
-      bgGrad.addColorStop(1, '#e2eef8');
+      if (preset.id === 'mai-vang') {
+        bgGrad.addColorStop(0, '#fff6e8'); bgGrad.addColorStop(0.68, '#fffdf9'); bgGrad.addColorStop(1, '#fef3c7');
+      } else if (preset.id === 'dao-xuan') {
+        bgGrad.addColorStop(0, '#fff0f3'); bgGrad.addColorStop(0.68, '#fffbfc'); bgGrad.addColorStop(1, '#ffe4e6');
+      } else if (preset.id === 'hoi-an') {
+        bgGrad.addColorStop(0, '#ecfdf5'); bgGrad.addColorStop(0.68, '#fffdf8'); bgGrad.addColorStop(1, '#fef3c7');
+      } else {
+        bgGrad.addColorStop(0, '#eaf5ff'); bgGrad.addColorStop(0.65, '#f8fafc'); bgGrad.addColorStop(1, '#e2eef8');
+      }
+    } else if (preset.id === 'mai-vang') {
+      bgGrad.addColorStop(0, '#1b0c07'); bgGrad.addColorStop(0.55, '#120908'); bgGrad.addColorStop(1, '#221208');
+    } else if (preset.id === 'dao-xuan') {
+      bgGrad.addColorStop(0, '#1d0a11'); bgGrad.addColorStop(0.56, '#130b10'); bgGrad.addColorStop(1, '#220e15');
+    } else if (preset.id === 'hoi-an') {
+      bgGrad.addColorStop(0, '#071917'); bgGrad.addColorStop(0.54, '#0d1414'); bgGrad.addColorStop(1, '#1c100d');
     } else if (preset.id === 'evergreen') {
-      bgGrad.addColorStop(0, '#0a1c22');
-      bgGrad.addColorStop(0.58, '#0d141c');
-      bgGrad.addColorStop(1, '#10242c');
+      bgGrad.addColorStop(0, '#0a1c22'); bgGrad.addColorStop(0.58, '#0d141c'); bgGrad.addColorStop(1, '#10242c');
     } else if (preset.id === 'village') {
-      bgGrad.addColorStop(0, '#1e1627');
-      bgGrad.addColorStop(0.58, '#10131e');
-      bgGrad.addColorStop(1, '#251a15');
+      bgGrad.addColorStop(0, '#1e1627'); bgGrad.addColorStop(0.58, '#10131e'); bgGrad.addColorStop(1, '#251a15');
     } else {
-      bgGrad.addColorStop(0, '#091a34');
-      bgGrad.addColorStop(0.58, '#0d1422');
-      bgGrad.addColorStop(1, '#11253f');
+      bgGrad.addColorStop(0, '#091a34'); bgGrad.addColorStop(0.58, '#0d1422'); bgGrad.addColorStop(1, '#11253f');
     }
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, TOP_H);
@@ -950,44 +1196,84 @@
       }
     }
 
-    // Roofline snow overhang & glowing fairy lights
+    // Roofline (Tet swaying lanterns OR Noel snow overhang & fairy lights)
     if (settings.showLights) {
-      ctx.fillStyle = isLightMode ? 'rgba(186, 230, 253, 0.42)' : 'rgba(241, 245, 249, 0.22)';
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(W, 0);
-      ctx.lineTo(W, 7);
-      for (let x = W; x >= 0; x -= 60) {
-        ctx.quadraticCurveTo(x - 30, 12, x - 60, 6);
-      }
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = isLightMode ? '#94a3b8' : '#475569';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.moveTo(0, 8);
-      for (let x = 0; x < W; x += 45) {
-        ctx.quadraticCurveTo(x + 22.5, 16, x + 45, 8);
-      }
-      ctx.stroke();
-
-      for (let i = 0; i < 20; i++) {
-        const bx = 22 + i * 45;
-        const by = i % 2 === 0 ? 13 : 11.5;
-        const color = preset.bulbs[i % preset.bulbs.length];
-        ctx.save();
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 11;
-        ctx.fillStyle = color;
+      if (isTet) {
+        ctx.strokeStyle = isLightMode ? 'rgba(180, 83, 9, 0.5)' : 'rgba(253, 224, 71, 0.5)';
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.arc(bx, by, 3.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
+        ctx.moveTo(0, 5);
+        for (let x = 0; x < W; x += 150) {
+          ctx.quadraticCurveTo(x + 75, 16, x + 150, 5);
+        }
+        ctx.stroke();
+
+        for (let i = 0; i < 12; i++) {
+          const lx = 36 + i * 75;
+          const color = preset.bulbs[i % preset.bulbs.length];
+          if (i % 2 === 0) {
+            ctx.save();
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = color;
+            ctx.beginPath(); ctx.ellipse(lx, 14, 6.2, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.ellipse(lx, 14, 1.8, 4.1, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(lx - 3, 8, 6, 1.6);
+            ctx.fillRect(lx - 2.6, 18.6, 5.2, 1.5);
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(lx, 20); ctx.lineTo(lx, 24.5); ctx.stroke();
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 8;
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.arc(lx, 11, 2.2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        }
+      } else {
+        ctx.fillStyle = isLightMode ? 'rgba(186, 230, 253, 0.42)' : 'rgba(241, 245, 249, 0.22)';
         ctx.beginPath();
-        ctx.arc(bx - 0.5, by - 0.5, 1, 0, Math.PI * 2);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(W, 0);
+        ctx.lineTo(W, 7);
+        for (let x = W; x >= 0; x -= 60) {
+          ctx.quadraticCurveTo(x - 30, 12, x - 60, 6);
+        }
+        ctx.closePath();
         ctx.fill();
-        ctx.restore();
+
+        ctx.strokeStyle = isLightMode ? '#94a3b8' : '#475569';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, 8);
+        for (let x = 0; x < W; x += 45) {
+          ctx.quadraticCurveTo(x + 22.5, 16, x + 45, 8);
+        }
+        ctx.stroke();
+
+        for (let i = 0; i < 20; i++) {
+          const bx = 22 + i * 45;
+          const by = i % 2 === 0 ? 13 : 11.5;
+          const color = preset.bulbs[i % preset.bulbs.length];
+          ctx.save();
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 11;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(bx, by, 3.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(bx - 0.5, by - 0.5, 1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       }
     }
 
@@ -1052,135 +1338,218 @@
         if (!item) continue;
         const cx = startX + c * (cellSize + gap);
         const cy = startY + r * (cellSize + gap);
-        const isXmas = item.date.endsWith('-12-24') || item.date.endsWith('-12-25');
-        drawCellArtwork(ctx, cx, cy, cellSize, preset.id, item.level, isXmas, palette);
+        const isSpecial = isTet
+          ? Boolean(root.TetSVGs && root.TetSVGs.isLunarNewYearDate(item.date))
+          : (item.date.endsWith('-12-24') || item.date.endsWith('-12-25'));
+        drawCellArtwork(ctx, cx, cy, cellSize, preset.id, item.level, isSpecial, palette, isTet);
       }
     }
 
-    // Rich 3-layer Snowfall over top card (matches live SnowEngine density & snow halos)
+    // Ambient particles over top card (Tet blossom petals & gold motes OR Noel 3-layer snow)
     if (settings.snowDensity !== 'off') {
-      const snowRgb = isLightMode ? '92, 146, 214' : '244, 248, 255';
       const isHeavy = settings.snowDensity === 'heavy';
-      const dustCount = isHeavy ? 88 : 34;
-      const glowCount = isHeavy ? 76 : 28;
-      const crystalCount = isHeavy ? 26 : 8;
-
       const rand = (seed) => {
         const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
         return x - Math.floor(x);
       };
 
-      // Layer 1: Fine ambient snow dust
-      for (let i = 0; i < dustCount; i++) {
-        const fx = rand(i * 3.1 + 1) * (W - 16) + 8;
-        const fy = rand(i * 5.7 + 2) * (TOP_H - 28) + 10;
-        const fr = 0.6 + rand(i * 7.3 + 3) * 0.9;
-        const alpha = 0.25 + rand(i * 2.9 + 4) * 0.4;
-        ctx.fillStyle = `rgba(${snowRgb}, ${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      if (isTet) {
+        const pColors = preset.petalColors || ['#fde047', '#fbbf24', '#fef08a'];
+        const petalCount = isHeavy ? 54 : 22;
+        const moteCount = isHeavy ? 52 : 20;
 
-      // Layer 2: Soft luminous snowballs with outer halo
-      for (let i = 0; i < glowCount; i++) {
-        const fx = rand(i * 4.3 + 101) * (W - 16) + 8;
-        const fy = rand(i * 6.1 + 102) * (TOP_H - 28) + 10;
-        const fr = 1.15 + rand(i * 8.9 + 103) * 1.45;
-        const alpha = 0.45 + rand(i * 3.7 + 104) * 0.45;
-        if (!isLightMode) {
-          ctx.fillStyle = `rgba(${snowRgb}, ${(alpha * 0.24).toFixed(2)})`;
+        for (let i = 0; i < moteCount; i++) {
+          const mx = rand(i * 3.1 + 11) * (W - 20) + 10;
+          const my = rand(i * 5.7 + 22) * (TOP_H - 30) + 12;
+          const mr = 0.7 + rand(i * 7.3 + 33) * 1.1;
+          const a = 0.3 + rand(i * 2.9 + 44) * 0.48;
+          ctx.fillStyle = isLightMode ? `rgba(217, 119, 6, ${(a * 0.65).toFixed(2)})` : `rgba(254, 240, 138, ${a.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+        }
+
+        for (let i = 0; i < petalCount; i++) {
+          const px = rand(i * 4.3 + 111) * (W - 24) + 12;
+          const py = rand(i * 6.1 + 122) * (TOP_H - 34) + 14;
+          const pr = 2.0 + rand(i * 8.9 + 133) * 1.9;
+          const rot = rand(i * 2.7 + 144) * Math.PI * 2;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(rot);
+          ctx.globalAlpha = 0.65 + rand(i * 3.7 + 155) * 0.3;
+          ctx.fillStyle = pColors[i % pColors.length];
+          ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.25, pr * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        const snowRgb = isLightMode ? '92, 146, 214' : '244, 248, 255';
+        const dustCount = isHeavy ? 88 : 34;
+        const glowCount = isHeavy ? 76 : 28;
+        const crystalCount = isHeavy ? 26 : 8;
+
+        for (let i = 0; i < dustCount; i++) {
+          const fx = rand(i * 3.1 + 1) * (W - 16) + 8;
+          const fy = rand(i * 5.7 + 2) * (TOP_H - 28) + 10;
+          const fr = 0.6 + rand(i * 7.3 + 3) * 0.9;
+          const alpha = 0.25 + rand(i * 2.9 + 4) * 0.4;
+          ctx.fillStyle = `rgba(${snowRgb}, ${alpha.toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(fx, fy, fr * 2, 0, Math.PI * 2);
+          ctx.arc(fx, fy, fr, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillStyle = `rgba(${snowRgb}, ${alpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
-        ctx.fill();
-      }
 
-      // Layer 3: Crisp 6-point crystal snowflakes
-      for (let i = 0; i < crystalCount; i++) {
-        const fx = rand(i * 5.3 + 201) * (W - 24) + 12;
-        const fy = rand(i * 7.9 + 202) * (TOP_H - 34) + 14;
-        const fr = 2.6 + rand(i * 9.1 + 203) * 2.1;
-        const rot = rand(i * 2.3 + 204) * Math.PI * 2;
-        const alpha = 0.55 + rand(i * 4.1 + 205) * 0.35;
-        drawCrystalFlake(ctx, fx, fy, fr, rot, `rgba(${snowRgb}, ${alpha.toFixed(2)})`, 1.0);
+        for (let i = 0; i < glowCount; i++) {
+          const fx = rand(i * 4.3 + 101) * (W - 16) + 8;
+          const fy = rand(i * 6.1 + 102) * (TOP_H - 28) + 10;
+          const fr = 1.15 + rand(i * 8.9 + 103) * 1.45;
+          const alpha = 0.45 + rand(i * 3.7 + 104) * 0.45;
+          if (!isLightMode) {
+            ctx.fillStyle = `rgba(${snowRgb}, ${(alpha * 0.24).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(fx, fy, fr * 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = `rgba(${snowRgb}, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = 0; i < crystalCount; i++) {
+          const fx = rand(i * 5.3 + 201) * (W - 24) + 12;
+          const fy = rand(i * 7.9 + 202) * (TOP_H - 34) + 14;
+          const fr = 2.6 + rand(i * 9.1 + 203) * 2.1;
+          const rot = rand(i * 2.3 + 204) * Math.PI * 2;
+          const alpha = 0.55 + rand(i * 4.1 + 205) * 0.35;
+          drawCrystalFlake(ctx, fx, fy, fr, rot, `rgba(${snowRgb}, ${alpha.toFixed(2)})`, 1.0);
+        }
       }
     }
 
-    // Sleek Bottom Snowbank + Diorama Props
+    // Bottom Scenic Ground + Diorama Props
     if (settings.showDiorama) {
-      ctx.fillStyle = isLightMode ? 'rgba(125, 211, 252, 0.34)' : 'rgba(186, 230, 253, 0.28)';
-      ctx.beginPath();
-      ctx.moveTo(0, TOP_H - 15);
-      ctx.quadraticCurveTo(W * 0.2, TOP_H - 28, W * 0.42, TOP_H - 16);
-      ctx.quadraticCurveTo(W * 0.7, TOP_H - 6, W, TOP_H - 20);
-      ctx.lineTo(W, TOP_H);
-      ctx.lineTo(0, TOP_H);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = isLightMode ? 'rgba(241, 245, 249, 0.96)' : 'rgba(241, 245, 249, 0.9)';
-      ctx.beginPath();
-      ctx.moveTo(0, TOP_H - 11);
-      ctx.quadraticCurveTo(W * 0.25, TOP_H - 22, W * 0.52, TOP_H - 12);
-      ctx.quadraticCurveTo(W * 0.78, TOP_H - 4, W, TOP_H - 15);
-      ctx.lineTo(W, TOP_H);
-      ctx.lineTo(0, TOP_H);
-      ctx.closePath();
-      ctx.fill();
-
-      const treeTier = root.NoelSVGs.getTreeTier(stats.totalContributions);
-      const treeH = Math.round(34 * (0.92 + treeTier.tier * 0.14));
       const scene = settings.dioramaScene || 'full';
 
-      if (scene === 'cabin') {
-        drawCabinProp(ctx, 16, TOP_H - 52, isLightMode);
-        drawTreeProp(ctx, 74, TOP_H - treeH - 3, treeTier.tier);
-        drawGiftPileProp(ctx, W - 64, TOP_H - 28);
-      } else if (scene === 'rudolph') {
-        drawRudolphProp(ctx, 14, TOP_H - 51);
-        drawTreeProp(ctx, 68, TOP_H - treeH - 3, treeTier.tier);
-        drawGiftPileProp(ctx, W - 64, TOP_H - 28);
-      } else if (scene === 'classic') {
-        drawSnowmanProp(ctx, 16, TOP_H - 48);
-        drawTreeProp(ctx, 62, TOP_H - treeH - 3, treeTier.tier);
-        drawGiftPileProp(ctx, W - 64, TOP_H - 28);
+      if (isTet) {
+        const backCol = isLightMode
+          ? (preset.id === 'dao-xuan' ? 'rgba(254, 205, 211, 0.72)' : preset.id === 'hoi-an' ? 'rgba(167, 243, 208, 0.72)' : 'rgba(253, 230, 138, 0.72)')
+          : (preset.id === 'dao-xuan' ? 'rgba(76, 17, 33, 0.7)' : preset.id === 'hoi-an' ? 'rgba(15, 54, 45, 0.7)' : 'rgba(74, 27, 16, 0.7)');
+        const frontCol = isLightMode
+          ? (preset.id === 'dao-xuan' ? '#fff1f2' : '#fffbeb')
+          : (preset.id === 'dao-xuan' ? '#2c0b14' : preset.id === 'hoi-an' ? '#1c110f' : '#2a1009');
+
+        ctx.fillStyle = backCol;
+        ctx.beginPath();
+        ctx.moveTo(0, TOP_H - 14);
+        ctx.quadraticCurveTo(W * 0.22, TOP_H - 26, W * 0.45, TOP_H - 15);
+        ctx.quadraticCurveTo(W * 0.72, TOP_H - 7, W, TOP_H - 19);
+        ctx.lineTo(W, TOP_H); ctx.lineTo(0, TOP_H); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = frontCol;
+        ctx.beginPath();
+        ctx.moveTo(0, TOP_H - 10);
+        ctx.quadraticCurveTo(W * 0.26, TOP_H - 20, W * 0.54, TOP_H - 11);
+        ctx.quadraticCurveTo(W * 0.8, TOP_H - 5, W, TOP_H - 14);
+        ctx.lineTo(W, TOP_H); ctx.lineTo(0, TOP_H); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = isLightMode ? 'rgba(217, 119, 6, 0.42)' : 'rgba(253, 224, 71, 0.48)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, TOP_H - 10);
+        ctx.quadraticCurveTo(W * 0.26, TOP_H - 20, W * 0.54, TOP_H - 11);
+        ctx.quadraticCurveTo(W * 0.8, TOP_H - 5, W, TOP_H - 14);
+        ctx.stroke();
+
+        const treeTier = root.TetSVGs.getTreeTier(stats.totalContributions);
+        const treeH = Math.round(52 * (0.72 + treeTier.tier * 0.1));
+
+        if (scene === 'lion' || scene === 'rudolph') {
+          drawLionProp(ctx, 16, TOP_H - 49);
+          drawTetTreeProp(ctx, 68, TOP_H - treeH + 2, treeTier.tier, preset.treeKind);
+          drawLixiPileProp(ctx, W - 64, TOP_H - 33);
+        } else if (scene === 'tea' || scene === 'cabin') {
+          drawTetTreeProp(ctx, 20, TOP_H - treeH + 2, treeTier.tier, preset.treeKind);
+          drawTeaProp(ctx, W - 122, TOP_H - 46, isLightMode);
+          drawLixiPileProp(ctx, W - 62, TOP_H - 33);
+        } else if (scene === 'minimal' || scene === 'classic') {
+          drawTetTreeProp(ctx, 20, TOP_H - treeH + 2, treeTier.tier, preset.treeKind);
+          drawLixiPileProp(ctx, W - 62, TOP_H - 33);
+        } else {
+          drawLionProp(ctx, 16, TOP_H - 49);
+          drawTetTreeProp(ctx, 68, TOP_H - treeH + 2, treeTier.tier, preset.treeKind);
+          drawTeaProp(ctx, W - 122, TOP_H - 46, isLightMode);
+          drawLixiPileProp(ctx, W - 62, TOP_H - 33);
+        }
       } else {
-        drawSnowmanProp(ctx, 16, TOP_H - 48);
-        drawTreeProp(ctx, 62, TOP_H - treeH - 3, treeTier.tier);
-        drawRudolphProp(ctx, W - 174, TOP_H - 51);
-        drawCabinProp(ctx, W - 120, TOP_H - 52, isLightMode);
-        drawGiftPileProp(ctx, W - 62, TOP_H - 28);
+        ctx.fillStyle = isLightMode ? 'rgba(125, 211, 252, 0.34)' : 'rgba(186, 230, 253, 0.28)';
+        ctx.beginPath();
+        ctx.moveTo(0, TOP_H - 15);
+        ctx.quadraticCurveTo(W * 0.2, TOP_H - 28, W * 0.42, TOP_H - 16);
+        ctx.quadraticCurveTo(W * 0.7, TOP_H - 6, W, TOP_H - 20);
+        ctx.lineTo(W, TOP_H);
+        ctx.lineTo(0, TOP_H);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = isLightMode ? 'rgba(241, 245, 249, 0.96)' : 'rgba(241, 245, 249, 0.9)';
+        ctx.beginPath();
+        ctx.moveTo(0, TOP_H - 11);
+        ctx.quadraticCurveTo(W * 0.25, TOP_H - 22, W * 0.52, TOP_H - 12);
+        ctx.quadraticCurveTo(W * 0.78, TOP_H - 4, W, TOP_H - 15);
+        ctx.lineTo(W, TOP_H);
+        ctx.lineTo(0, TOP_H);
+        ctx.closePath();
+        ctx.fill();
+
+        const treeTier = root.NoelSVGs.getTreeTier(stats.totalContributions);
+        const treeH = Math.round(34 * (0.92 + treeTier.tier * 0.14));
+
+        if (scene === 'cabin') {
+          drawCabinProp(ctx, 16, TOP_H - 52, isLightMode);
+          drawTreeProp(ctx, 74, TOP_H - treeH - 3, treeTier.tier);
+          drawGiftPileProp(ctx, W - 64, TOP_H - 28);
+        } else if (scene === 'rudolph') {
+          drawRudolphProp(ctx, 14, TOP_H - 51);
+          drawTreeProp(ctx, 68, TOP_H - treeH - 3, treeTier.tier);
+          drawGiftPileProp(ctx, W - 64, TOP_H - 28);
+        } else if (scene === 'classic') {
+          drawSnowmanProp(ctx, 16, TOP_H - 48);
+          drawTreeProp(ctx, 62, TOP_H - treeH - 3, treeTier.tier);
+          drawGiftPileProp(ctx, W - 64, TOP_H - 28);
+        } else {
+          drawSnowmanProp(ctx, 16, TOP_H - 48);
+          drawTreeProp(ctx, 62, TOP_H - treeH - 3, treeTier.tier);
+          drawRudolphProp(ctx, W - 174, TOP_H - 51);
+          drawCabinProp(ctx, W - 120, TOP_H - 52, isLightMode);
+          drawGiftPileProp(ctx, W - 62, TOP_H - 28);
+        }
       }
     }
 
+    const editionLabel = isTet ? 'Made with CommitFX · Tết Edition' : 'Made with CommitFX · Noel Edition';
     if (!activity) {
       ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillStyle = settings.showDiorama ? '#475569' : textMuted;
-      const footerText = 'Made with CommitFX · Noel Edition';
-      const fw = ctx.measureText(footerText).width;
-      ctx.fillText(footerText, (W - fw) / 2, TOP_H - 6);
+      ctx.fillStyle = settings.showDiorama ? (isTet ? '#fde68a' : '#475569') : textMuted;
+      const fw = ctx.measureText(editionLabel).width;
+      ctx.fillText(editionLabel, (W - fw) / 2, TOP_H - 6);
     }
 
     ctx.restore();
 
     // Top card border
     roundRectPath(ctx, 0.5, 0.5, W - 1, TOP_H - 1, 16);
-    ctx.strokeStyle = isLightMode ? 'rgba(15, 23, 42, 0.14)' : 'rgba(148, 163, 184, 0.28)';
+    ctx.strokeStyle = isLightMode ? 'rgba(15, 23, 42, 0.14)' : (isTet ? 'rgba(251, 191, 36, 0.26)' : 'rgba(148, 163, 184, 0.28)');
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // ==================== BOTTOM CARD: ACTIVITY OVERVIEW + AURORA RADAR ====================
+    // ==================== BOTTOM CARD: ACTIVITY OVERVIEW + PULSE RADAR ====================
     if (activity) {
-      drawActivityRadarPanel(ctx, 0, TOP_H + GAP_H, W, RADAR_H, activity, stats, preset, isLightMode);
+      drawActivityRadarPanel(ctx, 0, TOP_H + GAP_H, W, RADAR_H, activity, stats, preset, isLightMode, isTet);
 
-      // Gentle ambient snow drift over the lower radar card so both cards feel unified
       if (settings.snowDensity !== 'off') {
-        const snowRgb = isLightMode ? '92, 146, 214' : '244, 248, 255';
+        const lowerRgb = isTet
+          ? (isLightMode ? '217, 119, 6' : '254, 240, 138')
+          : (isLightMode ? '92, 146, 214' : '244, 248, 255');
         const lowerCount = settings.snowDensity === 'heavy' ? 42 : 16;
         for (let i = 0; i < lowerCount; i++) {
           const rx = Math.sin(i * 29.3 + 4.1) * 43758.5453;
@@ -1188,7 +1557,7 @@
           const fx = (rx - Math.floor(rx)) * (W - 24) + 12;
           const fy = TOP_H + GAP_H + 10 + (ry - Math.floor(ry)) * (RADAR_H - 20);
           const fr = 0.7 + (i % 3) * 0.45;
-          ctx.fillStyle = `rgba(${snowRgb}, ${(0.22 + (i % 4) * 0.08).toFixed(2)})`;
+          ctx.fillStyle = `rgba(${lowerRgb}, ${(0.22 + (i % 4) * 0.08).toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(fx, fy, fr, 0, Math.PI * 2);
           ctx.fill();
@@ -1197,13 +1566,13 @@
 
       ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
       ctx.fillStyle = textMuted;
-      const footerText = 'Made with CommitFX · Noel Edition';
-      const fw = ctx.measureText(footerText).width;
-      ctx.fillText(footerText, (W - fw) / 2, H - 7);
+      const fw = ctx.measureText(editionLabel).width;
+      ctx.fillText(editionLabel, (W - fw) / 2, H - 7);
     }
 
     const safeUser = stats.username.replace(/[^a-zA-Z0-9_-]/g, '') || 'github';
-    const filename = `commitfx-${safeUser}-${stats.year}.png`;
+    const themeSlug = isTet ? 'tet-' : '';
+    const filename = `commitfx-${themeSlug}${safeUser}-${stats.year}.png`;
 
     return new Promise((resolve) => {
       canvas.toBlob((blob) => {
