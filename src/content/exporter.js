@@ -521,7 +521,12 @@
       }
     }
 
-    // Draw every cell
+    // Draw every cell (plus subtle golden streak ring on longest streak days)
+    const streakSet =
+      settings.showStreakGlow && stats.longestStreakDates && stats.longestStreakDates.length >= 3
+        ? new Set(stats.longestStreakDates)
+        : null;
+
     for (let c = 0; c < numCols; c++) {
       const col = matrix[c] || [];
       for (let r = 0; r < 7; r++) {
@@ -531,6 +536,17 @@
         const cy = startY + r * (cellSize + gap);
         const isXmas = item.date.endsWith('-12-24') || item.date.endsWith('-12-25');
         drawCellArtwork(ctx, cx, cy, cellSize, preset.id, item.level, isXmas, palette);
+
+        if (streakSet && streakSet.has(item.date)) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(253, 224, 71, 0.75)';
+          ctx.shadowBlur = 5;
+          roundRectPath(ctx, cx + 0.5, cy + 0.5, cellSize - 1, cellSize - 1, 2.5);
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
     }
 
