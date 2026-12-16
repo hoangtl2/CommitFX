@@ -16,3 +16,7 @@ Thumbs.db
 # Logs & temp
 *.log
 tmp/
+
+# Remotion showcase build dependencies & raw rendered videos
+showcase-video/node_modules/
+showcase-video/out/
