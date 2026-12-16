@@ -19,15 +19,11 @@ A lightweight, zero-dependency WebExtension that transforms your GitHub **Contri
 
 ### Tết Edition — 3 Presets (`Sơn Son Hoàng Kim` · `Vườn Đào Nắng Xuân` · `Đêm Hội Phố Cổ`)
 
-<div align="center">
-  <img src="docs/media/tet-showcase.webp" alt="CommitFX Tết Edition — 3 Presets Showcase" width="100%" />
-</div>
+https://github.com/user-attachments/assets/06fd8316-a31c-4a31-b15b-4704ff856e46
 
 ### Noel Edition — 3 Presets (`Evergreen & 3D Gift` · `Nordic Frost` · `Snow Village Windows`)
 
-<div align="center">
-  <img src="docs/media/noel-showcase.webp" alt="CommitFX Noel Edition — 3 Presets Showcase" width="100%" />
-</div>
+https://github.com/user-attachments/assets/d9c4f3c3-bf19-4901-af85-4cda4f803b12
 
 ---
 
