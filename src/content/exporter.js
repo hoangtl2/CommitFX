@@ -962,18 +962,52 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // 15-degree compass ticks
-    for (let deg = 0; deg < 360; deg += 15) {
-      if (deg % 90 === 0) continue;
-      const rad = (deg * Math.PI) / 180;
-      const isMajor = deg % 45 === 0;
-      const innerR = R - (isMajor ? 5 : 2.6);
-      ctx.strokeStyle = isMajor ? rTok.axis : rTok.ring;
-      ctx.lineWidth = isMajor ? 1.15 : 0.85;
-      ctx.beginPath();
-      ctx.moveTo(rcx + Math.cos(rad) * innerR, rcy + Math.sin(rad) * innerR);
-      ctx.lineTo(rcx + Math.cos(rad) * R, rcy + Math.sin(rad) * R);
-      ctx.stroke();
+    // Outer ring ticks: Ngọc Lũ sawtooth + 8 Chim Lạc birds (Tet) vs 15-degree compass ticks (Noel)
+    if (isTet) {
+      ctx.strokeStyle = rTok.ring;
+      ctx.lineWidth = 0.95;
+      for (let i = 0; i < 36; i++) {
+        const a1 = (i * 10 * Math.PI) / 180;
+        const aMid = ((i * 10 + 5) * Math.PI) / 180;
+        const a2 = ((i * 10 + 10) * Math.PI) / 180;
+        ctx.beginPath();
+        ctx.moveTo(rcx + Math.cos(a1) * (R - 5), rcy + Math.sin(a1) * (R - 5));
+        ctx.lineTo(rcx + Math.cos(aMid) * (R + 1.5), rcy + Math.sin(aMid) * (R + 1.5));
+        ctx.lineTo(rcx + Math.cos(a2) * (R - 5), rcy + Math.sin(a2) * (R - 5));
+        ctx.stroke();
+      }
+      // 8 Stylized Đông Sơn Chim Lạc along mid-ring
+      ctx.fillStyle = rTok.bright;
+      ctx.globalAlpha = 0.48;
+      for (let i = 0; i < 8; i++) {
+        const deg = i * 45 + 22.5;
+        const rad = (deg * Math.PI) / 180;
+        const bx = rcx + Math.cos(rad) * (R * 0.67);
+        const by = rcy + Math.sin(rad) * (R * 0.67);
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(rad + Math.PI / 2);
+        ctx.beginPath();
+        ctx.moveTo(-5.5, 0); ctx.lineTo(-1.8, -1.1); ctx.lineTo(0.9, -3.8);
+        ctx.lineTo(2, -1); ctx.lineTo(6, 0); ctx.lineTo(2, 1);
+        ctx.lineTo(0.4, 3); ctx.lineTo(-1.4, 1); ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    } else {
+      for (let deg = 0; deg < 360; deg += 15) {
+        if (deg % 90 === 0) continue;
+        const rad = (deg * Math.PI) / 180;
+        const isMajor = deg % 45 === 0;
+        const innerR = R - (isMajor ? 5 : 2.6);
+        ctx.strokeStyle = isMajor ? rTok.axis : rTok.ring;
+        ctx.lineWidth = isMajor ? 1.15 : 0.85;
+        ctx.beginPath();
+        ctx.moveTo(rcx + Math.cos(rad) * innerR, rcy + Math.sin(rad) * innerR);
+        ctx.lineTo(rcx + Math.cos(rad) * R, rcy + Math.sin(rad) * R);
+        ctx.stroke();
+      }
     }
 
     // 2-Layer Sweeping Aurora Radar Beam (frozen at a dramatic upper-right angle!)
@@ -1438,8 +1472,9 @@
 
       if (isTet) {
         const pColors = preset.petalColors || ['#fde047', '#fbbf24', '#fef08a'];
-        const petalCount = isHeavy ? 54 : 22;
+        const petalCount = isHeavy ? 84 : 32;
         const moteCount = isHeavy ? 52 : 20;
+        const floatCount = isHeavy ? 28 : 12;
 
         for (let i = 0; i < moteCount; i++) {
           const mx = rand(i * 3.1 + 11) * (W - 20) + 10;
@@ -1450,17 +1485,51 @@
           ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
         }
 
+        // Upward Sky Lanterns & Mini Red Lì Xì Envelopes
+        for (let i = 0; i < floatCount; i++) {
+          const fx = rand(i * 5.9 + 301) * (W - 40) + 20;
+          const fy = rand(i * 7.1 + 312) * (TOP_H - 44) + 18;
+          const fs = 4.6 + rand(i * 3.3 + 323) * 3.2;
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.globalAlpha = 0.55 + rand(i * 2.1 + 334) * 0.35;
+          if (i % 2 === 0) {
+            ctx.fillStyle = '#f97316';
+            ctx.fillRect(-fs * 0.5, -fs * 0.65, fs, fs * 1.3);
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.arc(0, fs * 0.2, fs * 0.28, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.rotate((rand(i * 4.7 + 345) - 0.5) * 0.35);
+            ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 0.7;
+            ctx.fillRect(-fs * 0.5, -fs * 0.7, fs, fs * 1.4);
+            ctx.strokeRect(-fs * 0.5, -fs * 0.7, fs, fs * 1.4);
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.arc(0, -fs * 0.05, fs * 0.2, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 4x Dense 5-petal blossoms & tumbling petals
         for (let i = 0; i < petalCount; i++) {
           const px = rand(i * 4.3 + 111) * (W - 24) + 12;
           const py = rand(i * 6.1 + 122) * (TOP_H - 34) + 14;
-          const pr = 2.0 + rand(i * 8.9 + 133) * 1.9;
+          const pr = 2.0 + rand(i * 8.9 + 133) * 2.0;
           const rot = rand(i * 2.7 + 144) * Math.PI * 2;
           ctx.save();
           ctx.translate(px, py);
           ctx.rotate(rot);
-          ctx.globalAlpha = 0.65 + rand(i * 3.7 + 155) * 0.3;
+          ctx.globalAlpha = 0.55 + rand(i * 3.7 + 155) * 0.38;
           ctx.fillStyle = pColors[i % pColors.length];
-          ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.25, pr * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+          if (i % 2 === 0) {
+            for (let k = 0; k < 5; k++) {
+              const a = (k * Math.PI * 2) / 5;
+              ctx.beginPath();
+              ctx.arc(Math.cos(a) * pr * 0.52, Math.sin(a) * pr * 0.52, pr * 0.45, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            ctx.beginPath(); ctx.ellipse(0, 0, pr * 1.25, pr * 0.72, 0, 0, Math.PI * 2); ctx.fill();
+          }
           ctx.restore();
         }
         ctx.globalAlpha = 1;
