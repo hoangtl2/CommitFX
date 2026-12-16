@@ -11,6 +11,8 @@
     showLights: true,
     showAurora: true,
     showDiorama: true,
+    showSnowDusting: true,
+    showStreakGlow: true,
     showClickBurst: true,
     paused: false
   });

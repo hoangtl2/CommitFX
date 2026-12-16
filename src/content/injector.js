@@ -6,9 +6,11 @@
   let externalBar = null;
   let snowEngine = null;
   let cellClickHandler = null;
+  let cellHoverHandler = null;
   let observer = null;
   let mountTimer = null;
   let statsToastTimer = null;
+  const dustTimers = new Set();
 
   function detectLightMode() {
     const html = document.documentElement;
@@ -60,6 +62,8 @@
 
   function teardown() {
     clearTimeout(statsToastTimer);
+    dustTimers.forEach((id) => clearTimeout(id));
+    dustTimers.clear();
     if (snowEngine) {
       snowEngine.destroy();
       snowEngine = null;
@@ -74,12 +78,16 @@
         activeStage.removeEventListener('click', cellClickHandler);
         cellClickHandler = null;
       }
+      if (cellHoverHandler) {
+        activeStage.removeEventListener('mouseover', cellHoverHandler);
+        cellHoverHandler = null;
+      }
       activeStage.querySelectorAll('.cfx-injected').forEach((node) => node.remove());
-      activeStage.querySelectorAll('.cfx-shimmer').forEach((cell) => {
-        cell.classList.remove('cfx-shimmer');
+      activeStage.querySelectorAll('.cfx-shimmer, .cfx-dusted').forEach((cell) => {
+        cell.classList.remove('cfx-shimmer', 'cfx-dusted');
         cell.style.removeProperty('--cfx-shimmer-delay');
       });
-      activeStage.classList.remove('cfx-stage', 'cfx-paused', 'cfx-no-lights', 'cfx-no-diorama');
+      activeStage.classList.remove('cfx-stage', 'cfx-paused', 'cfx-no-lights', 'cfx-no-diorama', 'cfx-snow-dusting');
       clearCssVars(activeStage);
       activeStage = null;
     }
@@ -229,6 +237,7 @@
     stage.classList.toggle('cfx-paused', Boolean(settings.paused));
     stage.classList.toggle('cfx-no-lights', !settings.showLights);
     stage.classList.toggle('cfx-no-diorama', !settings.showDiorama);
+    stage.classList.toggle('cfx-snow-dusting', Boolean(settings.showSnowDusting));
     applyThemeVars(stage, preset, isLightMode);
 
     // 0. Animated 2-ribbon Aurora Borealis glow behind graph (toggleable)
@@ -393,6 +402,33 @@
         );
       };
       stage.addEventListener('click', cellClickHandler);
+    }
+
+    // 7. Interactive snow dusting when brushing over Lv3/Lv4 cells
+    if (!cellHoverHandler) {
+      cellHoverHandler = (event) => {
+        if (!settings.showSnowDusting || !snowEngine) return;
+        const cell = event.target.closest('td.ContributionCalendar-day');
+        if (!cell || cell.classList.contains('cfx-dusted')) return;
+        const level = Number(cell.getAttribute('data-level') || '0');
+        if (level < 3) return;
+
+        cell.classList.add('cfx-dusted');
+        const sRect = stage.getBoundingClientRect();
+        const cRect = cell.getBoundingClientRect();
+        snowEngine.spawnDust(
+          cRect.left - sRect.left + cRect.width / 2,
+          cRect.top - sRect.top + 1.5,
+          level >= 4 ? 12 : 8
+        );
+
+        const tid = setTimeout(() => {
+          dustTimers.delete(tid);
+          cell.classList.remove('cfx-dusted');
+        }, 9000);
+        dustTimers.add(tid);
+      };
+      stage.addEventListener('mouseover', cellHoverHandler, { passive: true });
     }
   }
 

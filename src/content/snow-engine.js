@@ -162,9 +162,31 @@
           y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 0.9,
+          gravity: 0.06,
+          decay: 0.024,
           life: 1,
           r: Math.random() * 1.9 + 1.15,
           color: palette[i % palette.length]
+        });
+      }
+      this._syncLoop();
+    }
+
+    spawnDust(x, y, count = 10) {
+      const snowColor = this.isLightMode ? '#7dd3fc' : '#f8fafc';
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI * (0.15 + Math.random() * 0.7);
+        const speed = Math.random() * 1.35 + 0.45;
+        this.bursts.push({
+          x: x + (Math.random() - 0.5) * 8,
+          y: y + (Math.random() - 0.5) * 2,
+          vx: Math.cos(angle) * speed + this.windX * 0.5,
+          vy: Math.sin(angle) * speed - 0.25,
+          gravity: 0.032,
+          decay: 0.03,
+          life: 0.95,
+          r: Math.random() * 0.95 + 0.65,
+          color: i % 3 === 0 ? '#e0f2fe' : snowColor
         });
       }
       this._syncLoop();
@@ -290,8 +312,8 @@
         const b = this.bursts[i];
         b.x += b.vx;
         b.y += b.vy;
-        b.vy += 0.06;
-        b.life -= 0.024;
+        b.vy += b.gravity || 0.06;
+        b.life -= b.decay || 0.024;
         if (b.life <= 0) {
           this.bursts.splice(i, 1);
           continue;

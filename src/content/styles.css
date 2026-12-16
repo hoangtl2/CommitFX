@@ -219,6 +219,15 @@
   outline: none !important;
 }
 
+/* Interactive Snow Dusting: soft white snow cap settles on Lv3/Lv4 cells until brushed by pointer */
+.cfx-stage.cfx-snow-dusting td.ContributionCalendar-day[data-level="3"]:not(.cfx-dusted) {
+  box-shadow: inset 0 2.5px 0 rgba(248, 250, 252, 0.9), 0 0 9px var(--cfx-glow-3) !important;
+}
+
+.cfx-stage.cfx-snow-dusting td.ContributionCalendar-day[data-level="4"]:not(.cfx-dusted) {
+  box-shadow: inset 0 2.5px 0 rgba(248, 250, 252, 0.94), 0 0 11px var(--cfx-glow-4) !important;
+}
+
 @keyframes cfxCellShimmer {
   0%, 100% {
     filter: brightness(1);
