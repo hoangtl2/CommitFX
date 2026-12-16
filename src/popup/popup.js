@@ -29,9 +29,12 @@
   const btnExport = document.getElementById('btnExport');
   const exportLabel = document.getElementById('exportLabel');
   const exportStatus = document.getElementById('exportStatus');
+  const footerActions = document.getElementById('footerActions');
   const btnSleigh = document.getElementById('btnSleigh');
   const specialActionIcon = document.getElementById('specialActionIcon');
   const specialActionLabel = document.getElementById('specialActionLabel');
+  const btnDragon = document.getElementById('btnDragon');
+  const dragonActionIcon = document.getElementById('dragonActionIcon');
   const btnPause = document.getElementById('btnPause');
   const pauseLabel = document.getElementById('pauseLabel');
 
@@ -51,6 +54,11 @@
   const ICON_FIREWORKS = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none">' +
     '<path d="M8 1.8V4.6M8 11.4V14.2M1.8 8H4.6M11.4 8H14.2M3.6 3.6L5.5 5.5M10.5 10.5L12.4 12.4M12.4 3.6L10.5 5.5M5.5 10.5L3.6 12.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>' +
     '<circle cx="8" cy="8" r="1.5" fill="currentColor"/>' +
+    '</svg>';
+
+  const ICON_DRAGON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none">' +
+    '<path d="M2 10.5C4 7.2 6.5 11.5 9 8C10.8 5.5 12.5 5 14 6.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<circle cx="13.6" cy="4.2" r="1.3" fill="currentColor"/>' +
     '</svg>';
 
   const SCENE_OPTIONS = {
@@ -123,14 +131,14 @@
     previewParticles = Array.from({ length: count }, (_, idx) => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: isTet ? (Math.random() * 1.4 + 1.2) : (Math.random() * 1.45 + 0.6),
-      speed: Math.random() * 0.55 + 0.26,
+      r: isTet ? (Math.random() * 1.4 + 1.4) : (Math.random() * 1.45 + 0.6),
+      speed: Math.random() * 0.45 + 0.22,
       alpha: Math.random() * 0.48 + 0.36,
       phase: Math.random() * Math.PI * 2,
       rot: Math.random() * Math.PI * 2,
       rotSpeed: (Math.random() - 0.5) * 0.05,
       color: colors[idx % colors.length],
-      isMote: isTet && idx % 3 === 0
+      isLantern: isTet && idx % 5 === 0
     }));
   }
 
@@ -143,29 +151,40 @@
       const isTet = isTetActive();
       for (const f of previewParticles) {
         f.phase += 0.032;
-        if (f.isMote) {
-          f.y -= f.speed * 0.45;
+        if (f.isLantern) {
+          // Upward-floating miniature Sky Lantern (Thiên Đăng)
+          f.y -= f.speed * 0.65;
           f.x += Math.sin(f.phase) * 0.22;
-          if (f.y < -2) { f.y = h + 2; f.x = Math.random() * w; }
+          if (f.y < -8) { f.y = h + 6; f.x = Math.random() * w; }
+          pCtx.save();
+          pCtx.globalAlpha = f.alpha;
+          pCtx.fillStyle = '#f97316';
           pCtx.beginPath();
-          pCtx.arc(f.x, f.y, 0.9, 0, Math.PI * 2);
-          pCtx.fillStyle = `rgba(254, 240, 138, ${f.alpha})`;
+          pCtx.roundRect ? pCtx.roundRect(f.x - 2.6, f.y - 3.2, 5.2, 6.4, 1.5) : pCtx.rect(f.x - 2.6, f.y - 3.2, 5.2, 6.4);
           pCtx.fill();
+          pCtx.fillStyle = '#fef08a';
+          pCtx.beginPath();
+          pCtx.arc(f.x, f.y + 0.8, 1.4, 0, Math.PI * 2);
+          pCtx.fill();
+          pCtx.restore();
         } else if (isTet) {
-          f.y += f.speed;
-          f.x += Math.sin(f.phase) * 0.34 + 0.16;
+          // Diagonal wind-swept 5-petal blossom
+          f.x += f.speed * 0.85;
+          f.y += f.speed * 0.5;
           f.rot += f.rotSpeed;
-          if (f.y > h) { f.y = -3; f.x = Math.random() * w; }
-          if (f.x > w) f.x = 0;
+          if (f.x > w + 4) f.x = -4;
+          if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
           pCtx.save();
           pCtx.translate(f.x, f.y);
           pCtx.rotate(f.rot);
-          pCtx.scale(1, 0.5 + 0.5 * Math.abs(Math.cos(f.phase)));
           pCtx.globalAlpha = f.alpha;
           pCtx.fillStyle = f.color;
-          pCtx.beginPath();
-          pCtx.ellipse(0, 0, f.r * 1.2, f.r * 0.72, 0, 0, Math.PI * 2);
-          pCtx.fill();
+          for (let k = 0; k < 5; k++) {
+            const a = (k * Math.PI * 2) / 5;
+            pCtx.beginPath();
+            pCtx.arc(Math.cos(a) * f.r * 0.52, Math.sin(a) * f.r * 0.52, f.r * 0.44, 0, Math.PI * 2);
+            pCtx.fill();
+          }
           pCtx.restore();
         } else {
           f.y += f.speed;
@@ -211,7 +230,7 @@
     theme.svgs.setSvgContent(
       previewSnowbank,
       settings.showDiorama
-        ? (isTet ? theme.svgs.buildSnowbank(false, preset.id) : theme.svgs.buildSnowbank(false))
+        ? (isTet ? theme.svgs.buildBalustrade(false) : theme.svgs.buildSnowbank(false))
         : ''
     );
 
@@ -320,25 +339,28 @@
 
     document.body.classList.toggle('is-tet', isTet);
     appEl.classList.toggle('is-disabled', !settings.enabled);
-    themeBadge.textContent = isTet ? 'Tết v0.4' : 'Noel v0.4';
+    themeBadge.textContent = isTet ? 'Tết v0.5' : 'Noel v0.5';
     presetsHeading.textContent = isTet ? 'Tết Presets' : 'Noel Presets';
-    densityHeading.textContent = isTet ? 'Blossoms & Gold' : 'Snowfall';
+    densityHeading.textContent = isTet ? 'Sky Lanterns & Blossoms' : 'Snowfall';
     dioramaHeading.textContent = isTet ? 'Tết Diorama' : 'Winter Diorama';
 
-    labelAurora.textContent = isTet ? 'Giao Thừa sky glow' : 'Night sky aurora';
-    labelLights.textContent = isTet ? 'Swaying silk lanterns' : 'Roofline fairy lights & snow';
-    labelDiorama.textContent = isTet ? 'Cloud ground, Lion & evolving tree' : 'Snowbank, characters & evolving tree';
+    labelAurora.textContent = isTet ? 'Đông Sơn 12-ray sunburst' : 'Night sky aurora';
+    labelLights.textContent = isTet ? 'Corner branches, scrolls & firecracker' : 'Roofline fairy lights & snow';
+    labelDiorama.textContent = isTet ? 'Balustrade, Lion+Drum & lush bonsai' : 'Snowbank, characters & evolving tree';
     labelDusting.textContent = isTet ? 'Hover blossom pollen (Lv3–4)' : 'Hover snow dusting (Lv3–4)';
-    labelRadar.textContent = isTet ? 'Hoa Đăng Pulse Radar (Activity)' : 'Aurora Pulse Radar (Activity)';
+    labelRadar.textContent = isTet ? 'Đông Sơn Bronze Drum Radar' : 'Aurora Pulse Radar (Activity)';
     labelBurst.textContent = isTet ? 'Click firework bursts' : 'Click particle bursts';
 
     if (!btnExport.disabled) {
       exportLabel.textContent = isTet ? 'Export Tết Snapshot (PNG 2x)' : 'Export Noel Snapshot (PNG 2x)';
     }
 
-    specialActionLabel.textContent = isTet ? 'Fireworks' : 'Summon Sleigh';
+    footerActions.classList.toggle('is-tet-grid', isTet);
+    btnDragon.classList.toggle('is-hidden', !isTet);
+    specialActionLabel.textContent = isTet ? 'Firecrackers' : 'Summon Sleigh';
     if (theme && theme.svgs) {
       theme.svgs.setSvgContent(specialActionIcon, isTet ? ICON_FIREWORKS : ICON_SLEIGH);
+      theme.svgs.setSvgContent(dragonActionIcon, ICON_DRAGON);
     }
 
     toggleEnabled.checked = Boolean(settings.enabled);
@@ -438,8 +460,12 @@
 
   btnSleigh.addEventListener('click', () => {
     sendToActiveTab({
-      type: isTetActive() ? 'COMMITFX_TRIGGER_FIREWORKS' : 'COMMITFX_TRIGGER_SLEIGH'
+      type: isTetActive() ? 'COMMITFX_TRIGGER_FIRECRACKER' : 'COMMITFX_TRIGGER_SLEIGH'
     });
+  });
+
+  btnDragon.addEventListener('click', () => {
+    sendToActiveTab({ type: 'COMMITFX_TRIGGER_DRAGON' });
   });
 
   btnExport.addEventListener('click', async () => {
