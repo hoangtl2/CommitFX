@@ -1,29 +1,79 @@
 <div align="center">
-  <img src="assets/icons/icon.svg" alt="CommitFX" width="76" height="76" />
+  <img src="assets/icons/icon.svg" alt="CommitFX" width="80" height="80" />
   <h1>CommitFX</h1>
-  <p><strong>Seasonal dioramas, crafted commit cells, and an Aurora Pulse Radar for GitHub.</strong></p>
+  <p><strong>Living seasonal dioramas, crafted commit cells, and animated Activity Overview Radars for GitHub.</strong></p>
   <p>
-    <img src="https://img.shields.io/badge/version-0.3.0-14b8a6?style=flat-square" alt="Version 0.3.0" />
+    <img src="https://img.shields.io/badge/version-0.6.0-dc2626?style=flat-square" alt="Version 0.6.0" />
+    <img src="https://img.shields.io/badge/editions-Noel%20%26%20T%E1%BA%BFt-f59e0b?style=flat-square" alt="Noel & Tết Editions" />
     <img src="https://img.shields.io/badge/manifest-V3-38bdf8?style=flat-square" alt="Manifest V3" />
-    <img src="https://img.shields.io/badge/browser-Firefox%20%7C%20Chrome%20%7C%20Edge-f59e0b?style=flat-square" alt="Browsers" />
+    <img src="https://img.shields.io/badge/browser-Firefox%20%7C%20Chrome%20%7C%20Edge-10b981?style=flat-square" alt="Browsers" />
     <img src="https://img.shields.io/badge/license-MIT-94a3b8?style=flat-square" alt="MIT License" />
   </p>
 </div>
 
 ---
 
-A lightweight, zero-dependency WebExtension that transforms your GitHub Contribution Graph and Activity Overview into a living winter diorama — preserving native tooltips, Dark/Light themes, and `prefers-reduced-motion`.
+A lightweight, zero-dependency WebExtension that transforms your GitHub **Contribution Graph** and **Activity Overview** into a vibrant seasonal diorama — while keeping native GitHub tooltips intact, supporting both **Dark & Light Mode**, respecting `prefers-reduced-motion`, and running 100% locally with zero API keys or tracking.
 
-## Features (Noel Edition)
+## Live Preview
 
-- **3 Harmonious Presets:** *Evergreen & 3D Gift*, *Nordic Frost*, and *Snow Village Windows* — smooth luminous `Lv0–Lv4` ramps with a golden star highlight on Dec 24–25.
+### Tết Edition — 3 Presets (`Sơn Son Hoàng Kim` · `Vườn Đào Nắng Xuân` · `Đêm Hội Phố Cổ`)
+
+<div align="center">
+  <img src="docs/media/tet-showcase.webp" alt="CommitFX Tết Edition — 3 Presets Showcase" width="100%" />
+</div>
+
+### Noel Edition — 3 Presets (`Evergreen & 3D Gift` · `Nordic Frost` · `Snow Village Windows`)
+
+<div align="center">
+  <img src="docs/media/noel-showcase.webp" alt="CommitFX Noel Edition — 3 Presets Showcase" width="100%" />
+</div>
+
+---
+
+## Season Packs & Features
+
+### Tết Edition (`v0.6.0` · Đại Hội Khai Xuân & Trống Đồng Ngọc Lũ)
+
+| Preset | Mood & Palette | Signature `Lv.4` Cell | Bonsai Tree |
+| :--- | :--- | :--- | :--- |
+| **Sơn Son Hoàng Kim** | Lacquer crimson, imperial gold & glowing orange-yellow ramp | 3D Gold-Rimmed Bao Lì Xì | Bát Tràng **Mai Vàng** |
+| **Vườn Đào Nắng Xuân** | Luminous spring rosewood & radiant blush-pink ramp | 5-Petal **Hoa Đào** Blossom | Bát Tràng **Đào Xuân** |
+| **Đêm Hội Phố Cổ** | Emerald Hoài River night fading to warm crimson lantern glow | **Hội An Silk Lantern** | Bát Tràng **Quất Trĩu Quả** |
+
+- **Radiant Commit Cells & Lunar New Year Highlights:** Luminous `Lv0–Lv4` jewel-tone ramps with custom SVG artwork and a gleaming **Gold Coin (`Đồng Tiền Vàng`)** on Lunar New Year Mùng 1–3 Tết (2020–2030), plus warm *Giấy Điệp* parchment styling in Light Mode.
+- **4x Festive Particle Engine & Interactive FX:**
+  - Dense 5-petal falling blossoms and tumbling petals, plus upward-drifting **Sky Lanterns (`Thiên Đăng`)** and glowing mini **Lì Xì** envelopes.
+  - **Clickable Top-Left `Tràng Pháo Đỏ`:** Ignite the 7-pair braided firecracker string to burst red paper confetti (`xác pháo`) and launch **Giao Thừa Fireworks** across the graph.
+  - **Fierce Muscular Golden Imperial Dragon (`Rồng Vàng`):** Summon a continuous 26-segment serpentine golden dragon with 4-talon claws, roaring fanged jaw, branched antler horns, and blazing crimson-gold mane chasing the flaming **Hỏa Châu** pearl.
+- **Storybook Vietnamese Diorama:**
+  - **5-Tier Bát Tràng Ceramic Pot Bonsai** (up to 42 blossoms & swaying Lì Xì envelopes) evolving with your yearly commits: `0–99` *Chồi Non* → `100–199` *Chớm Nụ* → `200–399` *Khai Xuân* → `400–599` *Xuân Sang* → `600+` *Đại Thụ Đón Lộc*.
+  - **Đầu Lân & Trống Hội Đỏ** (blinking eyes, fluttering embroidered ribbons, gilded festival drum), **Góc Trà Xuân & Bánh Chưng Xanh** with rising tea steam, and **Hũ Lì Xì & Thỏi Vàng** (click for your Yearly Recap & *Quẻ Bói Dev Đầu Năm*).
+  - **4-Corner Gold `Chữ Vạn` Filigree**, rotating 12-ray **Đông Sơn Sunburst** backdrop, lacquered **Hoành Phi** plaque, asymmetric corner blossom branches, and a gilded crimson **Balustrade**.
+- **Trống Đồng Ngọc Lũ Radar (Activity Overview):** Transforms GitHub's 4-axis chart into an animated bronze-drum compass featuring a 12-ray Sun Star hub, 36-tooth sawtooth rim, counter-rotating ring of 8 **Chim Lạc** sacred birds, a 76° gold-crimson comet sweep with trailing stardust, and 4-corner `Chữ Vạn` filigree.
+
+### Noel Edition (Winter Wonderland)
+
+| Preset | Mood & Palette | Signature `Lv.4` Cell |
+| :--- | :--- | :--- |
+| **Evergreen & 3D Gift** | Vibrant pine greens & emerald-teal aurora | 3D Emerald Gift Box |
+| **Nordic Frost** | Arctic glacier blues & crisp frost aurora | 6-Point Ice Crystal |
+| **Snow Village Windows** | Warm amber hearth & cozy twilight aurora | Glowing Cottage Window |
+
 - **Living Winter Diorama:**
-  - **5-Tier Evolving Christmas Tree** driven by your real yearly commits: `0–99` *Sapling* → `100–199` *Young* → `200–399` *Festive* → `400–599` *Radiant* → `600+` *Royal Pine*.
-  - **Nordic A-Frame Chalet** with live rising chimney smoke, **Rudolph Reindeer**, **Snowman**, **Reindeer Sleigh**, and 4 selectable diorama layouts (*Full*, *Cabin*, *Rudolph*, *Classic*).
-  - **3-Layer Snowfall, Starfield & 2-Ribbon Aurora** plus **Hover Snow Dusting** on `Lv3`/`Lv4` cells.
-  - **Holiday Recap Badge:** Click the gift pile to view your peak commit day, longest streak, and tree tier (parsed locally, zero API keys).
-- **Aurora Pulse Radar (Activity Overview):** Upgrades GitHub's 4-axis chart with polar rings, 15° compass ticks, a 2-layer rotating aurora sweep, traveling energy pulses, and star beacons.
-- **2x Retina PNG Snapshot:** One-click export from the popup capturing both the Contribution Diorama and the Activity Overview Radar (`commitfx-<username>-<year>.png`).
+  - **5-Tier Evolving Christmas Tree** (`0–99` *Sapling* → `100–199` *Young* → `200–399` *Festive* → `400–599` *Radiant* → `600+` *Royal Pine*) with golden star halo and twinkling ornaments.
+  - **Nordic A-Frame Chalet** with live rising chimney smoke, **Rudolph Reindeer** (blinking eye + glowing nose), **Snowman**, **Santa's Reindeer Sleigh** flyby, and 4 selectable layouts (*Full*, *Cabin*, *Rudolph*, *Classic*).
+  - **3-Layer Snowfall, Starfield & 2-Ribbon Aurora** plus hover snow dusting and golden star highlights on Dec 24–25.
+  - **Holiday Recap Badge:** Click the gift pile to see your peak commit day, longest streak, and tree tier.
+- **Arctic Compass Radar (Activity Overview):** Polar rings, 15° compass ticks, rotating 68° aurora scanner beam, expanding sonar ping, and glowing star vertices.
+
+### Built-In Extras
+
+- **Instant Season & Preset Switcher:** Toggle between **Noel** and **Tết**, switch presets, adjust particle density, toggle lights/aurora/diorama, or trigger Sleigh / Fireworks / Golden Dragon right from the popup or stage pill.
+- **2x Retina PNG Snapshot:** One-click export capturing both the Contribution Diorama and the Activity Overview Radar (`commitfx-<username>-<year>.png`).
+- **Privacy & Performance First:** 100% local DOM/Canvas rendering, zero external requests, zero `innerHTML` injection, and automatic pause when tabs are hidden.
+
+---
 
 ## Quick Install
 
@@ -41,12 +91,26 @@ A lightweight, zero-dependency WebExtension that transforms your GitHub Contribu
 ./scripts/package.sh   # outputs Firefox (.xpi) & Chrome (.zip) into dist/
 ```
 
+### Showcase Videos (Remotion)
+The 1080p 60fps showcase animations live in `showcase-video/`:
+```bash
+cd showcase-video
+npm install
+npm run dev                                                    # open Remotion Studio
+npx remotion render NoelShowcase out/commitfx-noel-presets.mp4 # render Noel 3-preset video
+npx remotion render TetShowcase out/commitfx-tet-presets.mp4   # render Tết 3-preset video
+```
+
+---
+
 ## Roadmap
 
-- **v0.4.0:** Animated 4s WebM/GIF clip exporter, GitHub Pages live demo, and automated GitHub Releases.
-- **v1.0.0:** Multi-season Theme Packs (*Lunar New Year*, *Sakura Spring*, *Cyberpunk Neon*, *Halloween*) + Auto-Season mode.
+- **v0.6.0 (Current):** Multi-season **Noel + Tết Edition** (*Sơn Son Hoàng Kim*, *Vườn Đào Nắng Xuân*, *Đêm Hội Phố Cổ*), muscular Golden Dragon, Bát Tràng bonsai, Trống Đồng Ngọc Lũ Radar, and Remotion showcase studio.
+- **v1.0.0:** Additional Season Packs (*Sakura Spring*, *Cyberpunk Neon*, *Halloween*), **Auto-Season** calendar mode, and automated GitHub Releases.
+
+---
 
 ## Contributing & License
 
-New Theme Packs and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/architecture.md](docs/architecture.md).
+New Theme Packs and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/architecture.md](docs/architecture.md).  
 Released under the [MIT License](LICENSE).
