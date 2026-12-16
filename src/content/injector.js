@@ -135,14 +135,14 @@
     const stats = root.StatsParser ? root.StatsParser.parseGraphStats(stage) : null;
     if (!stats) return;
 
-    const peakVal = stats.peakDay ? `${stats.peakDay.count} commits` : `${stats.level4Days} ngày Lv4`;
-    const peakSub = stats.peakDay ? stats.peakDay.dateLabel : `${stats.activeDays} ngày hoạt động`;
-    const streakVal = `${stats.longestStreak} ngày`;
-    const streakSub = `Tổng ${stats.totalContributions.toLocaleString()} commits`;
+    const peakVal = stats.peakDay ? `${stats.peakDay.count} commits` : `${stats.level4Days} Lv4 days`;
+    const peakSub = stats.peakDay ? stats.peakDay.dateLabel : `${stats.activeDays} active days`;
+    const streakVal = `${stats.longestStreak} days`;
+    const streakSub = `${stats.totalContributions.toLocaleString()} total commits`;
     const treeTier = root.NoelSVGs.getTreeTier(stats.totalContributions);
     const tierHint = treeTier.nextAt
-      ? `Cấp ${treeTier.tier}/5 · còn ${Math.max(0, treeTier.nextAt - stats.totalContributions)}`
-      : `Cấp 5/5 · Đỉnh cao`;
+      ? `Lv.${treeTier.tier}/5 · ${Math.max(0, treeTier.nextAt - stats.totalContributions)} to next`
+      : `Lv.5/5 · Max Tier`;
 
     const toast = document.createElement('div');
     toast.className = `cfx-stats-toast cfx-injected ${isLightMode ? 'cfx-light' : ''}`;
@@ -157,18 +157,18 @@
             <rect x="0.8" y="3" width="10.4" height="2.4" rx="0.8" fill="#2dd4bf"/>
             <rect x="5.2" y="3" width="1.6" height="8.2" fill="#fde68a"/>
           </svg>
-          <span>Tổng kết Noel · ${stats.year}</span>
+          <span>Holiday Recap · ${stats.year}</span>
         </div>
-        <button type="button" class="cfx-stats-close" aria-label="Đóng thẻ tổng kết">&times;</button>
+        <button type="button" class="cfx-stats-close" aria-label="Close holiday recap">&times;</button>
       </div>
       <div class="cfx-stats-grid">
         <div class="cfx-stat-box">
-          <div class="cfx-stat-label">Ngày đỉnh nhất</div>
+          <div class="cfx-stat-label">Peak Day</div>
           <div class="cfx-stat-value">${peakVal}</div>
           <div class="cfx-stat-sub">${peakSub}</div>
         </div>
         <div class="cfx-stat-box">
-          <div class="cfx-stat-label">Chuỗi dài nhất</div>
+          <div class="cfx-stat-label">Longest Streak</div>
           <div class="cfx-stat-value">${streakVal}</div>
           <div class="cfx-stat-sub">${streakSub}</div>
         </div>
@@ -214,12 +214,12 @@
     externalBar.classList.toggle('cfx-light', isLightMode);
     externalBar.innerHTML = `
       <div class="cfx-stage-controls" role="toolbar" aria-label="CommitFX quick controls">
-        <button type="button" class="cfx-ctrl-btn cfx-sleigh-trigger" title="Gọi xe tuần lộc bay ngang">
-          Tuần lộc
+        <button type="button" class="cfx-ctrl-btn cfx-sleigh-trigger" title="Summon reindeer sleigh flyby">
+          Sleigh
         </button>
         <span class="cfx-ctrl-sep" aria-hidden="true"></span>
         <button type="button" class="cfx-ctrl-btn cfx-pause-trigger" aria-pressed="${settings.paused ? 'true' : 'false'}">
-          ${settings.paused ? 'Tiếp tục' : 'Tạm dừng'}
+          ${settings.paused ? 'Resume' : 'Pause'}
         </button>
       </div>
     `;
@@ -335,14 +335,14 @@
       const stats = parsedStats || { totalContributions: 250 };
       const treeTier = svgs.getTreeTier(stats.totalContributions);
       const treeSvg = svgs.buildChristmasTree(treeTier.tier);
-      const treeTooltip = `CommitFX: ${treeTier.name} (Cấp ${treeTier.tier}/5 · ${stats.totalContributions.toLocaleString()} commits) — Click bật/tắt đèn`;
+      const treeTooltip = `CommitFX: ${treeTier.name} (Lv.${treeTier.tier}/5 · ${stats.totalContributions.toLocaleString()} commits) — Click to toggle lights`;
       const scene = settings.dioramaScene || 'full';
 
-      const snowmanHtml = `<button type="button" class="cfx-prop-btn cfx-snowman-btn" title="CommitFX: Click để người tuyết tung tuyết!" aria-label="Người tuyết tương tác">${svgs.SNOWMAN}</button>`;
+      const snowmanHtml = `<button type="button" class="cfx-prop-btn cfx-snowman-btn" title="CommitFX: Click Snowman for a snow burst!" aria-label="Interactive Snowman">${svgs.SNOWMAN}</button>`;
       const treeHtml = `<button type="button" class="cfx-prop-btn cfx-tree-btn ${treeWasOff ? 'cfx-lights-off' : ''}" title="${treeTooltip}" aria-label="${treeTier.name}">${treeSvg}</button>`;
-      const rudolphHtml = `<button type="button" class="cfx-prop-btn cfx-rudolph-btn" title="CommitFX: Tuần lộc Rudolph mũi đỏ — Click để nhảy vui!" aria-label="Tuần lộc Rudolph">${svgs.RUDOLPH}</button>`;
-      const cabinHtml = `<button type="button" class="cfx-prop-btn cfx-cabin-btn ${hearthWasOff ? 'cfx-hearth-off' : ''}" title="CommitFX: Ngôi nhà gỗ tuyết — Click để bật/tắt lò sưởi & khói ống khói!" aria-label="Ngôi nhà gỗ tuyết">${svgs.COZY_CABIN}</button>`;
-      const giftsHtml = `<button type="button" class="cfx-prop-btn cfx-gifts-btn" title="CommitFX: Click để mở Thẻ tổng kết Noel!" aria-label="Cụm hộp quà Noel - mở thẻ tổng kết">${svgs.GIFT_PILE}</button>`;
+      const rudolphHtml = `<button type="button" class="cfx-prop-btn cfx-rudolph-btn" title="CommitFX: Rudolph the Red-Nosed Reindeer — Click to hop!" aria-label="Rudolph Reindeer">${svgs.RUDOLPH}</button>`;
+      const cabinHtml = `<button type="button" class="cfx-prop-btn cfx-cabin-btn ${hearthWasOff ? 'cfx-hearth-off' : ''}" title="CommitFX: Nordic A-Frame Chalet — Click to toggle hearth light &amp; chimney smoke!" aria-label="Nordic A-Frame Chalet">${svgs.COZY_CABIN}</button>`;
+      const giftsHtml = `<button type="button" class="cfx-prop-btn cfx-gifts-btn" title="CommitFX: Click to open Holiday Recap!" aria-label="Holiday Gift Pile — open recap">${svgs.GIFT_PILE}</button>`;
 
       let leftProps = '';
       let rightProps = '';
@@ -600,7 +600,7 @@
         const stage = activeStage || findGraphStageElement();
         if (!stage || !root.Exporter) {
           if (typeof sendResponse === 'function') {
-            sendResponse({ ok: false, error: 'Hãy mở trang profile GitHub để chụp ảnh.' });
+            sendResponse({ ok: false, error: 'Open a GitHub profile page to export a snapshot.' });
           }
           return false;
         }

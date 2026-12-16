@@ -114,18 +114,18 @@
   function getTreeTier(totalContributions) {
     const n = Number(totalContributions) || 0;
     if (n >= 600) {
-      return { tier: 5, name: 'Cây thông Hoàng Gia', range: '600+', nextAt: null };
+      return { tier: 5, name: 'Royal Pine', range: '600+', nextAt: null };
     }
     if (n >= 400) {
-      return { tier: 4, name: 'Cây thông Lấp lánh', range: '400–599', nextAt: 600 };
+      return { tier: 4, name: 'Radiant Pine', range: '400–599', nextAt: 600 };
     }
     if (n >= 200) {
-      return { tier: 3, name: 'Cây thông Lễ hội', range: '200–399', nextAt: 400 };
+      return { tier: 3, name: 'Festive Pine', range: '200–399', nextAt: 400 };
     }
     if (n >= 100) {
-      return { tier: 2, name: 'Cây thông Non', range: '100–199', nextAt: 200 };
+      return { tier: 2, name: 'Young Pine', range: '100–199', nextAt: 200 };
     }
-    return { tier: 1, name: 'Cây thông Mầm', range: '0–99', nextAt: 100 };
+    return { tier: 1, name: 'Sapling Pine', range: '0–99', nextAt: 100 };
   }
 
   function buildChristmasTree(tier = 3) {

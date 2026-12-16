@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,14 +21,14 @@
         </div>
       </div>
 
-      <label class="switch" title="Bật / tắt CommitFX trên GitHub">
-        <input type="checkbox" id="toggleEnabled" aria-label="Bật CommitFX" />
+      <label class="switch" title="Toggle CommitFX on GitHub">
+        <input type="checkbox" id="toggleEnabled" aria-label="Enable CommitFX" />
         <span class="switch-track"></span>
       </label>
     </header>
 
     <!-- Live Mini Preview -->
-    <section class="preview-stage" id="previewStage" aria-label="Xem trước bảng contribution">
+    <section class="preview-stage" id="previewStage" aria-label="Contribution graph live preview">
       <div class="preview-roofline" id="previewRoofline"></div>
       <canvas class="preview-canvas" id="previewCanvas" aria-hidden="true"></canvas>
       <div class="preview-grid" id="previewGrid"></div>
@@ -39,60 +39,60 @@
     <section class="section">
       <div class="section-head">
         <h2 class="section-title">Noel Presets</h2>
-        <span class="section-meta" id="presetCount">3 kiểu</span>
+        <span class="section-meta" id="presetCount">3 themes</span>
       </div>
-      <div class="preset-list" id="presetList" role="radiogroup" aria-label="Chọn preset Noel"></div>
+      <div class="preset-list" id="presetList" role="radiogroup" aria-label="Select Noel preset"></div>
     </section>
 
     <!-- Snow Density -->
     <section class="section">
       <div class="section-head">
-        <h2 class="section-title">Tuyết rơi</h2>
+        <h2 class="section-title">Snowfall</h2>
       </div>
-      <div class="segmented" id="snowSegmented" role="radiogroup" aria-label="Mật độ tuyết rơi">
-        <button type="button" class="seg-btn" data-density="off" role="radio" aria-checked="false">Tắt</button>
-        <button type="button" class="seg-btn" data-density="light" role="radio" aria-checked="false">Nhẹ</button>
-        <button type="button" class="seg-btn" data-density="heavy" role="radio" aria-checked="true">Dày</button>
+      <div class="segmented" id="snowSegmented" role="radiogroup" aria-label="Snowfall density">
+        <button type="button" class="seg-btn" data-density="off" role="radio" aria-checked="false">Off</button>
+        <button type="button" class="seg-btn" data-density="light" role="radio" aria-checked="false">Light</button>
+        <button type="button" class="seg-btn" data-density="heavy" role="radio" aria-checked="true">Heavy</button>
       </div>
     </section>
 
     <!-- Diorama Scene -->
     <section class="section">
       <div class="section-head">
-        <h2 class="section-title">Tiểu cảnh đáy</h2>
+        <h2 class="section-title">Winter Diorama</h2>
       </div>
-      <div class="segmented segmented-4" id="sceneSegmented" role="radiogroup" aria-label="Chọn tiểu cảnh Noel">
-        <button type="button" class="seg-btn" data-scene="full" role="radio" aria-checked="true">Đầy đủ</button>
-        <button type="button" class="seg-btn" data-scene="cabin" role="radio" aria-checked="false">Nhà gỗ</button>
-        <button type="button" class="seg-btn" data-scene="rudolph" role="radio" aria-checked="false">Tuần lộc</button>
-        <button type="button" class="seg-btn" data-scene="classic" role="radio" aria-checked="false">Cổ điển</button>
+      <div class="segmented segmented-4" id="sceneSegmented" role="radiogroup" aria-label="Select winter diorama scene">
+        <button type="button" class="seg-btn" data-scene="full" role="radio" aria-checked="true">Full</button>
+        <button type="button" class="seg-btn" data-scene="cabin" role="radio" aria-checked="false">Cabin</button>
+        <button type="button" class="seg-btn" data-scene="rudolph" role="radio" aria-checked="false">Rudolph</button>
+        <button type="button" class="seg-btn" data-scene="classic" role="radio" aria-checked="false">Classic</button>
       </div>
     </section>
 
     <!-- Feature Toggles -->
     <section class="section toggles-card">
       <label class="toggle-row">
-        <span class="toggle-label">Cực quang bầu trời đêm</span>
+        <span class="toggle-label">Night sky aurora</span>
         <input type="checkbox" id="toggleAurora" class="mini-check" />
       </label>
       <label class="toggle-row">
-        <span class="toggle-label">Dây đèn &amp; tuyết mép trên</span>
+        <span class="toggle-label">Roofline fairy lights &amp; snow</span>
         <input type="checkbox" id="toggleLights" class="mini-check" />
       </label>
       <label class="toggle-row">
-        <span class="toggle-label">Đồi tuyết, Người tuyết &amp; Cây tiến hóa</span>
+        <span class="toggle-label">Snowbank, characters &amp; evolving tree</span>
         <input type="checkbox" id="toggleDiorama" class="mini-check" />
       </label>
       <label class="toggle-row">
-        <span class="toggle-label">Phủi tuyết khi rê chuột (Lv3–4)</span>
+        <span class="toggle-label">Hover snow dusting (Lv3–4)</span>
         <input type="checkbox" id="toggleSnowDusting" class="mini-check" />
       </label>
       <label class="toggle-row">
-        <span class="toggle-label">Sơ đồ Radar Cực quang (Activity)</span>
+        <span class="toggle-label">Aurora Pulse Radar (Activity)</span>
         <input type="checkbox" id="toggleRadarFX" class="mini-check" />
       </label>
       <label class="toggle-row">
-        <span class="toggle-label">Bắn hạt khi click ô commit</span>
+        <span class="toggle-label">Click particle bursts</span>
         <input type="checkbox" id="toggleBurst" class="mini-check" />
       </label>
     </section>
@@ -104,7 +104,7 @@
           <path d="M2.5 5.2C2.5 4.4 3.1 3.8 3.9 3.8H5.4L6.3 2.5H9.7L10.6 3.8H12.1C12.9 3.8 13.5 4.4 13.5 5.2V11.6C13.5 12.4 12.9 13 12.1 13H3.9C3.1 13 2.5 12.4 2.5 11.6V5.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
           <circle cx="8" cy="8.3" r="2.2" stroke="currentColor" stroke-width="1.4"/>
         </svg>
-        <span id="exportLabel">Chụp ảnh bảng Noel (PNG 2x)</span>
+        <span id="exportLabel">Export Noel Snapshot (PNG 2x)</span>
       </button>
       <p class="export-status" id="exportStatus" role="status" aria-live="polite"></p>
 
@@ -114,10 +114,10 @@
             <path d="M2 11.5H12.5C13.8 11.5 14.5 10.6 14.5 9.5M3.5 9.5H11L12 7.5H10.2L9.5 8.5H4.5L3.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="6.5" cy="5.5" r="1.4" fill="currentColor"/>
           </svg>
-          <span>Gọi Tuần lộc</span>
+          <span>Summon Sleigh</span>
         </button>
         <button type="button" id="btnPause" class="action-btn action-secondary">
-          <span id="pauseLabel">Tạm dừng</span>
+          <span id="pauseLabel">Pause</span>
         </button>
       </div>
     </footer>

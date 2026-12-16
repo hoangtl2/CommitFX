@@ -867,7 +867,7 @@
   function exportSnapshotPNG(stage, settings, isLightMode) {
     const preset = root.ThemeRegistry.getPreset(settings.theme, settings.preset);
     if (!preset || !stage) {
-      return Promise.resolve({ ok: false, error: 'Không tìm thấy bảng contribution trên trang này.' });
+      return Promise.resolve({ ok: false, error: 'Could not find a contribution graph on this page.' });
     }
 
     const palette = isLightMode ? preset.light : preset.dark;
@@ -1156,7 +1156,7 @@
     return new Promise((resolve) => {
       canvas.toBlob((blob) => {
         if (!blob) {
-          resolve({ ok: false, error: 'Không thể tạo ảnh PNG.' });
+          resolve({ ok: false, error: 'Failed to generate PNG image.' });
           return;
         }
         const url = URL.createObjectURL(blob);

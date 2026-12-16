@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Activity Overview — Aurora Pulse Radar** (`src/content/radar-fx.js`): concentric polar rings, 15° compass ticks, 2-layer rotating aurora sweep with leading ray, sonar ping, traveling energy pulses, and star vertex beacons synced to all 3 presets.
-- **Nordic A-Frame Chalet with Live Chimney Smoke** and **Redesigned Larger Snowman & Rudolph** (with subtle idle animations) + 4 selectable diorama layouts (`Đầy đủ`, `Nhà gỗ`, `Tuần lộc`, `Cổ điển`).
+- **Nordic A-Frame Chalet with Live Chimney Smoke** and **Redesigned Larger Snowman & Rudolph** (with subtle idle animations) + 4 selectable diorama layouts (`Full`, `Cabin`, `Rudolph`, `Classic`).
 - **Full-Profile 2x Retina PNG Export:** `exporter.js` now captures both the Noel Contribution Diorama and the Activity Overview Aurora Pulse Radar panel together.
 
 ### Changed
@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Upgraded heavy snowfall density (~186 flakes across 3 layers with soft snow halos).
 - Boosted luminance, glass specular highlights, and glow across `Lv1–Lv4` on all 3 Noel presets.
-- Moved `Tuần lộc / Tạm dừng` quick controls cleanly outside the contribution card and added a balanced Gift Pile on the right side of the bottom snowbank.
+- Moved `Sleigh / Pause` quick controls cleanly outside the contribution card and added a balanced Gift Pile on the right side of the bottom snowbank.
 
 ## [0.1.0] - 2026-12-16
 
