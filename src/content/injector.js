@@ -339,7 +339,7 @@
 
     const sRect = activeStage.getBoundingClientRect();
     const fRect = crackerBtn.getBoundingClientRect();
-    const baseX = fRect.width > 0 ? (fRect.left - sRect.left + fRect.width / 2) : (sRect.width - 52);
+    const baseX = fRect.width > 0 ? (fRect.left - sRect.left + fRect.width / 2) : 42;
     const baseY = fRect.height > 0 ? (fRect.top - sRect.top + fRect.height - 6) : 95;
 
     for (let step = 1; step <= 7; step++) {
@@ -514,12 +514,16 @@
       }
     }
 
-    // Subtle staggered shimmer on a tasteful subset of Level 4 cells
+    // Subtle staggered shimmer on Level 4 cells (richer sparkle density in Tet mode)
     const lv4Cells = stage.querySelectorAll('td.ContributionCalendar-day[data-level="4"]');
+    const shimmerStep = isTet ? 2 : 3;
     lv4Cells.forEach((cell, idx) => {
-      if (idx % 3 === 0) {
+      if (idx % shimmerStep === 0) {
         cell.classList.add('cfx-shimmer');
-        cell.style.setProperty('--cfx-shimmer-delay', `${((idx * 1.1) % 4.4).toFixed(1)}s`);
+        cell.style.setProperty('--cfx-shimmer-delay', `${((idx * 0.9) % 4.2).toFixed(1)}s`);
+      } else {
+        cell.classList.remove('cfx-shimmer');
+        cell.style.removeProperty('--cfx-shimmer-delay');
       }
     });
 

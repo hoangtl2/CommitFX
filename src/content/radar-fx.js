@@ -90,8 +90,8 @@
       activeSvg = null;
     }
     if (activeCard) {
-      activeCard.querySelectorAll('.cfx-radar-card-aurora').forEach((n) => n.remove());
-      activeCard.classList.remove('cfx-radar-card', 'cfx-paused', 'cfx-light');
+      activeCard.querySelectorAll('.cfx-radar-card-aurora, .cfx-radar-filigree').forEach((n) => n.remove());
+      activeCard.classList.remove('cfx-radar-card', 'cfx-theme-tet', 'cfx-paused', 'cfx-light');
       clearCardVars(activeCard);
       activeCard = null;
     }
@@ -152,6 +152,19 @@
       cardAurora.remove();
     }
 
+    // 4-Corner Gold Chữ Vạn Filigree on Activity Overview card in Tet mode
+    card.querySelectorAll('.cfx-radar-filigree').forEach((n) => n.remove());
+    if (isTet && settings.showLights && root.TetSVGs && root.TetSVGs.buildCornerFiligree) {
+      const filSvg = root.TetSVGs.buildCornerFiligree(palette.goldBorder || 'rgba(253, 224, 71, 0.5)');
+      for (const pos of ['tl', 'tr', 'bl', 'br']) {
+        const corner = document.createElement('div');
+        corner.className = `cfx-tet-filigree cfx-tet-filigree-${pos} cfx-radar-filigree`;
+        corner.setAttribute('aria-hidden', 'true');
+        root.TetSVGs.setSvgContent(corner, filSvg);
+        card.prepend(corner);
+      }
+    }
+
     svg.classList.add('cfx-radar-svg');
 
     // Re-build clean SVG layers inside GitHub's exact axis group
@@ -184,9 +197,16 @@
       x2: '100%',
       y2: '100%'
     });
-    sweepGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': rTok.bright, 'stop-opacity': isLightMode ? '0.28' : '0.42' }));
-    sweepGrad.appendChild(svgEl('stop', { offset: '45%', 'stop-color': rTok.primary, 'stop-opacity': isLightMode ? '0.12' : '0.18' }));
-    sweepGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': rTok.primary, 'stop-opacity': '0' }));
+    if (isTet) {
+      sweepGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#fef9c3', 'stop-opacity': isLightMode ? '0.42' : '0.58' }));
+      sweepGrad.appendChild(svgEl('stop', { offset: '36%', 'stop-color': rTok.bright, 'stop-opacity': isLightMode ? '0.24' : '0.36' }));
+      sweepGrad.appendChild(svgEl('stop', { offset: '72%', 'stop-color': rTok.accent, 'stop-opacity': isLightMode ? '0.1' : '0.18' }));
+      sweepGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': rTok.primary, 'stop-opacity': '0' }));
+    } else {
+      sweepGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': rTok.bright, 'stop-opacity': isLightMode ? '0.28' : '0.42' }));
+      sweepGrad.appendChild(svgEl('stop', { offset: '45%', 'stop-color': rTok.primary, 'stop-opacity': isLightMode ? '0.12' : '0.18' }));
+      sweepGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': rTok.primary, 'stop-opacity': '0' }));
+    }
     defs.appendChild(sweepGrad);
 
     const polyGrad = svgEl('radialGradient', {
@@ -252,32 +272,69 @@
       stroke: rTok.ring, 'stroke-width': '0.85', 'stroke-dasharray': '2 5', opacity: '0.65'
     }));
 
-    // Outer ring ornament: Đông Sơn 36-tooth sawtooth border in Tet mode vs 15-deg compass ticks in Noel
+    // Outer ring ornament: Ngọc Lũ Đông Sơn 36-tooth sawtooth + tangent circles + 8 rotating Chim Lạc birds in Tet mode
     if (isTet) {
       backGroup.appendChild(svgEl('circle', {
-        cx, cy, r: (R - 4.5).toFixed(1),
-        fill: 'none', stroke: rTok.ring, 'stroke-width': '0.95'
+        cx, cy, r: (R - 5.2).toFixed(1),
+        fill: 'none', stroke: rTok.ring, 'stroke-width': '1'
       }));
       for (let i = 0; i < 36; i++) {
         const a1 = (i * 10 * Math.PI) / 180;
         const aMid = ((i * 10 + 5) * Math.PI) / 180;
         const a2 = ((i * 10 + 10) * Math.PI) / 180;
         const pts = [
-          `${(cx + Math.cos(a1) * (R - 4.5)).toFixed(1)},${(cy + Math.sin(a1) * (R - 4.5)).toFixed(1)}`,
-          `${(cx + Math.cos(aMid) * (R + 1.5)).toFixed(1)},${(cy + Math.sin(aMid) * (R + 1.5)).toFixed(1)}`,
-          `${(cx + Math.cos(a2) * (R - 4.5)).toFixed(1)},${(cy + Math.sin(a2) * (R - 4.5)).toFixed(1)}`
+          `${(cx + Math.cos(a1) * (R - 5.2)).toFixed(1)},${(cy + Math.sin(a1) * (R - 5.2)).toFixed(1)}`,
+          `${(cx + Math.cos(aMid) * (R + 1.8)).toFixed(1)},${(cy + Math.sin(aMid) * (R + 1.8)).toFixed(1)}`,
+          `${(cx + Math.cos(a2) * (R - 5.2)).toFixed(1)},${(cy + Math.sin(a2) * (R - 5.2)).toFixed(1)}`
         ].join(' ');
         backGroup.appendChild(svgEl('polyline', {
           points: pts,
           fill: 'none',
           stroke: rTok.ring,
-          'stroke-width': '0.95'
+          'stroke-width': '1'
+        }));
+      }
+      // Concentric tangent Đông Sơn circle motifs along outer rim
+      for (let i = 0; i < 12; i++) {
+        if (i % 3 === 0) continue; // keep main axes crisp
+        const a = (i * 30 * Math.PI) / 180;
+        const ox = cx + Math.cos(a) * (R - 10.5);
+        const oy = cy + Math.sin(a) * (R - 10.5);
+        backGroup.appendChild(svgEl('circle', {
+          cx: ox.toFixed(1), cy: oy.toFixed(1), r: '2.5',
+          fill: 'none', stroke: rTok.ring, 'stroke-width': '0.85'
+        }));
+        backGroup.appendChild(svgEl('circle', {
+          cx: ox.toFixed(1), cy: oy.toFixed(1), r: '0.85',
+          fill: rTok.bright, opacity: '0.72'
         }));
       }
       backGroup.appendChild(svgEl('circle', {
-        cx, cy, r: (R + 1.6).toFixed(1),
-        fill: 'none', stroke: rTok.axis, 'stroke-width': '1.05', opacity: '0.7'
+        cx, cy, r: (R + 2.2).toFixed(1),
+        fill: 'none', stroke: rTok.axis, 'stroke-width': '1.2', opacity: '0.78'
       }));
+
+      // Counter-rotating ring of 8 stylized Đông Sơn Chim Lạc (Sacred Birds)
+      const lacRing = svgEl('g', { class: 'cfx-radar-lac-ring' });
+      lacRing.style.transformOrigin = `${cx}px ${cy}px`;
+      const birdR = R * 0.67;
+      for (let i = 0; i < 8; i++) {
+        const deg = i * 45 + 22.5;
+        const rad = (deg * Math.PI) / 180;
+        const bx = cx + Math.cos(rad) * birdR;
+        const by = cy + Math.sin(rad) * birdR;
+        const birdG = svgEl('g', {
+          transform: `translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${(deg + 90).toFixed(1)})`
+        });
+        // Stylized flying Chim Lạc (elongated beak + swept wings + tail crest)
+        birdG.appendChild(svgEl('path', {
+          d: 'M -6,0 L -2,-1.2 L 1,-4.2 L 2.2,-1.1 L 6.5,0 L 2.2,1.1 L 0.5,3.2 L -1.5,1.1 Z',
+          fill: rTok.bright,
+          opacity: isLightMode ? '0.42' : '0.48'
+        }));
+        lacRing.appendChild(birdG);
+      }
+      backGroup.appendChild(lacRing);
     } else {
       for (let deg = 0; deg < 360; deg += 15) {
         if (deg % 90 === 0) continue; // skip main axes
@@ -308,14 +365,13 @@
     pingRing.style.transformOrigin = `${cx}px ${cy}px`;
     backGroup.appendChild(pingRing);
 
-    // 2-Layer Sweeping Aurora Radar Beam (68-deg gradient fan + crisp leading scanner ray)
+    // 2-Layer Sweeping Radar Beam (75-deg imperial gold-crimson comet fan in Tet / 68-deg aurora fan in Noel)
     const sweepGroup = svgEl('g', { class: 'cfx-radar-sweep' });
     sweepGroup.style.transformOrigin = `${cx}px ${cy}px`;
 
-    const sweepAngle = (68 * Math.PI) / 180;
+    const sweepAngle = ((isTet ? 76 : 68) * Math.PI) / 180;
     const endX = cx - Math.sin(sweepAngle) * R;
     const endY = cy - Math.cos(sweepAngle) * R;
-    // Wedge trailing counter-clockwise behind the top vertical leading ray (clockwise sweep!)
     const wedgePath = `M ${cx.toFixed(1)} ${cy.toFixed(1)} L ${endX.toFixed(1)} ${endY.toFixed(1)} A ${R.toFixed(1)} ${R.toFixed(1)} 0 0 1 ${cx.toFixed(1)} ${(cy - R).toFixed(1)} Z`;
 
     sweepGroup.appendChild(svgEl('path', {
@@ -329,20 +385,38 @@
       y1: cy.toFixed(1),
       x2: cx.toFixed(1),
       y2: (cy - R).toFixed(1),
-      stroke: rTok.bright,
-      'stroke-width': '1.5',
+      stroke: isTet ? '#fef08a' : rTok.bright,
+      'stroke-width': isTet ? '1.85' : '1.5',
       'stroke-linecap': 'round',
       filter: 'url(#cfxRadarGlow)'
     }));
 
-    // Bright tip beacon on the outer edge of the scanner ray
+    // Bright comet tip beacon + trailing golden stardust wake in Tet mode
     sweepGroup.appendChild(svgEl('circle', {
       cx: cx.toFixed(1),
       cy: (cy - R).toFixed(1),
-      r: '2.2',
+      r: isTet ? '2.8' : '2.2',
       fill: '#ffffff',
       filter: 'url(#cfxRadarGlow)'
     }));
+
+    if (isTet) {
+      const wakeSpots = [
+        [0.14, 0.86, 1.5], [0.28, 0.72, 1.2], [0.42, 0.56, 1.3], [0.58, 0.84, 1.0]
+      ];
+      for (const [angFrac, rFrac, sr] of wakeSpots) {
+        const wa = sweepAngle * angFrac;
+        const wx = cx - Math.sin(wa) * (R * rFrac);
+        const wy = cy - Math.cos(wa) * (R * rFrac);
+        sweepGroup.appendChild(svgEl('circle', {
+          cx: wx.toFixed(1),
+          cy: wy.toFixed(1),
+          r: String(sr),
+          fill: '#fef9c3',
+          opacity: '0.82'
+        }));
+      }
+    }
 
     backGroup.appendChild(sweepGroup);
     parentGroup.prepend(backGroup);
@@ -430,32 +504,60 @@
       }
     });
 
-    // Center hub: Rotating 12-ray Đông Sơn Sun Star (Tet) vs Crystalline Frost Core (Noel)
+    // Center hub: Rotating 12-ray Ngọc Lũ Sun Star + Peacock-Feather Motifs (Tet) vs Frost Core (Noel)
     const centerHub = svgEl('g', { class: 'cfx-radar-core' });
     centerHub.style.transformOrigin = `${cx}px ${cy}px`;
     if (isTet) {
+      // Inner medallion ring
+      centerHub.appendChild(svgEl('circle', {
+        cx: cx.toFixed(1),
+        cy: cy.toFixed(1),
+        r: '13.5',
+        fill: 'none',
+        stroke: rTok.ring,
+        'stroke-width': '0.9',
+        'stroke-dasharray': '1.8 2.2'
+      }));
       for (let i = 0; i < 12; i++) {
         const a = (i * 30 * Math.PI) / 180;
-        const aL = ((i * 30 - 11) * Math.PI) / 180;
-        const aR = ((i * 30 + 11) * Math.PI) / 180;
+        const aL = ((i * 30 - 10) * Math.PI) / 180;
+        const aR = ((i * 30 + 10) * Math.PI) / 180;
         const rayPts = [
-          `${(cx + Math.cos(aL) * 4.2).toFixed(1)},${(cy + Math.sin(aL) * 4.2).toFixed(1)}`,
-          `${(cx + Math.cos(a) * 11.2).toFixed(1)},${(cy + Math.sin(a) * 11.2).toFixed(1)}`,
-          `${(cx + Math.cos(aR) * 4.2).toFixed(1)},${(cy + Math.sin(aR) * 4.2).toFixed(1)}`
+          `${(cx + Math.cos(aL) * 4.8).toFixed(1)},${(cy + Math.sin(aL) * 4.8).toFixed(1)}`,
+          `${(cx + Math.cos(a) * 13.0).toFixed(1)},${(cy + Math.sin(a) * 13.0).toFixed(1)}`,
+          `${(cx + Math.cos(aR) * 4.8).toFixed(1)},${(cy + Math.sin(aR) * 4.8).toFixed(1)}`
         ].join(' ');
         centerHub.appendChild(svgEl('polygon', {
           points: rayPts,
           fill: rTok.bright,
-          opacity: '0.92'
+          opacity: '0.94'
+        }));
+        // Peacock-feather geometric dart between rays (họa tiết lông công Ngọc Lũ)
+        const fAng = ((i * 30 + 15) * Math.PI) / 180;
+        centerHub.appendChild(svgEl('line', {
+          x1: (cx + Math.cos(fAng) * 6.5).toFixed(1),
+          y1: (cy + Math.sin(fAng) * 6.5).toFixed(1),
+          x2: (cx + Math.cos(fAng) * 10.6).toFixed(1),
+          y2: (cy + Math.sin(fAng) * 10.6).toFixed(1),
+          stroke: rTok.accent,
+          'stroke-width': '0.95',
+          'stroke-linecap': 'round',
+          opacity: '0.88'
         }));
       }
       centerHub.appendChild(svgEl('circle', {
         cx: cx.toFixed(1),
         cy: cy.toFixed(1),
-        r: '4.1',
+        r: '4.6',
         fill: '#dc2626',
-        stroke: '#fde047',
-        'stroke-width': '1'
+        stroke: '#fef08a',
+        'stroke-width': '1.15'
+      }));
+      centerHub.appendChild(svgEl('circle', {
+        cx: cx.toFixed(1),
+        cy: cy.toFixed(1),
+        r: '1.7',
+        fill: '#fef9c3'
       }));
     } else {
       const cr = 5.5;
