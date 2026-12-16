@@ -88,12 +88,11 @@
         cellHoverHandler = null;
       }
       activeStage.querySelectorAll('.cfx-injected').forEach((node) => node.remove());
-      activeStage.querySelectorAll('.cfx-shimmer, .cfx-dusted, .cfx-streak-day').forEach((cell) => {
-        cell.classList.remove('cfx-shimmer', 'cfx-dusted', 'cfx-streak-day');
+      activeStage.querySelectorAll('.cfx-shimmer, .cfx-dusted').forEach((cell) => {
+        cell.classList.remove('cfx-shimmer', 'cfx-dusted');
         cell.style.removeProperty('--cfx-shimmer-delay');
-        cell.style.removeProperty('--cfx-streak-delay');
       });
-      activeStage.classList.remove('cfx-stage', 'cfx-paused', 'cfx-no-lights', 'cfx-no-diorama', 'cfx-snow-dusting', 'cfx-streak-glow');
+      activeStage.classList.remove('cfx-stage', 'cfx-paused', 'cfx-no-lights', 'cfx-no-diorama', 'cfx-snow-dusting');
       clearCssVars(activeStage);
       activeStage = null;
     }
@@ -244,7 +243,6 @@
     stage.classList.toggle('cfx-no-lights', !settings.showLights);
     stage.classList.toggle('cfx-no-diorama', !settings.showDiorama);
     stage.classList.toggle('cfx-snow-dusting', Boolean(settings.showSnowDusting));
-    stage.classList.toggle('cfx-streak-glow', Boolean(settings.showStreakGlow));
     applyThemeVars(stage, preset, isLightMode);
 
     // 0. Animated 2-ribbon Aurora Borealis glow behind graph (toggleable)
@@ -270,23 +268,7 @@
       }
     });
 
-    // Longest Streak luminous trail (when streak >= 3 days)
-    stage.querySelectorAll('.cfx-streak-day').forEach((cell) => {
-      cell.classList.remove('cfx-streak-day');
-      cell.style.removeProperty('--cfx-streak-delay');
-    });
     const parsedStats = root.StatsParser ? root.StatsParser.parseGraphStats(stage) : null;
-    if (settings.showStreakGlow && parsedStats && parsedStats.longestStreakDates && parsedStats.longestStreakDates.length >= 3) {
-      const dateIndexMap = new Map(parsedStats.longestStreakDates.map((d, idx) => [d, idx]));
-      stage.querySelectorAll('td.ContributionCalendar-day[data-date]').forEach((cell) => {
-        const d = cell.getAttribute('data-date');
-        if (dateIndexMap.has(d)) {
-          const idx = dateIndexMap.get(d);
-          cell.classList.add('cfx-streak-day');
-          cell.style.setProperty('--cfx-streak-delay', `${((idx * 0.14) % 3.2).toFixed(2)}s`);
-        }
-      });
-    }
 
     // 1. Roofline fairy lights + snow overhang
     let roofline = stage.querySelector('.cfx-roofline');
@@ -433,8 +415,8 @@
         const cRect = cabinBtn.getBoundingClientRect();
         if (cRect.width > 0 && sRect.width > 0) {
           snowEngine.setSmokeOrigin({
-            x: cRect.left - sRect.left + cRect.width * 0.72,
-            y: cRect.top - sRect.top + 4
+            x: cRect.left - sRect.left + cRect.width * 0.7,
+            y: cRect.top - sRect.top + cRect.height * 0.24
           });
         }
       };
@@ -448,8 +430,8 @@
             const sRect = stage.getBoundingClientRect();
             const cRect = cabinBtn.getBoundingClientRect();
             snowEngine.spawnSmokePuff(
-              cRect.left - sRect.left + cRect.width * 0.72,
-              cRect.top - sRect.top + 4,
+              cRect.left - sRect.left + cRect.width * 0.7,
+              cRect.top - sRect.top + cRect.height * 0.24,
               4
             );
           }

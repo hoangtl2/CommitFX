@@ -251,40 +251,46 @@
     <path d="M47.5 6.2 L46.3 3.5 M49 6.2 L50.2 3.5" stroke="#fde68a" stroke-width="0.95" stroke-linecap="round"/>
   </svg>`;
 
-  const COZY_CABIN = `<svg width="48" height="42" viewBox="0 0 52 46" fill="none" aria-hidden="true">
-    <ellipse cx="26" cy="43.2" rx="20" ry="2.2" fill="rgba(148,163,184,0.44)"/>
-    <!-- Brick chimney (right roof slope — smoke spawns from cx=38, cy=7) -->
-    <rect x="34.5" y="7" width="6.5" height="12" rx="1" fill="#991b1b"/>
-    <rect x="33.5" y="5.5" width="8.5" height="2.4" rx="0.8" fill="#dc2626"/>
-    <rect x="34" y="5.2" width="7.5" height="1.2" rx="0.6" fill="#f8fafc"/>
-    <!-- Timber log walls -->
-    <rect x="9" y="21" width="34" height="21" rx="1.6" fill="#78350f"/>
-    <line x1="9" y1="25.5" x2="43" y2="25.5" stroke="#5c280c" stroke-width="0.9"/>
-    <line x1="9" y1="30" x2="43" y2="30" stroke="#5c280c" stroke-width="0.9"/>
-    <line x1="9" y1="34.5" x2="43" y2="34.5" stroke="#5c280c" stroke-width="0.9"/>
-    <line x1="9" y1="39" x2="43" y2="39" stroke="#5c280c" stroke-width="0.9"/>
-    <!-- Gable timber roof -->
-    <polygon points="26,7 4,23.5 48,23.5" fill="#92400e"/>
-    <!-- Thick snowy roof cap -->
-    <path d="M26,5.5 L3.5,22.2 C2.8,22.8 3.2,24.4 4.8,24.4 L10.5,24.4 Q14,26.2 18,24.2 Q22,26 26,24.2 Q30,26 34,24.2 Q38,26.2 41.5,24.4 L47.2,24.4 C48.8,24.4 49.2,22.8 48.5,22.2 Z" fill="#f8fafc"/>
-    <path d="M26,5.5 L5,21.8 L10,21.8 L26,9.8 L42,21.8 L47,21.8 Z" fill="#e0f2fe" opacity="0.65"/>
-    <!-- Cozy arched front door -->
-    <path d="M15,42 L15,31.5 C15,28.8 17.2,27.5 19.5,27.5 C21.8,27.5 24,28.8 24,31.5 L24,42 Z" fill="#451a03"/>
-    <circle cx="21.8" cy="35.2" r="0.95" fill="#fde047"/>
-    <!-- Tiny holiday wreath on door -->
-    <circle cx="19.5" cy="31.5" r="2.2" stroke="#16a34a" stroke-width="1.3" fill="none"/>
-    <circle cx="19.5" cy="29.5" r="0.7" fill="#ef4444"/>
-    <!-- Glowing 4-pane window (toggles hearth light on click) -->
+  const COZY_CABIN = `<svg width="56" height="52" viewBox="0 0 70 66" fill="none" aria-hidden="true">
+    <!-- Warm golden light spill reflected on snow -->
     <g class="cfx-cabin-glow">
-      <rect x="27.2" y="26.8" width="11.6" height="10.4" rx="1.6" fill="rgba(253,224,71,0.34)"/>
-      <rect x="28.2" y="27.8" width="9.6" height="8.4" rx="1.1" fill="#f59e0b"/>
-      <rect x="29" y="28.6" width="3.6" height="3.1" rx="0.4" fill="#fef9c3"/>
-      <rect x="33.4" y="28.6" width="3.6" height="3.1" rx="0.4" fill="#fef08a"/>
-      <rect x="29" y="32.4" width="3.6" height="3.1" rx="0.4" fill="#fde047"/>
-      <rect x="33.4" y="32.4" width="3.6" height="3.1" rx="0.4" fill="#fef08a"/>
+      <ellipse cx="35" cy="60" rx="22" ry="4.5" fill="rgba(253,224,71,0.26)"/>
+      <ellipse cx="35" cy="60" rx="14" ry="2.4" fill="rgba(254,240,138,0.34)"/>
     </g>
-    <!-- Window sill with snow -->
-    <rect x="27.2" y="36.2" width="11.6" height="1.8" rx="0.9" fill="#f1f5f9"/>
+    <!-- Stone chimney (smoke origin at x~0.70, y~0.24) -->
+    <rect x="45.5" y="19" width="6.5" height="14" rx="1" fill="#64748b"/>
+    <rect x="44.5" y="17.5" width="8.5" height="2.4" rx="0.8" fill="#94a3b8"/>
+    <rect x="45.2" y="17" width="7" height="1.2" rx="0.6" fill="#f8fafc"/>
+    <!-- Dark timber A-frame walls -->
+    <polygon points="35,12 12,58 58,58" fill="#451a03"/>
+    <polygon points="35,14 15,58 55,58" fill="#78350f"/>
+    <!-- Stone foundation -->
+    <rect x="14" y="54" width="42" height="4.5" rx="1" fill="#475569"/>
+    <!-- Glowing A-frame upper & lower windows (toggle hearth light on click) -->
+    <g class="cfx-cabin-glow">
+      <polygon points="35,21 25,38 45,38" fill="#f59e0b"/>
+      <polygon points="35,23 27.5,37 42.5,37" fill="#fef08a"/>
+      <line x1="35" y1="21" x2="35" y2="38" stroke="#451a03" stroke-width="1.3"/>
+      <rect x="20.5" y="41" width="12" height="11" rx="1" fill="#f59e0b"/>
+      <rect x="21.5" y="42" width="4.5" height="4" fill="#fef9c3"/>
+      <rect x="27" y="42" width="4.5" height="4" fill="#fef08a"/>
+      <rect x="21.5" y="47" width="4.5" height="4" fill="#fde047"/>
+      <rect x="27" y="47" width="4.5" height="4" fill="#fef08a"/>
+    </g>
+    <!-- Wooden front door + holiday wreath -->
+    <rect x="37" y="41" width="10.5" height="14.5" rx="1.2" fill="#2e1103" stroke="#92400e" stroke-width="0.9"/>
+    <circle cx="42.2" cy="46" r="2.2" stroke="#22c55e" stroke-width="1.2" fill="none"/>
+    <circle cx="42.2" cy="44" r="0.7" fill="#ef4444"/>
+    <circle cx="45.2" cy="49.5" r="0.9" fill="#fde047"/>
+    <!-- Crisp snow-laden A-frame roof edges -->
+    <path d="M35,8.5 L8.5,56.5 C7.8,57.8 9.2,59 10.6,58.2 L14,56.5 L35,16.5 L56,56.5 L59.4,58.2 C60.8,59 62.2,57.8 61.5,56.5 Z" fill="#f8fafc"/>
+    <path d="M35,8.5 L10,55.5 L13.5,55.5 L35,14.5 L56.5,55.5 L60,55.5 Z" fill="#bae6fd" opacity="0.55"/>
+    <!-- Subtle eaves fairy lights -->
+    <g class="cfx-cabin-glow">
+      <circle class="cfx-twinkle-a" cx="23" cy="36" r="1.5" fill="#fde047"/>
+      <circle class="cfx-twinkle-b" cx="35" cy="15" r="1.7" fill="#fb7185"/>
+      <circle class="cfx-twinkle-a" cx="47" cy="36" r="1.5" fill="#38bdf8"/>
+    </g>
   </svg>`;
 
   const RUDOLPH = `<svg width="36" height="40" viewBox="0 0 38 42" fill="none" aria-hidden="true">

@@ -336,9 +336,10 @@
   function drawCabinProp(ctx, x, y, isLightMode) {
     ctx.save();
     ctx.translate(x, y);
-    // Soft chimney smoke wisps rising into the night sky
+    ctx.scale(0.82, 0.82);
+    // Soft chimney smoke wisps rising from stone chimney (49, 16)
     const smokeRgb = isLightMode ? '148, 163, 184' : '226, 232, 240';
-    const puffs = [[36, 1, 3.2, 0.34], [39, -6, 4.6, 0.25], [43, -14, 6.2, 0.16], [47, -22, 7.4, 0.09]];
+    const puffs = [[49, 13, 3.4, 0.36], [52, 5, 4.8, 0.26], [56, -4, 6.4, 0.17], [60, -13, 7.6, 0.09]];
     for (const [px, py, pr, alpha] of puffs) {
       const grad = ctx.createRadialGradient(px, py, pr * 0.15, px, py, pr);
       grad.addColorStop(0, `rgba(${smokeRgb}, ${alpha})`);
@@ -346,40 +347,58 @@
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
     }
-    // Ground shadow
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.44)';
-    ctx.beginPath(); ctx.ellipse(25, 41, 19, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-    // Chimney
-    ctx.fillStyle = '#991b1b'; roundRectPath(ctx, 32.5, 6.5, 6.2, 11.5, 1); ctx.fill();
-    ctx.fillStyle = '#dc2626'; roundRectPath(ctx, 31.6, 5.2, 8, 2.3, 0.8); ctx.fill();
-    ctx.fillStyle = '#f8fafc'; roundRectPath(ctx, 32, 4.8, 7.2, 1.2, 0.6); ctx.fill();
-    // Timber walls
-    ctx.fillStyle = '#78350f'; roundRectPath(ctx, 8.5, 20, 32.5, 20, 1.5); ctx.fill();
-    ctx.strokeStyle = '#5c280c'; ctx.lineWidth = 0.85;
-    for (let ly = 24.5; ly <= 37; ly += 4.2) {
-      ctx.beginPath(); ctx.moveTo(8.5, ly); ctx.lineTo(41, ly); ctx.stroke();
-    }
-    // Roof + snowy cap
-    ctx.fillStyle = '#92400e';
-    ctx.beginPath(); ctx.moveTo(24.8, 6.5); ctx.lineTo(3.8, 22.5); ctx.lineTo(45.8, 22.5); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f8fafc';
-    ctx.beginPath(); ctx.moveTo(24.8, 5); ctx.lineTo(3.2, 21.5); ctx.lineTo(46.4, 21.5); ctx.closePath(); ctx.fill();
-    // Door + wreath
-    ctx.fillStyle = '#451a03'; roundRectPath(ctx, 14, 27, 8.6, 13, 3.8); ctx.fill();
-    ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(18.3, 30.8, 2.1, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(18.3, 28.9, 0.7, 0, Math.PI * 2); ctx.fill();
-    // Glowing warm window
+    // Warm golden snow reflection
+    ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+    ctx.beginPath(); ctx.ellipse(35, 60, 22, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    // Stone chimney
+    ctx.fillStyle = '#64748b'; roundRectPath(ctx, 45.5, 19, 6.5, 14, 1); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; roundRectPath(ctx, 44.5, 17.5, 8.5, 2.4, 0.8); ctx.fill();
+    ctx.fillStyle = '#f8fafc'; roundRectPath(ctx, 45.2, 17, 7, 1.2, 0.6); ctx.fill();
+    // Timber A-frame walls
+    ctx.fillStyle = '#451a03';
+    ctx.beginPath(); ctx.moveTo(35, 12); ctx.lineTo(12, 58); ctx.lineTo(58, 58); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath(); ctx.moveTo(35, 14); ctx.lineTo(15, 58); ctx.lineTo(55, 58); ctx.closePath(); ctx.fill();
+    // Stone base
+    ctx.fillStyle = '#475569'; roundRectPath(ctx, 14, 54, 42, 4.5, 1); ctx.fill();
+    // Glowing A-frame upper triangular window
     ctx.save();
     ctx.shadowColor = 'rgba(253, 224, 71, 0.85)';
-    ctx.shadowBlur = 7;
-    ctx.fillStyle = '#f59e0b'; roundRectPath(ctx, 26.5, 26.8, 9.6, 8.2, 1.1); ctx.fill();
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath(); ctx.moveTo(35, 21); ctx.lineTo(25, 38); ctx.lineTo(45, 38); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.moveTo(35, 23); ctx.lineTo(27.5, 37); ctx.lineTo(42.5, 37); ctx.closePath(); ctx.fill();
     ctx.restore();
-    ctx.fillStyle = '#fef9c3';
-    ctx.fillRect(27.4, 27.6, 3.5, 3); ctx.fillRect(31.7, 27.6, 3.5, 3);
-    ctx.fillStyle = '#fde047';
-    ctx.fillRect(27.4, 31.3, 3.5, 3); ctx.fillRect(31.7, 31.3, 3.5, 3);
-    ctx.fillStyle = '#f1f5f9'; roundRectPath(ctx, 25.8, 34.8, 11, 1.8, 0.8); ctx.fill();
+    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(35, 21); ctx.lineTo(35, 38); ctx.stroke();
+    // Lower 4-pane window
+    ctx.save();
+    ctx.shadowColor = 'rgba(253, 224, 71, 0.75)';
+    ctx.shadowBlur = 7;
+    ctx.fillStyle = '#f59e0b'; roundRectPath(ctx, 20.5, 41, 12, 11, 1); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#fef9c3'; ctx.fillRect(21.5, 42, 4.5, 4);
+    ctx.fillStyle = '#fef08a'; ctx.fillRect(27, 42, 4.5, 4);
+    ctx.fillStyle = '#fde047'; ctx.fillRect(21.5, 47, 4.5, 4);
+    ctx.fillStyle = '#fef08a'; ctx.fillRect(27, 47, 4.5, 4);
+    // Wooden door + wreath
+    ctx.fillStyle = '#2e1103'; roundRectPath(ctx, 37, 41, 10.5, 14.5, 1.2); ctx.fill();
+    ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(42.2, 46, 2.2, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(42.2, 44, 0.7, 0, Math.PI * 2); ctx.fill();
+    // Crisp snowy A-frame roof edges
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(35, 8.5); ctx.lineTo(8.5, 56.5); ctx.lineTo(14, 56.5);
+    ctx.lineTo(35, 16.5); ctx.lineTo(56, 56.5); ctx.lineTo(61.5, 56.5);
+    ctx.closePath(); ctx.fill();
+    // Eaves fairy lights
+    for (const [lx, ly, col] of [[23, 36, '#fde047'], [35, 15, '#fb7185'], [47, 36, '#38bdf8']]) {
+      ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 5;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(lx, ly, 1.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -613,12 +632,7 @@
       }
     }
 
-    // Draw every cell (plus subtle golden streak ring on longest streak days)
-    const streakSet =
-      settings.showStreakGlow && stats.longestStreakDates && stats.longestStreakDates.length >= 3
-        ? new Set(stats.longestStreakDates)
-        : null;
-
+    // Draw every cell cleanly (no yellow streak border over cell artwork)
     for (let c = 0; c < numCols; c++) {
       const col = matrix[c] || [];
       for (let r = 0; r < 7; r++) {
@@ -628,17 +642,6 @@
         const cy = startY + r * (cellSize + gap);
         const isXmas = item.date.endsWith('-12-24') || item.date.endsWith('-12-25');
         drawCellArtwork(ctx, cx, cy, cellSize, preset.id, item.level, isXmas, palette);
-
-        if (streakSet && streakSet.has(item.date)) {
-          ctx.save();
-          ctx.shadowColor = 'rgba(253, 224, 71, 0.75)';
-          ctx.shadowBlur = 5;
-          roundRectPath(ctx, cx + 0.5, cy + 0.5, cellSize - 1, cellSize - 1, 2.5);
-          ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-          ctx.restore();
-        }
       }
     }
 
@@ -690,8 +693,8 @@
       const scene = settings.dioramaScene || 'full';
 
       if (scene === 'cabin') {
-        drawCabinProp(ctx, 18, H - 43, isLightMode);
-        drawTreeProp(ctx, 70, H - treeH - 3, treeTier.tier);
+        drawCabinProp(ctx, 16, H - 52, isLightMode);
+        drawTreeProp(ctx, 74, H - treeH - 3, treeTier.tier);
         drawGiftPileProp(ctx, W - 64, H - 28);
       } else if (scene === 'rudolph') {
         drawRudolphProp(ctx, 20, H - 40);
@@ -702,11 +705,11 @@
         drawTreeProp(ctx, 56, H - treeH - 3, treeTier.tier);
         drawGiftPileProp(ctx, W - 64, H - 28);
       } else {
-        // 'full': Snowman + Evolving Tree on left | Rudolph + Cozy Cabin + Gift Pile on right
+        // 'full': Snowman + Evolving Tree on left | Rudolph + A-Frame Chalet + Gift Pile on right
         drawSnowmanProp(ctx, 22, H - 36);
         drawTreeProp(ctx, 56, H - treeH - 3, treeTier.tier);
-        drawRudolphProp(ctx, W - 154, H - 40);
-        drawCabinProp(ctx, W - 114, H - 43, isLightMode);
+        drawRudolphProp(ctx, W - 160, H - 40);
+        drawCabinProp(ctx, W - 120, H - 52, isLightMode);
         drawGiftPileProp(ctx, W - 62, H - 28);
       }
     }

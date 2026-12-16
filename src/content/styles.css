@@ -241,24 +241,6 @@
   animation: cfxCellShimmer 4.8s ease-in-out var(--cfx-shimmer-delay, 0s) infinite;
 }
 
-/* Longest Streak Luminous Trail: soft golden wave gliding along the user's longest streak */
-@keyframes cfxStreakPulse {
-  0%, 100% {
-    outline-color: rgba(253, 224, 71, 0.42);
-    filter: brightness(1.04);
-  }
-  50% {
-    outline-color: rgba(254, 240, 138, 0.96);
-    filter: brightness(1.26) drop-shadow(0 0 4px rgba(253, 224, 71, 0.72));
-  }
-}
-
-.cfx-stage.cfx-streak-glow td.ContributionCalendar-day.cfx-streak-day {
-  outline: 1.5px solid rgba(253, 224, 71, 0.62) !important;
-  outline-offset: -0.5px !important;
-  animation: cfxStreakPulse 3.6s ease-in-out var(--cfx-streak-delay, 0s) infinite;
-}
-
 /* Special Christmas Eve & Christmas Day star highlight (only when day has commits) */
 .cfx-stage .ContributionCalendar-day[data-date$="-12-24"]:not([data-level="0"]),
 .cfx-stage .ContributionCalendar-day[data-date$="-12-25"]:not([data-level="0"]) {
@@ -459,7 +441,6 @@
 /* Pause & Reduced Motion States */
 .cfx-stage.cfx-paused .cfx-aurora-ribbon,
 .cfx-stage.cfx-paused .cfx-shimmer,
-.cfx-stage.cfx-paused .cfx-streak-day,
 .cfx-stage.cfx-paused .cfx-star-halo,
 .cfx-stage.cfx-paused .cfx-rudolph-nose-halo,
 .cfx-stage.cfx-paused .cfx-bulb-a,
@@ -640,7 +621,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cfx-aurora-ribbon,
   .cfx-shimmer,
-  .cfx-streak-day,
   .cfx-star-halo,
   .cfx-rudolph-nose-halo,
   .cfx-bulb-a,

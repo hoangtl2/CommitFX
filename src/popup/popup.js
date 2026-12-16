@@ -11,7 +11,6 @@
   const toggleLights = document.getElementById('toggleLights');
   const toggleDiorama = document.getElementById('toggleDiorama');
   const toggleSnowDusting = document.getElementById('toggleSnowDusting');
-  const toggleStreakGlow = document.getElementById('toggleStreakGlow');
   const toggleBurst = document.getElementById('toggleBurst');
   const presetListEl = document.getElementById('presetList');
   const snowSegEl = document.getElementById('snowSegmented');
@@ -146,10 +145,6 @@
           el.style.boxShadow = `${cap}0 0 10px ${pal.glow4}`;
         }
       }
-      // Show a mini sample streak highlight in the live preview when enabled
-      if (settings.showStreakGlow && idx >= 28 && idx <= 32 && cell.level > 0) {
-        el.style.outline = '1.2px solid rgba(253, 224, 71, 0.8)';
-      }
       previewGrid.appendChild(el);
     });
 
@@ -203,7 +198,6 @@
     toggleLights.checked = Boolean(settings.showLights);
     toggleDiorama.checked = Boolean(settings.showDiorama);
     toggleSnowDusting.checked = Boolean(settings.showSnowDusting);
-    toggleStreakGlow.checked = Boolean(settings.showStreakGlow);
     toggleBurst.checked = Boolean(settings.showClickBurst);
     pauseLabel.textContent = settings.paused ? 'Tiếp tục' : 'Tạm dừng';
 
@@ -269,7 +263,6 @@
   toggleLights.addEventListener('change', (e) => updateSetting({ showLights: e.target.checked }));
   toggleDiorama.addEventListener('change', (e) => updateSetting({ showDiorama: e.target.checked }));
   toggleSnowDusting.addEventListener('change', (e) => updateSetting({ showSnowDusting: e.target.checked }));
-  toggleStreakGlow.addEventListener('change', (e) => updateSetting({ showStreakGlow: e.target.checked }));
   toggleBurst.addEventListener('change', (e) => updateSetting({ showClickBurst: e.target.checked }));
 
   snowSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
