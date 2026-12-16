@@ -321,6 +321,149 @@
     </svg>`;
   }
 
+  // 4-Corner Gold Meander Filigree (Họa tiết Chữ Vạn góc)
+  function buildCornerFiligree(strokeCol = 'rgba(253, 224, 71, 0.58)') {
+    return `<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+      <path d="M2,32 L2,2 L32,2" stroke="${strokeCol}" stroke-width="1.5" stroke-linecap="square"/>
+      <path d="M2,14 L10,14 L10,8 L6,8 L6,10" stroke="${strokeCol}" stroke-width="1.2" stroke-linecap="square"/>
+      <path d="M14,2 L14,10 L20,10 L20,6 L18,6" stroke="${strokeCol}" stroke-width="1.2" stroke-linecap="square"/>
+      <circle cx="2" cy="2" r="2" fill="${strokeCol}"/>
+    </svg>`;
+  }
+
+  // Rotating 12-Ray Đông Sơn Sunburst Mandala Watermark
+  function buildDongSonBackdrop(strokeCol = '#fde047') {
+    let rays = '';
+    for (let i = 0; i < 12; i++) {
+      const a = (i * 30 * Math.PI) / 180;
+      const aL = ((i * 30 - 9) * Math.PI) / 180;
+      const aR = ((i * 30 + 9) * Math.PI) / 180;
+      const x1 = 220 + Math.cos(aL) * 44;
+      const y1 = 220 + Math.sin(aL) * 44;
+      const xt = 220 + Math.cos(a) * 102;
+      const yt = 220 + Math.sin(a) * 102;
+      const x2 = 220 + Math.cos(aR) * 44;
+      const y2 = 220 + Math.sin(aR) * 44;
+      rays += `<polygon points="${x1.toFixed(1)},${y1.toFixed(1)} ${xt.toFixed(1)},${yt.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="${strokeCol}" opacity="0.45"/>`;
+    }
+    let teeth = '';
+    for (let i = 0; i < 48; i++) {
+      const a = (i * 7.5 * Math.PI) / 180;
+      const x1 = 220 + Math.cos(a) * 144;
+      const y1 = 220 + Math.sin(a) * 144;
+      const x2 = 220 + Math.cos(a) * 158;
+      const y2 = 220 + Math.sin(a) * 158;
+      teeth += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${strokeCol}" stroke-width="1.2"/>`;
+    }
+    let outerMotifs = '';
+    for (let i = 0; i < 16; i++) {
+      const a = (i * 22.5 * Math.PI) / 180;
+      const cx = 220 + Math.cos(a) * 184;
+      const cy = 220 + Math.sin(a) * 184;
+      outerMotifs += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="none" stroke="${strokeCol}" stroke-width="1.1"/>` +
+        `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="1.4" fill="${strokeCol}"/>`;
+    }
+    return `<svg class="cfx-dongson-svg" viewBox="0 0 440 440" fill="none" aria-hidden="true">
+      <circle cx="220" cy="220" r="42" stroke="${strokeCol}" stroke-width="1.6"/>
+      <circle cx="220" cy="220" r="18" fill="${strokeCol}" opacity="0.35"/>
+      ${rays}
+      <circle cx="220" cy="220" r="112" stroke="${strokeCol}" stroke-width="1.4" stroke-dasharray="4 4"/>
+      <circle cx="220" cy="220" r="142" stroke="${strokeCol}" stroke-width="1.4"/>
+      ${teeth}
+      <circle cx="220" cy="220" r="162" stroke="${strokeCol}" stroke-width="1.5"/>
+      ${outerMotifs}
+      <circle cx="220" cy="220" r="204" stroke="${strokeCol}" stroke-width="1.2" stroke-dasharray="6 6"/>
+    </svg>`;
+  }
+
+  // Asymmetric Top Corner Blossom Branches (with swaying Lì Xì or Hội An Lantern)
+  function buildCornerBranch(side = 'left', blossomA = '#fde047', blossomB = '#fbbf24', isHoiAn = false) {
+    const flip = side === 'right' ? 'transform="scale(-1,1) translate(-245,0)"' : '';
+    const flowers = [
+      [22, 12, 5.4], [46, 18, 4.8], [62, 11, 4.2], [86, 14, 5.0],
+      [108, 22, 4.5], [134, 15, 4.6], [160, 21, 3.8], [188, 13, 3.6],
+      [38, 30, 4.3], [76, 28, 3.8], [120, 30, 3.6], [212, 11, 3.0]
+    ].map(([cx, cy, r], i) => {
+      const col = i % 2 === 0 ? blossomA : blossomB;
+      const tw = i % 3 === 0 ? 'cfx-twinkle-a' : 'cfx-twinkle-b';
+      return `<g class="${tw}">
+        <circle cx="${cx}" cy="${(cy - r * 0.55).toFixed(1)}" r="${(r * 0.52).toFixed(1)}" fill="${col}"/>
+        <circle cx="${(cx + r * 0.52).toFixed(1)}" cy="${(cy - r * 0.12).toFixed(1)}" r="${(r * 0.52).toFixed(1)}" fill="${col}"/>
+        <circle cx="${(cx + r * 0.34).toFixed(1)}" cy="${(cy + r * 0.48).toFixed(1)}" r="${(r * 0.52).toFixed(1)}" fill="${col}"/>
+        <circle cx="${(cx - r * 0.34).toFixed(1)}" cy="${(cy + r * 0.48).toFixed(1)}" r="${(r * 0.52).toFixed(1)}" fill="${col}"/>
+        <circle cx="${(cx - r * 0.52).toFixed(1)}" cy="${(cy - r * 0.12).toFixed(1)}" r="${(r * 0.52).toFixed(1)}" fill="${col}"/>
+        <circle cx="${cx}" cy="${cy}" r="${(r * 0.3).toFixed(1)}" fill="#dc2626"/>
+      </g>`;
+    }).join('');
+
+    const hanging = isHoiAn
+      ? `<g class="cfx-lantern-a">
+          <line x1="74" y1="20" x2="74" y2="28" stroke="#fde047" stroke-width="1"/>
+          <ellipse cx="74" cy="36" rx="7.5" ry="6.5" fill="#dc2626"/>
+          <ellipse cx="74" cy="36" rx="3.4" ry="5.8" fill="#fbbf24" opacity="0.88"/>
+          <line x1="74" y1="42.5" x2="74" y2="51" stroke="#fde047" stroke-width="1.3"/>
+        </g>`
+      : `<g class="cfx-lantern-a">
+          <line x1="68" y1="21" x2="68" y2="29" stroke="#fde047" stroke-width="1"/>
+          <rect x="63.5" y="29" width="9" height="12.5" rx="1.5" fill="#dc2626" stroke="#fde047" stroke-width="0.9"/>
+          <circle cx="68" cy="34.5" r="2" fill="#fde047"/>
+          <line x1="68" y1="41.5" x2="68" y2="48" stroke="#ef4444" stroke-width="1.2"/>
+        </g>`;
+
+    return `<svg width="245" height="56" viewBox="0 0 245 56" fill="none" aria-hidden="true">
+      <g ${flip}>
+        <path d="M-4,4 C36,24 84,12 136,20 C168,24 196,12 224,10" stroke="#5c2810" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M36,16 C48,30 62,36 74,34" stroke="#5c2810" stroke-width="2" stroke-linecap="round"/>
+        <path d="M112,18 C126,28 142,32 158,28" stroke="#5c2810" stroke-width="1.7" stroke-linecap="round"/>
+        <ellipse cx="48" cy="14" rx="4.2" ry="1.8" transform="rotate(-24 48 14)" fill="#22c55e" opacity="0.88"/>
+        <ellipse cx="136" cy="16" rx="4" ry="1.7" transform="rotate(20 136 16)" fill="#22c55e" opacity="0.88"/>
+        ${hanging}
+        ${flowers}
+      </g>
+    </svg>`;
+  }
+
+  // Clickable Braided Red Firecracker String (Tràng Pháo Đỏ 7 đôi quả)
+  function buildFirecrackerString(poppedCount = 0) {
+    const pairs = 7;
+    let crackers = '';
+    for (let i = 0; i < pairs; i++) {
+      const y = 18 + i * 7.5;
+      const idxFromBottom = pairs - 1 - i;
+      const popped = idxFromBottom < poppedCount;
+      const cls = popped ? 'cfx-cracker-popped' : '';
+      crackers += `<g class="${cls}">
+        <rect x="6" y="${y}" width="10" height="4.2" rx="1.2" transform="rotate(-24 11 ${y + 2})" fill="#dc2626" stroke="#fde047" stroke-width="0.6"/>
+        <rect x="20" y="${y}" width="10" height="4.2" rx="1.2" transform="rotate(24 25 ${y + 2})" fill="#ef4444" stroke="#fde047" stroke-width="0.6"/>
+      </g>`;
+    }
+    return `<svg width="36" height="82" viewBox="0 0 36 82" fill="none" aria-hidden="true">
+      <polygon points="18,2 28,10 18,18 8,10" fill="#dc2626" stroke="#fde047" stroke-width="1.2"/>
+      <circle cx="18" cy="10" r="2.6" fill="#fde047"/>
+      <line x1="18" y1="18" x2="18" y2="73" stroke="#fde047" stroke-width="1.4" stroke-dasharray="2 1.5"/>
+      ${crackers}
+      <path d="M18,73 Q22,77 17,80" stroke="#fef08a" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="17" cy="80" r="2" fill="#f97316"/>
+    </svg>`;
+  }
+
+  // Gilded Crimson Balustrade Bottom Bar (Lan Can Sơn Son Thếp Vàng)
+  function buildBalustrade(isLightMode) {
+    const baseFill = isLightMode ? '#991b1b' : '#4a0b10';
+    const gold = isLightMode ? '#d97706' : '#fbbf24';
+    let posts = '';
+    for (let x = 28; x < 790; x += 38) {
+      posts += `<rect x="${x}" y="8" width="2.2" height="14" fill="${gold}" opacity="0.55"/>` +
+        `<circle cx="${x + 1.1}" cy="7.5" r="2" fill="${gold}" opacity="0.8"/>`;
+    }
+    return `<svg class="cfx-snowbank-svg cfx-balustrade-svg" viewBox="0 0 800 24" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="0" y="9" width="800" height="15" fill="${baseFill}" opacity="0.9"/>
+      <line x1="0" y1="9" x2="800" y2="9" stroke="${gold}" stroke-width="1.6"/>
+      <line x1="0" y1="13.5" x2="800" y2="13.5" stroke="${gold}" stroke-width="0.7" opacity="0.55"/>
+      ${posts}
+    </svg>`;
+  }
+
   // Sleek auspicious rolling cloud & blossom ground (matches Noel snowbank height)
   function buildSnowbank(isLightMode, presetId = 'mai-vang') {
     const fillBack = isLightMode
@@ -362,6 +505,11 @@
     getTreeTier,
     buildTetTree,
     buildRoofline,
-    buildSnowbank
+    buildSnowbank,
+    buildCornerFiligree,
+    buildDongSonBackdrop,
+    buildCornerBranch,
+    buildFirecrackerString,
+    buildBalustrade
   };
 })();
