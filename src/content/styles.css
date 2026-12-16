@@ -699,9 +699,14 @@
   transition: background 260ms ease !important;
 }
 
-.cfx-radar-card > *:not(.cfx-radar-card-aurora) {
+.cfx-radar-card > *:not(.cfx-radar-card-aurora):not(.cfx-radar-filigree) {
   position: relative;
   z-index: 2;
+}
+
+.cfx-radar-card > .cfx-radar-filigree {
+  position: absolute !important;
+  z-index: 4;
 }
 
 .cfx-radar-card-aurora {

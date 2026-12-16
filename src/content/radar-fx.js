@@ -54,17 +54,23 @@
     return { cx, cy, radius, parentGroup };
   }
 
-  function extractActivePoints(parentGroup, cx, cy) {
+  function extractActivePoints(parentGroup, cx, cy, radius) {
     const pts = [];
     const nodes = parentGroup.querySelectorAll('.activity-overview-point, ellipse, circle');
     nodes.forEach((node) => {
       if (node.closest('.cfx-radar-injected')) return;
-      const px = Number(node.getAttribute('cx'));
-      const py = Number(node.getAttribute('cy'));
+      const rawX = node.getAttribute('cx');
+      const rawY = node.getAttribute('cy');
+      if (rawX === null || rawY === null || rawX.trim() === '' || rawY.trim() === '') return;
+      const px = Number(rawX);
+      const py = Number(rawY);
       if (Number.isNaN(px) || Number.isNaN(py)) return;
+      const onAxis = Math.abs(px - cx) <= 3.5 || Math.abs(py - cy) <= 3.5;
+      if (!onAxis) return;
       const dist = Math.hypot(px - cx, py - cy);
-      if (dist > 6) {
-        pts.push({ x: px, y: py, dist });
+      if (dist > 6 && dist <= radius + 4) {
+        const dup = pts.some((p) => Math.hypot(p.x - px, p.y - py) < 4);
+        if (!dup) pts.push({ x: px, y: py, dist });
       }
     });
     return pts;
@@ -171,7 +177,7 @@
     svg.querySelectorAll('.cfx-radar-injected').forEach((n) => n.remove());
 
     const { cx, cy, radius: R, parentGroup } = geom;
-    const activePoints = extractActivePoints(parentGroup, cx, cy);
+    const activePoints = extractActivePoints(parentGroup, cx, cy, R);
 
     // 1. SVG <defs> (glow filter + conic aurora sweep gradient + radiant data fill)
     const defs = svgEl('defs', { class: 'cfx-radar-injected' });
