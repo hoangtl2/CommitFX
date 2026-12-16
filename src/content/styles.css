@@ -252,11 +252,11 @@
   box-shadow: 0 0 10px rgba(253, 224, 71, 0.92) !important;
 }
 
-/* Sleek Bottom Snowbank + Pure Scenic Props (taller evolving tree rises cleanly from snow) */
+/* Sleek Bottom Snowbank + Pure Scenic Props (generous clearance below legend text) */
 .cfx-diorama-footer {
   position: relative;
-  height: 44px;
-  margin-top: 2px;
+  height: 50px;
+  margin-top: 8px;
   padding: 0 16px 2px;
   display: flex;
   align-items: flex-end;
@@ -667,7 +667,166 @@
   .cfx-twinkle-a,
   .cfx-twinkle-b,
   .cfx-sleigh.cfx-flying,
-  .cfx-stats-toast {
+  .cfx-stats-toast,
+  .cfx-radar-sweep,
+  .cfx-radar-ping,
+  .cfx-radar-pulse,
+  .cfx-radar-node-halo,
+  .cfx-radar-core {
     animation: none !important;
   }
+}
+
+/* ==========================================================================
+   Activity Overview — Aurora Pulse Radar Upgrade
+   ========================================================================== */
+
+.cfx-radar-card {
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 10px !important;
+  background: var(--cfx-radar-card-bg) !important;
+  transition: background 260ms ease !important;
+}
+
+.cfx-radar-card > *:not(.cfx-radar-card-aurora) {
+  position: relative;
+  z-index: 2;
+}
+
+.cfx-radar-card-aurora {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 110px;
+  background: var(--cfx-radar-card-aurora);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cfx-radar-svg {
+  overflow: visible !important;
+}
+
+.cfx-radar-svg .activity-overview-axis {
+  stroke: var(--cfx-radar-axis) !important;
+  stroke-width: 1.45px !important;
+  stroke-linecap: round !important;
+}
+
+.cfx-radar-svg .js-highlight-blob {
+  fill: url(#cfxRadarPolyGrad) !important;
+  stroke: var(--cfx-radar-bright) !important;
+  stroke-width: 1.8px !important;
+  filter: url(#cfxRadarGlow);
+  transition: opacity 220ms ease;
+}
+
+.cfx-radar-svg .activity-overview-point {
+  fill: var(--cfx-radar-bright) !important;
+  stroke: var(--cfx-radar-primary) !important;
+  opacity: 0.45;
+}
+
+.cfx-radar-svg .activity-overview-percentage {
+  fill: #f8fafc !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  font-weight: 700 !important;
+}
+
+.cfx-radar-card.cfx-light .cfx-radar-svg .activity-overview-percentage {
+  fill: #0f172a !important;
+}
+
+.cfx-radar-svg .activity-overview-label {
+  fill: #94a3b8 !important;
+}
+
+.cfx-radar-card.cfx-light .cfx-radar-svg .activity-overview-label {
+  fill: #475569 !important;
+}
+
+/* 2-layer Aurora Sweep rotation */
+@keyframes cfxRadarSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.cfx-radar-sweep {
+  animation: cfxRadarSweep 7.5s linear infinite;
+}
+
+/* Expanding sonar ping from center */
+@keyframes cfxRadarPing {
+  0% {
+    transform: scale(0.08);
+    opacity: 0.65;
+  }
+  70% {
+    opacity: 0.14;
+  }
+  100% {
+    transform: scale(1.04);
+    opacity: 0;
+  }
+}
+
+.cfx-radar-ping {
+  animation: cfxRadarPing 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Traveling energy particles gliding from center out to active vertices */
+@keyframes cfxRadarPulse {
+  0% {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(var(--cfx-dx) * 0.18), calc(var(--cfx-dy) * 0.18)) scale(1);
+  }
+  84% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--cfx-dx), var(--cfx-dy)) scale(0.6);
+    opacity: 0;
+  }
+}
+
+.cfx-radar-pulse {
+  animation: cfxRadarPulse 2.9s cubic-bezier(0.22, 1, 0.36, 1) var(--cfx-pulse-delay, 0s) infinite;
+}
+
+/* Pulsing vertex star halos */
+@keyframes cfxRadarNodeHalo {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.24);
+  }
+}
+
+.cfx-radar-node-halo {
+  animation: cfxRadarNodeHalo 2.8s ease-in-out infinite;
+}
+
+/* Slow rotating frost core */
+@keyframes cfxRadarCoreSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.cfx-radar-core {
+  animation: cfxRadarCoreSpin 22s linear infinite;
+}
+
+.cfx-radar-card.cfx-paused .cfx-radar-sweep,
+.cfx-radar-card.cfx-paused .cfx-radar-ping,
+.cfx-radar-card.cfx-paused .cfx-radar-pulse,
+.cfx-radar-card.cfx-paused .cfx-radar-node-halo,
+.cfx-radar-card.cfx-paused .cfx-radar-core {
+  animation: none !important;
 }

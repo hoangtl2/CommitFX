@@ -13,6 +13,7 @@
     showDiorama: true,
     dioramaScene: 'full', // 'full' | 'cabin' | 'rudolph' | 'classic'
     showSnowDusting: true,
+    showRadarFX: true,
     showClickBurst: true,
     paused: false
   });

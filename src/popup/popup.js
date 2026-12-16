@@ -11,6 +11,7 @@
   const toggleLights = document.getElementById('toggleLights');
   const toggleDiorama = document.getElementById('toggleDiorama');
   const toggleSnowDusting = document.getElementById('toggleSnowDusting');
+  const toggleRadarFX = document.getElementById('toggleRadarFX');
   const toggleBurst = document.getElementById('toggleBurst');
   const presetListEl = document.getElementById('presetList');
   const snowSegEl = document.getElementById('snowSegmented');
@@ -198,6 +199,7 @@
     toggleLights.checked = Boolean(settings.showLights);
     toggleDiorama.checked = Boolean(settings.showDiorama);
     toggleSnowDusting.checked = Boolean(settings.showSnowDusting);
+    toggleRadarFX.checked = Boolean(settings.showRadarFX);
     toggleBurst.checked = Boolean(settings.showClickBurst);
     pauseLabel.textContent = settings.paused ? 'Tiếp tục' : 'Tạm dừng';
 
@@ -263,6 +265,7 @@
   toggleLights.addEventListener('change', (e) => updateSetting({ showLights: e.target.checked }));
   toggleDiorama.addEventListener('change', (e) => updateSetting({ showDiorama: e.target.checked }));
   toggleSnowDusting.addEventListener('change', (e) => updateSetting({ showSnowDusting: e.target.checked }));
+  toggleRadarFX.addEventListener('change', (e) => updateSetting({ showRadarFX: e.target.checked }));
   toggleBurst.addEventListener('change', (e) => updateSetting({ showClickBurst: e.target.checked }));
 
   snowSegEl.querySelectorAll('.seg-btn').forEach((btn) => {

@@ -17,7 +17,16 @@
         glow1: 'rgba(45, 212, 191, 0.34)',
         glow2: 'rgba(52, 211, 153, 0.56)',
         glow3: 'rgba(253, 224, 71, 0.66)',
-        glow4: 'rgba(45, 212, 191, 0.9)'
+        glow4: 'rgba(45, 212, 191, 0.9)',
+        radar: {
+          primary: '#35d18c',
+          bright: '#99f6e4',
+          accent: '#fde047',
+          ring: 'rgba(110, 231, 183, 0.2)',
+          axis: 'rgba(53, 209, 140, 0.6)',
+          cardBg: 'linear-gradient(180deg, #0b181f 0%, #0d131a 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 74% 0%, rgba(16, 185, 129, 0.22) 0%, transparent 74%)'
+        }
       },
       light: {
         stageBg: 'linear-gradient(180deg, #e5f7f4 0%, #f8fafc 70%, #e1f2ee 100%)',
@@ -28,7 +37,16 @@
         glow1: 'rgba(16, 185, 129, 0.18)',
         glow2: 'rgba(16, 185, 129, 0.28)',
         glow3: 'rgba(217, 119, 6, 0.38)',
-        glow4: 'rgba(20, 184, 166, 0.52)'
+        glow4: 'rgba(20, 184, 166, 0.52)',
+        radar: {
+          primary: '#10b981',
+          bright: '#059669',
+          accent: '#d97706',
+          ring: 'rgba(16, 185, 129, 0.2)',
+          axis: 'rgba(16, 185, 129, 0.55)',
+          cardBg: 'linear-gradient(180deg, #effaf7 0%, #ffffff 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 74% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 74%)'
+        }
       },
       bulbs: ['#fde047', '#34d399', '#fb7185', '#38bdf8'],
       burstColors: ['#fde047', '#2dd4bf', '#34d399', '#ffffff', '#fb7185'],
@@ -53,7 +71,16 @@
         glow1: 'rgba(56, 189, 248, 0.36)',
         glow2: 'rgba(56, 189, 248, 0.58)',
         glow3: 'rgba(98, 208, 255, 0.78)',
-        glow4: 'rgba(186, 230, 253, 0.96)'
+        glow4: 'rgba(186, 230, 253, 0.96)',
+        radar: {
+          primary: '#52c5ff',
+          bright: '#bae6fd',
+          accent: '#fde047',
+          ring: 'rgba(125, 211, 252, 0.22)',
+          axis: 'rgba(82, 197, 255, 0.62)',
+          cardBg: 'linear-gradient(180deg, #0a172b 0%, #0d131f 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 74% 0%, rgba(56, 189, 248, 0.24) 0%, transparent 74%)'
+        }
       },
       light: {
         stageBg: 'linear-gradient(180deg, #e5f3ff 0%, #f8fbff 70%, #dcecfb 100%)',
@@ -64,7 +91,16 @@
         glow1: 'rgba(59, 130, 246, 0.18)',
         glow2: 'rgba(14, 165, 233, 0.28)',
         glow3: 'rgba(14, 165, 233, 0.4)',
-        glow4: 'rgba(2, 132, 199, 0.54)'
+        glow4: 'rgba(2, 132, 199, 0.54)',
+        radar: {
+          primary: '#0ea5e9',
+          bright: '#0284c7',
+          accent: '#f59e0b',
+          ring: 'rgba(14, 165, 233, 0.2)',
+          axis: 'rgba(14, 165, 233, 0.55)',
+          cardBg: 'linear-gradient(180deg, #eef6ff 0%, #ffffff 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 74% 0%, rgba(56, 189, 248, 0.15) 0%, transparent 74%)'
+        }
       },
       bulbs: ['#ffffff', '#7dd3fc', '#38bdf8', '#e0f2fe'],
       burstColors: ['#e0f2fe', '#7dd3fc', '#38bdf8', '#ffffff', '#bae6fd'],
@@ -89,7 +125,16 @@
         glow1: 'rgba(245, 158, 11, 0.34)',
         glow2: 'rgba(245, 158, 11, 0.56)',
         glow3: 'rgba(251, 191, 36, 0.76)',
-        glow4: 'rgba(254, 240, 138, 0.94)'
+        glow4: 'rgba(254, 240, 138, 0.94)',
+        radar: {
+          primary: '#fbbf24',
+          bright: '#fef08a',
+          accent: '#fb923c',
+          ring: 'rgba(253, 224, 71, 0.2)',
+          axis: 'rgba(251, 191, 36, 0.6)',
+          cardBg: 'linear-gradient(180deg, #1b1524 0%, #11131d 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 74% 0%, rgba(251, 191, 36, 0.2) 0%, transparent 74%)'
+        }
       },
       light: {
         stageBg: 'linear-gradient(180deg, #fef2e2 0%, #fffaf2 70%, #f6e9d8 100%)',
@@ -100,7 +145,16 @@
         glow1: 'rgba(245, 158, 11, 0.18)',
         glow2: 'rgba(245, 158, 11, 0.28)',
         glow3: 'rgba(217, 119, 6, 0.4)',
-        glow4: 'rgba(245, 158, 11, 0.54)'
+        glow4: 'rgba(245, 158, 11, 0.54)',
+        radar: {
+          primary: '#f59e0b',
+          bright: '#d97706',
+          accent: '#ea580c',
+          ring: 'rgba(245, 158, 11, 0.22)',
+          axis: 'rgba(245, 158, 11, 0.55)',
+          cardBg: 'linear-gradient(180deg, #fef6ea 0%, #ffffff 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 74% 0%, rgba(245, 158, 11, 0.14) 0%, transparent 74%)'
+        }
       },
       bulbs: ['#fef08a', '#fbbf24', '#fb923c', '#ffffff'],
       burstColors: ['#fde68a', '#fbbf24', '#f97316', '#ffffff', '#fef08a'],

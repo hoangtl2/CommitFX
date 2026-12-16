@@ -1,0 +1,414 @@
+(() => {
+  const root = (window.CommitFX = window.CommitFX || {});
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  let activeCard = null;
+  let activeSvg = null;
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function findActivityOverviewElements() {
+    const svg =
+      document.querySelector('svg.js-activity-overview-graph') ||
+      document.querySelector('.js-activity-overview-graph-container svg');
+    if (!svg) return null;
+    const card =
+      svg.closest('.activity-overview-box') ||
+      svg.closest('.js-activity-overview-graph-container')?.parentElement ||
+      svg.parentElement;
+    return { svg, card };
+  }
+
+  function measureAxes(svg) {
+    const axes = Array.from(svg.querySelectorAll('line.activity-overview-axis, line'));
+    let hLine = null;
+    let vLine = null;
+
+    for (const line of axes) {
+      const x1 = Number(line.getAttribute('x1'));
+      const y1 = Number(line.getAttribute('y1'));
+      const x2 = Number(line.getAttribute('x2'));
+      const y2 = Number(line.getAttribute('y2'));
+      if ([x1, y1, x2, y2].some(Number.isNaN)) continue;
+      const dx = Math.abs(x2 - x1);
+      const dy = Math.abs(y2 - y1);
+      if (dx > 30 && dy < 2 && !hLine) hLine = { el: line, x1, y1, x2, y2 };
+      if (dy > 30 && dx < 2 && !vLine) vLine = { el: line, x1, y1, x2, y2 };
+    }
+
+    if (!hLine || !vLine) return null;
+
+    const cx = (hLine.x1 + hLine.x2) / 2;
+    const cy = (vLine.y1 + vLine.y2) / 2;
+    const rx = Math.abs(hLine.x2 - hLine.x1) / 2;
+    const ry = Math.abs(vLine.y2 - vLine.y1) / 2;
+    const radius = Math.min(rx, ry);
+    const parentGroup = hLine.el.parentNode;
+
+    return { cx, cy, radius, parentGroup };
+  }
+
+  function extractActivePoints(parentGroup, cx, cy) {
+    const pts = [];
+    const nodes = parentGroup.querySelectorAll('.activity-overview-point, ellipse, circle');
+    nodes.forEach((node) => {
+      if (node.closest('.cfx-radar-injected')) return;
+      const px = Number(node.getAttribute('cx'));
+      const py = Number(node.getAttribute('cy'));
+      if (Number.isNaN(px) || Number.isNaN(py)) return;
+      const dist = Math.hypot(px - cx, py - cy);
+      if (dist > 6) {
+        pts.push({ x: px, y: py, dist });
+      }
+    });
+    return pts;
+  }
+
+  function clearCardVars(card) {
+    const vars = [
+      '--cfx-radar-primary',
+      '--cfx-radar-bright',
+      '--cfx-radar-accent',
+      '--cfx-radar-ring',
+      '--cfx-radar-axis',
+      '--cfx-radar-card-bg',
+      '--cfx-radar-card-aurora'
+    ];
+    for (const v of vars) card.style.removeProperty(v);
+  }
+
+  function teardown() {
+    if (activeSvg) {
+      activeSvg.querySelectorAll('.cfx-radar-injected').forEach((n) => n.remove());
+      activeSvg.classList.remove('cfx-radar-svg');
+      activeSvg = null;
+    }
+    if (activeCard) {
+      activeCard.querySelectorAll('.cfx-radar-card-aurora').forEach((n) => n.remove());
+      activeCard.classList.remove('cfx-radar-card', 'cfx-paused', 'cfx-light');
+      clearCardVars(activeCard);
+      activeCard = null;
+    }
+  }
+
+  function mountOrUpdate(settings, preset, isLightMode) {
+    if (!settings.enabled || !settings.showRadarFX || !preset) {
+      teardown();
+      return;
+    }
+
+    const found = findActivityOverviewElements();
+    if (!found) {
+      teardown();
+      return;
+    }
+
+    const { svg, card } = found;
+    const geom = measureAxes(svg);
+    if (!geom || !geom.parentGroup || geom.radius < 20) {
+      return;
+    }
+
+    if ((activeSvg && activeSvg !== svg) || (activeCard && activeCard !== card)) {
+      teardown();
+    }
+
+    activeSvg = svg;
+    activeCard = card;
+
+    const palette = isLightMode ? preset.light : preset.dark;
+    const rTok = palette.radar;
+    if (!rTok) return;
+
+    // Apply card styling & aurora wash
+    card.classList.add('cfx-radar-card');
+    card.classList.toggle('cfx-paused', Boolean(settings.paused));
+    card.classList.toggle('cfx-light', Boolean(isLightMode));
+    card.style.setProperty('--cfx-radar-primary', rTok.primary);
+    card.style.setProperty('--cfx-radar-bright', rTok.bright);
+    card.style.setProperty('--cfx-radar-accent', rTok.accent);
+    card.style.setProperty('--cfx-radar-ring', rTok.ring);
+    card.style.setProperty('--cfx-radar-axis', rTok.axis);
+    card.style.setProperty('--cfx-radar-card-bg', rTok.cardBg);
+    card.style.setProperty('--cfx-radar-card-aurora', rTok.cardAurora);
+
+    let cardAurora = card.querySelector('.cfx-radar-card-aurora');
+    if (settings.showAurora) {
+      if (!cardAurora) {
+        cardAurora = document.createElement('div');
+        cardAurora.className = 'cfx-radar-card-aurora';
+        cardAurora.setAttribute('aria-hidden', 'true');
+        card.prepend(cardAurora);
+      }
+    } else if (cardAurora) {
+      cardAurora.remove();
+    }
+
+    svg.classList.add('cfx-radar-svg');
+
+    // Re-build clean SVG layers inside GitHub's exact axis group
+    svg.querySelectorAll('.cfx-radar-injected').forEach((n) => n.remove());
+
+    const { cx, cy, radius: R, parentGroup } = geom;
+    const activePoints = extractActivePoints(parentGroup, cx, cy);
+
+    // 1. SVG <defs> (glow filter + conic aurora sweep gradient + radiant data fill)
+    const defs = svgEl('defs', { class: 'cfx-radar-injected' });
+
+    const glowFilter = svgEl('filter', {
+      id: 'cfxRadarGlow',
+      x: '-45%',
+      y: '-45%',
+      width: '190%',
+      height: '190%'
+    });
+    glowFilter.appendChild(svgEl('feGaussianBlur', { stdDeviation: isLightMode ? '1.8' : '3', result: 'blur' }));
+    const merge = svgEl('feMerge');
+    merge.appendChild(svgEl('feMergeNode', { in: 'blur' }));
+    merge.appendChild(svgEl('feMergeNode', { in: 'SourceGraphic' }));
+    glowFilter.appendChild(merge);
+    defs.appendChild(glowFilter);
+
+    const sweepGrad = svgEl('linearGradient', {
+      id: 'cfxRadarSweepGrad',
+      x1: '0%',
+      y1: '0%',
+      x2: '100%',
+      y2: '100%'
+    });
+    sweepGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': rTok.bright, 'stop-opacity': isLightMode ? '0.28' : '0.42' }));
+    sweepGrad.appendChild(svgEl('stop', { offset: '45%', 'stop-color': rTok.primary, 'stop-opacity': isLightMode ? '0.12' : '0.18' }));
+    sweepGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': rTok.primary, 'stop-opacity': '0' }));
+    defs.appendChild(sweepGrad);
+
+    const polyGrad = svgEl('radialGradient', {
+      id: 'cfxRadarPolyGrad',
+      cx: '50%',
+      cy: '50%',
+      r: '68%'
+    });
+    polyGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': rTok.bright, 'stop-opacity': isLightMode ? '0.32' : '0.48' }));
+    polyGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': rTok.primary, 'stop-opacity': isLightMode ? '0.14' : '0.22' }));
+    defs.appendChild(polyGrad);
+
+    const hubGrad = svgEl('radialGradient', {
+      id: 'cfxRadarHubGrad',
+      cx: '50%',
+      cy: '50%',
+      r: '50%'
+    });
+    hubGrad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': rTok.primary, 'stop-opacity': isLightMode ? '0.12' : '0.2' }));
+    hubGrad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': rTok.primary, 'stop-opacity': '0' }));
+    defs.appendChild(hubGrad);
+
+    svg.prepend(defs);
+
+    // 2. Back Layer (polar rings, compass ticks, sonar ping, 2-layer aurora sweep)
+    const backGroup = svgEl('g', {
+      class: 'cfx-radar-back cfx-radar-injected',
+      'pointer-events': 'none'
+    });
+
+    // Ambient center glow disc
+    backGroup.appendChild(svgEl('circle', {
+      cx,
+      cy,
+      r: (R * 0.92).toFixed(1),
+      fill: 'url(#cfxRadarHubGrad)'
+    }));
+
+    // 3 Concentric polar rings
+    backGroup.appendChild(svgEl('circle', {
+      cx, cy, r: (R * 0.34).toFixed(1),
+      fill: 'none', stroke: rTok.ring, 'stroke-width': '1', 'stroke-dasharray': '2 3.5'
+    }));
+    backGroup.appendChild(svgEl('circle', {
+      cx, cy, r: (R * 0.67).toFixed(1),
+      fill: 'none', stroke: rTok.ring, 'stroke-width': '1', 'stroke-dasharray': '3 4'
+    }));
+    backGroup.appendChild(svgEl('circle', {
+      cx, cy, r: R.toFixed(1),
+      fill: 'none', stroke: rTok.ring, 'stroke-width': '1.1'
+    }));
+
+    // Subtle 45-degree diagonal crosshairs
+    const diag = R * 0.7071;
+    backGroup.appendChild(svgEl('line', {
+      x1: (cx - diag).toFixed(1), y1: (cy - diag).toFixed(1),
+      x2: (cx + diag).toFixed(1), y2: (cy + diag).toFixed(1),
+      stroke: rTok.ring, 'stroke-width': '0.85', 'stroke-dasharray': '2 5', opacity: '0.65'
+    }));
+    backGroup.appendChild(svgEl('line', {
+      x1: (cx + diag).toFixed(1), y1: (cy - diag).toFixed(1),
+      x2: (cx - diag).toFixed(1), y2: (cy + diag).toFixed(1),
+      stroke: rTok.ring, 'stroke-width': '0.85', 'stroke-dasharray': '2 5', opacity: '0.65'
+    }));
+
+    // Precision 15-degree compass ticks along the outer ring
+    for (let deg = 0; deg < 360; deg += 15) {
+      if (deg % 90 === 0) continue; // skip main axes
+      const rad = (deg * Math.PI) / 180;
+      const isMajor = deg % 45 === 0;
+      const innerR = R - (isMajor ? 5 : 2.6);
+      backGroup.appendChild(svgEl('line', {
+        x1: (cx + Math.cos(rad) * innerR).toFixed(1),
+        y1: (cy + Math.sin(rad) * innerR).toFixed(1),
+        x2: (cx + Math.cos(rad) * R).toFixed(1),
+        y2: (cy + Math.sin(rad) * R).toFixed(1),
+        stroke: isMajor ? rTok.axis : rTok.ring,
+        'stroke-width': isMajor ? '1.15' : '0.85',
+        'stroke-linecap': 'round',
+        opacity: isMajor ? '0.75' : '0.6'
+      }));
+    }
+
+    // Expanding sonar ping ring from center
+    const pingRing = svgEl('circle', {
+      cx, cy, r: (R * 0.96).toFixed(1),
+      fill: 'none',
+      stroke: rTok.bright,
+      'stroke-width': '1.2',
+      class: 'cfx-radar-ping'
+    });
+    pingRing.style.transformOrigin = `${cx}px ${cy}px`;
+    backGroup.appendChild(pingRing);
+
+    // 2-Layer Sweeping Aurora Radar Beam (68-deg gradient fan + crisp leading scanner ray)
+    const sweepGroup = svgEl('g', { class: 'cfx-radar-sweep' });
+    sweepGroup.style.transformOrigin = `${cx}px ${cy}px`;
+
+    const sweepAngle = (68 * Math.PI) / 180;
+    const endX = cx - Math.sin(sweepAngle) * R;
+    const endY = cy - Math.cos(sweepAngle) * R;
+    // Wedge trailing counter-clockwise behind the top vertical leading ray (clockwise sweep!)
+    const wedgePath = `M ${cx.toFixed(1)} ${cy.toFixed(1)} L ${endX.toFixed(1)} ${endY.toFixed(1)} A ${R.toFixed(1)} ${R.toFixed(1)} 0 0 1 ${cx.toFixed(1)} ${(cy - R).toFixed(1)} Z`;
+
+    sweepGroup.appendChild(svgEl('path', {
+      d: wedgePath,
+      fill: 'url(#cfxRadarSweepGrad)'
+    }));
+
+    // Razor-sharp leading scanner ray
+    sweepGroup.appendChild(svgEl('line', {
+      x1: cx.toFixed(1),
+      y1: cy.toFixed(1),
+      x2: cx.toFixed(1),
+      y2: (cy - R).toFixed(1),
+      stroke: rTok.bright,
+      'stroke-width': '1.5',
+      'stroke-linecap': 'round',
+      filter: 'url(#cfxRadarGlow)'
+    }));
+
+    // Bright tip beacon on the outer edge of the scanner ray
+    sweepGroup.appendChild(svgEl('circle', {
+      cx: cx.toFixed(1),
+      cy: (cy - R).toFixed(1),
+      r: '2.2',
+      fill: '#ffffff',
+      filter: 'url(#cfxRadarGlow)'
+    }));
+
+    backGroup.appendChild(sweepGroup);
+    parentGroup.prepend(backGroup);
+
+    // 3. Front Layer (traveling energy pulses + star vertex beacons + crystalline center hub)
+    const frontGroup = svgEl('g', {
+      class: 'cfx-radar-front cfx-radar-injected',
+      'pointer-events': 'none'
+    });
+
+    activePoints.forEach((pt, idx) => {
+      const dx = pt.x - cx;
+      const dy = pt.y - cy;
+
+      // 2 staggered energy pulses traveling smoothly along each active axis
+      for (let k = 0; k < 2; k++) {
+        const pulse = svgEl('circle', {
+          cx: cx.toFixed(1),
+          cy: cy.toFixed(1),
+          r: k === 0 ? '2.6' : '1.9',
+          fill: k === 0 ? '#ffffff' : rTok.accent,
+          filter: 'url(#cfxRadarGlow)',
+          class: 'cfx-radar-pulse'
+        });
+        pulse.style.setProperty('--cfx-dx', `${dx.toFixed(1)}px`);
+        pulse.style.setProperty('--cfx-dy', `${dy.toFixed(1)}px`);
+        pulse.style.setProperty('--cfx-pulse-delay', `${(idx * 0.7 + k * 1.45).toFixed(2)}s`);
+        frontGroup.appendChild(pulse);
+      }
+
+      // Layered beacon halo + crisp 4-point crystal star at vertex
+      const halo = svgEl('circle', {
+        cx: pt.x.toFixed(1),
+        cy: pt.y.toFixed(1),
+        r: pt.dist > R * 0.45 ? '8.5' : '6.5',
+        fill: rTok.primary,
+        opacity: '0.42',
+        class: 'cfx-radar-node-halo'
+      });
+      halo.style.transformOrigin = `${pt.x}px ${pt.y}px`;
+      frontGroup.appendChild(halo);
+
+      const s = pt.dist > R * 0.45 ? 5.6 : 4.2;
+      const inner = s * 0.34;
+      const starPts = [
+        `${pt.x},${pt.y - s}`,
+        `${pt.x + inner},${pt.y - inner}`,
+        `${pt.x + s},${pt.y}`,
+        `${pt.x + inner},${pt.y + inner}`,
+        `${pt.x},${pt.y + s}`,
+        `${pt.x - inner},${pt.y + inner}`,
+        `${pt.x - s},${pt.y}`,
+        `${pt.x - inner},${pt.y - inner}`
+      ].join(' ');
+
+      frontGroup.appendChild(svgEl('polygon', {
+        points: starPts,
+        fill: '#ffffff',
+        stroke: rTok.bright,
+        'stroke-width': '0.7',
+        filter: 'url(#cfxRadarGlow)'
+      }));
+    });
+
+    // Rotating crystalline frost core at center (0, 0)
+    const centerHub = svgEl('g', { class: 'cfx-radar-core' });
+    centerHub.style.transformOrigin = `${cx}px ${cy}px`;
+    const cr = 5.5;
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI) / 3;
+      centerHub.appendChild(svgEl('line', {
+        x1: (cx - Math.cos(a) * cr).toFixed(1),
+        y1: (cy - Math.sin(a) * cr).toFixed(1),
+        x2: (cx + Math.cos(a) * cr).toFixed(1),
+        y2: (cy + Math.sin(a) * cr).toFixed(1),
+        stroke: rTok.bright,
+        'stroke-width': '1',
+        'stroke-linecap': 'round',
+        opacity: '0.85'
+      }));
+    }
+    centerHub.appendChild(svgEl('circle', {
+      cx: cx.toFixed(1),
+      cy: cy.toFixed(1),
+      r: '2.4',
+      fill: '#ffffff',
+      filter: 'url(#cfxRadarGlow)'
+    }));
+    frontGroup.appendChild(centerHub);
+
+    parentGroup.appendChild(frontGroup);
+  }
+
+  root.RadarFX = {
+    mountOrUpdate,
+    teardown
+  };
+})();

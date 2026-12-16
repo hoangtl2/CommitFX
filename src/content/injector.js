@@ -69,6 +69,9 @@
       window.removeEventListener('resize', smokeResizeHandler);
       smokeResizeHandler = null;
     }
+    if (root.RadarFX) {
+      root.RadarFX.teardown();
+    }
     if (snowEngine) {
       snowEngine.destroy();
       snowEngine = null;
@@ -222,12 +225,15 @@
     `;
 
     externalBar.querySelector('.cfx-sleigh-trigger').addEventListener('click', triggerSleigh);
-    externalBar.querySelector('.cfx-pause-trigger').addEventListener('click', () => {
-      const nextPaused = !settings.paused;
-      settings.paused = nextPaused;
-      root.Storage.saveSettings({ paused: nextPaused });
-      renderStageContents(stage);
-    });
+      externalBar.querySelector('.cfx-pause-trigger').addEventListener('click', () => {
+        const nextPaused = !settings.paused;
+        settings.paused = nextPaused;
+        root.Storage.saveSettings({ paused: nextPaused });
+        renderStageContents(stage);
+        if (root.RadarFX) {
+          root.RadarFX.mountOrUpdate(settings, getActivePreset(), detectLightMode());
+        }
+      });
   }
 
   function renderStageContents(stage) {
@@ -536,6 +542,10 @@
 
     activeStage = stage;
     renderStageContents(stage);
+
+    if (root.RadarFX) {
+      root.RadarFX.mountOrUpdate(settings, getActivePreset(), detectLightMode());
+    }
   }
 
   function scheduleMount() {
@@ -556,7 +566,11 @@
         }
         if (m.addedNodes && m.addedNodes.length > 0) {
           for (const node of m.addedNodes) {
-            if (node.nodeType === 1 && (node.matches?.('.js-calendar-graph, .ContributionCalendar-grid') || node.querySelector?.('.js-calendar-graph'))) {
+            if (
+              node.nodeType === 1 &&
+              (node.matches?.('.js-calendar-graph, .ContributionCalendar-grid, .js-activity-overview-graph, .js-activity-overview-graph-container') ||
+                node.querySelector?.('.js-calendar-graph, .js-activity-overview-graph'))
+            ) {
               scheduleMount();
               return;
             }
