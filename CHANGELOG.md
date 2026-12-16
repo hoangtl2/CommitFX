@@ -5,6 +5,20 @@ All notable changes to **CommitFX** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-17
+
+### Added
+- **Tết v0.5 — "Đại Hội Khai Xuân" Architectural Overhaul:** Distinct Vietnamese visual identity breaking completely away from Noel's winter layout:
+  - **4-Corner Gold Meander Filigree (`Chữ Vạn`)**, asymmetric **Corner Blossom Branches** with swaying Lì Xì/lanterns, centered **Hoành Phi Plaque**, and responsive left/right **Vertical Calligraphic Scrolls (`Câu Đối Đỏ`)**.
+  - **Rotating 12-Ray Đông Sơn Sunburst** backdrop + authentic **Mặt Trống Đồng Đông Sơn** Activity Overview Radar (12-ray sun core, 36-tooth sawtooth outer ring, and 5-petal blossom beacons).
+  - **Opposite-Gravity Motion:** Warm glowing **Sky Lanterns (`Thiên Đăng`)** drifting upward alongside diagonal wind-swept 5-petal blossoms.
+  - **Clickable Braided Red Firecracker String (`Tràng Pháo Đỏ`):** Burns up with sequential pops, showers red/pink paper confetti (`xác pháo`), and culminates in Giao Thừa Fireworks.
+  - **Golden Imperial Dragon Flyby (`Rồng Vàng Du Xuân`):** 16-segment undulating golden dragon chasing a glowing pearl (`Ngọc Châu`) with stardust trail.
+- **Upgraded Hero Art Craft:**
+  - **Lush Full-Bloom 5-Tier Bonsai Trees (`Mai Vàng`, `Đào Phai`, `Quất Trĩu Quả`):** Sculpted imperial porcelain pot with gold medallion & mossy rim, overflowing with 12–34 multi-tone 5-petal blossoms and swaying Lì Xì envelopes.
+  - **Majestic Lion Head & Red Festival Drum (`Đầu Lân & Trống Hội Đỏ`):** Multi-shaded dimensional crimson-gold Lion with scrolled horn, pearl mirror, blinking eyes, fluffy collar, and interactive festival drum.
+- **Radiant Imperial Palettes:** Upgraded presets (`Sơn Son Hoàng Kim`, `Vườn Đào Nắng Xuân`, `Đêm Hội Phố Cổ`) with vivid lacquer crimson/rosewood/emerald tones and warm *Giấy Điệp* Light Mode, reflected across live graph, popup, and 2x PNG export.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
