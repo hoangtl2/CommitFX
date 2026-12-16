@@ -25,7 +25,12 @@ Planned incremental milestones designed for clean, focused releases:
 - [x] **Tết / Lunar New Year Pack** (`Hoa Mai Phương Nam`, `Hoa Đào Nhật Tân`, `Phố Cổ Hội An`, swaying lanterns, 3D petals, Giao Thừa fireworks, 5-tier evolving Mai/Đào/Quất trees, interactive Lion & Tea/Bánh Chưng diorama, Lì Xì Recap + Quẻ Code Đầu Năm, Mùng 1–3 Tết gold coin highlight, and 2x PNG export)
 - [x] **Multi-Season Popup Switcher** (`Tết Edition` ↔ `Noel Edition`)
 
-## v0.5.0 — Motion Export & Showcase
+## v0.5.0 — Tết "Đại Hội Khai Xuân" Overhaul
+- [x] **Distinct Vietnamese Architectural Identity:** 4-corner Chữ Vạn filigree, corner blossom branches, Hoành Phi plaque, vertical Câu Đối scrolls, rotating 12-ray Đông Sơn sunburst, and authentic Đông Sơn Bronze Drum Activity Radar.
+- [x] **Opposite-Gravity Motion & Exclusive Rituals:** Upward-drifting Thiên Đăng Sky Lanterns, clickable burning Tràng Pháo Đỏ with red confetti (`xác pháo`), and undulating Golden Dragon (`Rồng Vàng Du Xuân`) flyby.
+- [x] **Hero Art Craft Upgrade:** Lush full-bloom 5-tier bonsai trees in imperial porcelain pots and majestic Lion Head + Red Festival Drum (`Đầu Lân & Trống Hội Đỏ`), synced with 2x PNG export.
+
+## v0.6.0 — Motion Export & Showcase
 - [ ] **Short Animated Clip Export (WebM/GIF):** Capture a 3-second looping snowfall/fireworks clip right from the browser.
 - [ ] **GitHub Pages Live Demo & Automated Release Workflow.**
 

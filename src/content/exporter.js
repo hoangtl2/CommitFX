@@ -684,59 +684,98 @@
 
   function drawTetTreeProp(ctx, x, y, tier = 3, treeKind = 'mai') {
     ctx.save();
-    const scale = 0.72 + tier * 0.1;
+    const scale = 0.68 + tier * 0.085;
     ctx.translate(x, y);
     ctx.scale(scale, scale);
-    const potColor = treeKind === 'dao' ? '#0f766e' : '#b91c1c';
-    const potRim = treeKind === 'dao' ? '#2dd4bf' : '#ef4444';
-    const blossomA = treeKind === 'dao' ? '#fecdd3' : treeKind === 'quat' ? '#fb923c' : '#fde047';
-    const blossomB = treeKind === 'dao' ? '#fb7185' : treeKind === 'quat' ? '#f97316' : '#facc15';
+    const isDao = treeKind === 'dao';
+    const isQuat = treeKind === 'quat';
+    const potCol = isDao ? '#0f766e' : '#dc2626';
+    const potRim = isDao ? '#14b8a6' : '#ef4444';
+    const bLight = isDao ? '#fff1f2' : isQuat ? '#fdba74' : '#fef9c3';
+    const bMid = isDao ? '#fecdd3' : isQuat ? '#fb923c' : '#fde047';
+    const bDeep = isDao ? '#fb7185' : isQuat ? '#ea580c' : '#f59e0b';
+    const cloudCol = isDao ? 'rgba(253,164,175,0.34)' : isQuat ? 'rgba(22,163,74,0.82)' : 'rgba(250,204,21,0.32)';
 
-    ctx.strokeStyle = '#5c2d16'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(24, 41); ctx.quadraticCurveTo(22.5, 34, 24, 24); ctx.stroke();
-
-    if (treeKind === 'quat') {
-      ctx.fillStyle = '#15803d';
-      ctx.beginPath(); ctx.ellipse(24, 23, 8 + tier * 2.1, 7 + tier * 1.7, 0, 0, Math.PI * 2); ctx.fill();
-    } else {
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(24, 37); ctx.quadraticCurveTo(20, 29, 13, 21);
-      ctx.moveTo(24, 34); ctx.quadraticCurveTo(28, 27, 36, 20);
-      ctx.moveTo(24, 31); ctx.lineTo(24, 11);
-      ctx.stroke();
+    // Canopy glow clouds
+    for (const [cx, cy, rx, ry] of [[38, 22, 18, 12], [22, 26, 13, 10], [54, 21, 14, 10], [36, 13, 15, 9]]) {
+      ctx.fillStyle = cloudCol;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
     }
 
+    // Sweeping organic bonsai trunk & branches
+    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(36, 46); ctx.quadraticCurveTo(33, 33, 46, 23); ctx.quadraticCurveTo(56, 16, 66, 15); ctx.stroke();
+    ctx.strokeStyle = '#5c2810'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(35, 38); ctx.quadraticCurveTo(23, 29, 12, 23);
+    ctx.moveTo(40, 29); ctx.quadraticCurveTo(37, 18, 38, 9);
+    ctx.stroke();
+
+    // Dense layered blossoms
     const spots = [
-      [24, 24], [18, 28], [30, 27], [14, 22], [34, 22],
-      [24, 17], [11, 27], [37, 26], [19, 14], [29, 14],
-      [13, 15], [35, 15], [24, 10], [8, 21], [40, 21]
+      [36, 22], [26, 26], [46, 23], [32, 16], [42, 15], [20, 22], [52, 18], [38, 28],
+      [29, 21], [49, 26], [15, 25], [57, 22], [24, 15], [46, 11], [36, 10], [13, 19],
+      [61, 16], [21, 29], [42, 29], [31, 12], [53, 13], [18, 15], [65, 19], [28, 31],
+      [55, 27], [40, 8], [25, 10], [48, 18], [34, 25], [22, 19]
     ];
-    const count = tier === 1 ? 3 : tier === 2 ? 6 : tier === 3 ? 10 : tier === 4 ? 13 : 15;
+    const count = Math.min(spots.length, 10 + tier * 4);
     for (let i = 0; i < count; i++) {
       const [bx, by] = spots[i];
-      const col = i % 2 === 0 ? blossomA : blossomB;
+      const col = i % 3 === 0 ? bLight : i % 3 === 1 ? bMid : bDeep;
       ctx.save();
-      ctx.shadowColor = col; ctx.shadowBlur = 5;
+      ctx.shadowColor = col; ctx.shadowBlur = 4;
       ctx.fillStyle = col;
-      ctx.beginPath(); ctx.arc(bx, by, 2.5, 0, Math.PI * 2); ctx.fill();
+      if (isQuat) {
+        ctx.beginPath(); ctx.arc(bx, by, 2.7, 0, Math.PI * 2); ctx.fill();
+      } else {
+        for (let k = 0; k < 5; k++) {
+          const a = (k * Math.PI * 2) / 5;
+          ctx.beginPath(); ctx.arc(bx + Math.cos(a) * 1.7, by + Math.sin(a) * 1.7, 1.6, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(bx, by, 0.9, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
 
     if (tier >= 3) {
-      ctx.fillStyle = '#dc2626';
-      roundRectPath(ctx, 13.5, 28, 3.2, 4.4, 0.6); ctx.fill();
-      roundRectPath(ctx, 31.5, 27.5, 3.2, 4.4, 0.6); ctx.fill();
+      ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 0.6;
+      for (const [lx, ly] of [[18, 33], [51, 30], ...(tier >= 4 ? [[34, 30]] : [])]) {
+        roundRectPath(ctx, lx, ly, 4.2, 6, 0.7); ctx.fill(); ctx.stroke();
+      }
     }
 
-    ctx.fillStyle = potColor;
+    // Imperial porcelain pot with gold rim & medallion
+    ctx.fillStyle = '#15803d';
+    ctx.beginPath(); ctx.ellipse(36, 45.5, 13, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = potCol; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.moveTo(15.5, 39.5); ctx.lineTo(32.5, 39.5);
-    ctx.lineTo(30, 49.5); ctx.lineTo(18, 49.5); ctx.closePath(); ctx.fill();
+    ctx.moveTo(21, 46.5); ctx.lineTo(51, 46.5); ctx.lineTo(46.5, 57.5); ctx.lineTo(25.5, 57.5); ctx.closePath();
+    ctx.fill(); ctx.stroke();
     ctx.fillStyle = potRim;
-    roundRectPath(ctx, 14.2, 37.5, 19.6, 2.6, 1.1); ctx.fill();
+    roundRectPath(ctx, 19, 44.2, 34, 3.1, 1.3); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fde047';
-    ctx.fillRect(16.4, 42.5, 15.2, 1.5);
+    ctx.beginPath(); ctx.moveTo(36, 49); ctx.lineTo(39.4, 52.4); ctx.lineTo(36, 55.8); ctx.lineTo(32.6, 52.4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLionDrumProp(ctx, x, y) {
+    drawLionProp(ctx, x, y);
+    ctx.save();
+    ctx.translate(x + 44, y + 6);
+    ctx.scale(0.88, 0.88);
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(10, 44); ctx.lineTo(30, 28); ctx.moveTo(32, 44); ctx.lineTo(12, 28); ctx.stroke();
+    ctx.fillStyle = '#b91c1c'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(22, 26, 13.5, 11.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(19.5, 26, 9.8, 9.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.arc(19.5, 26, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(19.5, 26, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(28, 10); ctx.lineTo(17, 21); ctx.stroke();
     ctx.restore();
   }
 
@@ -795,14 +834,14 @@
       bgGrad.addColorStop(0, isTet ? '#fff7eb' : '#f0f7ff');
       bgGrad.addColorStop(1, '#ffffff');
     } else if (preset.id === 'mai-vang') {
-      bgGrad.addColorStop(0, '#190d09');
-      bgGrad.addColorStop(1, '#110908');
+      bgGrad.addColorStop(0, '#3c090e');
+      bgGrad.addColorStop(1, '#1d0508');
     } else if (preset.id === 'dao-xuan') {
-      bgGrad.addColorStop(0, '#1a0b11');
-      bgGrad.addColorStop(1, '#120a0f');
+      bgGrad.addColorStop(0, '#3a091a');
+      bgGrad.addColorStop(1, '#1d060f');
     } else if (preset.id === 'hoi-an') {
-      bgGrad.addColorStop(0, '#081817');
-      bgGrad.addColorStop(1, '#140f0e');
+      bgGrad.addColorStop(0, '#072924');
+      bgGrad.addColorStop(1, '#260d09');
     } else if (preset.id === 'evergreen') {
       bgGrad.addColorStop(0, '#0a181f');
       bgGrad.addColorStop(1, '#0d131a');
@@ -1037,10 +1076,29 @@
       ctx.restore();
     }
 
-    // Crystalline frost center hub
-    drawCrystalFlake(ctx, rcx, rcy, 5, 0, rTok.bright, 1);
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(rcx, rcy, 2.2, 0, Math.PI * 2); ctx.fill();
+    // Center hub: Đông Sơn 12-ray Sun Star (Tet) vs Crystalline frost core (Noel)
+    if (isTet) {
+      ctx.fillStyle = rTok.bright;
+      for (let i = 0; i < 12; i++) {
+        const a = (i * 30 * Math.PI) / 180;
+        const aL = ((i * 30 - 11) * Math.PI) / 180;
+        const aR = ((i * 30 + 11) * Math.PI) / 180;
+        ctx.beginPath();
+        ctx.moveTo(rcx + Math.cos(aL) * 4, rcy + Math.sin(aL) * 4);
+        ctx.lineTo(rcx + Math.cos(a) * 11, rcy + Math.sin(a) * 11);
+        ctx.lineTo(rcx + Math.cos(aR) * 4, rcy + Math.sin(aR) * 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(rcx, rcy, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      drawCrystalFlake(ctx, rcx, rcy, 5, 0, rTok.bright, 1);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(rcx, rcy, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
 
     // Axis labels + percentages
     ctx.textAlign = 'center';
@@ -1152,11 +1210,11 @@
         bgGrad.addColorStop(0, '#eaf5ff'); bgGrad.addColorStop(0.65, '#f8fafc'); bgGrad.addColorStop(1, '#e2eef8');
       }
     } else if (preset.id === 'mai-vang') {
-      bgGrad.addColorStop(0, '#1b0c07'); bgGrad.addColorStop(0.55, '#120908'); bgGrad.addColorStop(1, '#221208');
+      bgGrad.addColorStop(0, '#4f0b12'); bgGrad.addColorStop(0.5, '#27050a'); bgGrad.addColorStop(1, '#420e09');
     } else if (preset.id === 'dao-xuan') {
-      bgGrad.addColorStop(0, '#1d0a11'); bgGrad.addColorStop(0.56, '#130b10'); bgGrad.addColorStop(1, '#220e15');
+      bgGrad.addColorStop(0, '#480b20'); bgGrad.addColorStop(0.5, '#240712'); bgGrad.addColorStop(1, '#3c0c18');
     } else if (preset.id === 'hoi-an') {
-      bgGrad.addColorStop(0, '#071917'); bgGrad.addColorStop(0.54, '#0d1414'); bgGrad.addColorStop(1, '#1c100d');
+      bgGrad.addColorStop(0, '#07332c'); bgGrad.addColorStop(0.46, '#101e1c'); bgGrad.addColorStop(1, '#45150c');
     } else if (preset.id === 'evergreen') {
       bgGrad.addColorStop(0, '#0a1c22'); bgGrad.addColorStop(0.58, '#0d141c'); bgGrad.addColorStop(1, '#10242c');
     } else if (preset.id === 'village') {
@@ -1167,20 +1225,45 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, TOP_H);
 
-    // 2-Ribbon Aurora Borealis glow
+    // 2-Ribbon Aurora Borealis glow (Noel) OR Rotating Đông Sơn Sunburst watermark (Tet)
     if (settings.showAurora) {
       const [c1, c2] = palette.auroraCanvas || ['rgba(56, 189, 248, 0.3)', 'rgba(103, 232, 249, 0.2)'];
-      const g1 = ctx.createRadialGradient(W * 0.28, 8, 12, W * 0.28, 22, W * 0.42);
+      const g1 = ctx.createRadialGradient(W * 0.5, TOP_H * 0.44, 12, W * 0.5, TOP_H * 0.44, W * 0.44);
       g1.addColorStop(0, c1);
       g1.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, W, 155);
+      ctx.fillRect(0, 0, W, TOP_H);
 
-      const g2 = ctx.createRadialGradient(W * 0.74, 14, 10, W * 0.74, 28, W * 0.38);
-      g2.addColorStop(0, c2);
-      g2.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g2;
-      ctx.fillRect(0, 0, W, 155);
+      if (isTet) {
+        ctx.save();
+        ctx.globalAlpha = isLightMode ? 0.08 : 0.12;
+        ctx.strokeStyle = palette.sunColor || '#fde047';
+        ctx.fillStyle = palette.sunColor || '#fde047';
+        const dcx = W / 2;
+        const dcy = TOP_H * 0.48;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(dcx, dcy, 38, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(dcx, dcy, 118, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(dcx, dcy, 146, 0, Math.PI * 2); ctx.stroke();
+        for (let i = 0; i < 12; i++) {
+          const a = (i * 30 * Math.PI) / 180;
+          const aL = ((i * 30 - 9) * Math.PI) / 180;
+          const aR = ((i * 30 + 9) * Math.PI) / 180;
+          ctx.beginPath();
+          ctx.moveTo(dcx + Math.cos(aL) * 40, dcy + Math.sin(aL) * 40);
+          ctx.lineTo(dcx + Math.cos(a) * 96, dcy + Math.sin(a) * 96);
+          ctx.lineTo(dcx + Math.cos(aR) * 40, dcy + Math.sin(aR) * 40);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      } else {
+        const g2 = ctx.createRadialGradient(W * 0.74, 14, 10, W * 0.74, 28, W * 0.38);
+        g2.addColorStop(0, c2);
+        g2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, 155);
+      }
     }
 
     // Subtle twinkling stars (dark mode)
@@ -1431,53 +1514,35 @@
       const scene = settings.dioramaScene || 'full';
 
       if (isTet) {
-        const backCol = isLightMode
-          ? (preset.id === 'dao-xuan' ? 'rgba(254, 205, 211, 0.72)' : preset.id === 'hoi-an' ? 'rgba(167, 243, 208, 0.72)' : 'rgba(253, 230, 138, 0.72)')
-          : (preset.id === 'dao-xuan' ? 'rgba(76, 17, 33, 0.7)' : preset.id === 'hoi-an' ? 'rgba(15, 54, 45, 0.7)' : 'rgba(74, 27, 16, 0.7)');
-        const frontCol = isLightMode
-          ? (preset.id === 'dao-xuan' ? '#fff1f2' : '#fffbeb')
-          : (preset.id === 'dao-xuan' ? '#2c0b14' : preset.id === 'hoi-an' ? '#1c110f' : '#2a1009');
-
-        ctx.fillStyle = backCol;
-        ctx.beginPath();
-        ctx.moveTo(0, TOP_H - 14);
-        ctx.quadraticCurveTo(W * 0.22, TOP_H - 26, W * 0.45, TOP_H - 15);
-        ctx.quadraticCurveTo(W * 0.72, TOP_H - 7, W, TOP_H - 19);
-        ctx.lineTo(W, TOP_H); ctx.lineTo(0, TOP_H); ctx.closePath(); ctx.fill();
-
-        ctx.fillStyle = frontCol;
-        ctx.beginPath();
-        ctx.moveTo(0, TOP_H - 10);
-        ctx.quadraticCurveTo(W * 0.26, TOP_H - 20, W * 0.54, TOP_H - 11);
-        ctx.quadraticCurveTo(W * 0.8, TOP_H - 5, W, TOP_H - 14);
-        ctx.lineTo(W, TOP_H); ctx.lineTo(0, TOP_H); ctx.closePath(); ctx.fill();
-
-        ctx.strokeStyle = isLightMode ? 'rgba(217, 119, 6, 0.42)' : 'rgba(253, 224, 71, 0.48)';
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(0, TOP_H - 10);
-        ctx.quadraticCurveTo(W * 0.26, TOP_H - 20, W * 0.54, TOP_H - 11);
-        ctx.quadraticCurveTo(W * 0.8, TOP_H - 5, W, TOP_H - 14);
-        ctx.stroke();
+        const baseFill = isLightMode ? '#991b1b' : '#4a0b10';
+        const gold = isLightMode ? '#d97706' : '#fbbf24';
+        ctx.fillStyle = baseFill;
+        ctx.fillRect(0, TOP_H - 16, W, 16);
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, TOP_H - 16); ctx.lineTo(W, TOP_H - 16); ctx.stroke();
+        for (let px = 30; px < W - 20; px += 42) {
+          ctx.fillStyle = gold;
+          ctx.fillRect(px, TOP_H - 16, 2, 16);
+        }
 
         const treeTier = root.TetSVGs.getTreeTier(stats.totalContributions);
-        const treeH = Math.round(52 * (0.72 + treeTier.tier * 0.1));
+        const treeH = Math.round(62 * (0.68 + treeTier.tier * 0.085));
 
         if (scene === 'lion' || scene === 'rudolph') {
-          drawLionProp(ctx, 16, TOP_H - 49);
-          drawTetTreeProp(ctx, 68, TOP_H - treeH + 2, treeTier.tier, preset.treeKind);
+          drawLionProp(ctx, 18, TOP_H - 50);
+          drawTetTreeProp(ctx, 70, TOP_H - treeH + 1, treeTier.tier, preset.treeKind);
           drawLixiPileProp(ctx, W - 64, TOP_H - 33);
         } else if (scene === 'tea' || scene === 'cabin') {
-          drawTetTreeProp(ctx, 20, TOP_H - treeH + 2, treeTier.tier, preset.treeKind);
+          drawTetTreeProp(ctx, 20, TOP_H - treeH + 1, treeTier.tier, preset.treeKind);
           drawTeaProp(ctx, W - 122, TOP_H - 46, isLightMode);
           drawLixiPileProp(ctx, W - 62, TOP_H - 33);
         } else if (scene === 'minimal' || scene === 'classic') {
-          drawTetTreeProp(ctx, 20, TOP_H - treeH + 2, treeTier.tier, preset.treeKind);
+          drawTetTreeProp(ctx, 20, TOP_H - treeH + 1, treeTier.tier, preset.treeKind);
           drawLixiPileProp(ctx, W - 62, TOP_H - 33);
         } else {
-          drawLionProp(ctx, 16, TOP_H - 49);
-          drawTetTreeProp(ctx, 68, TOP_H - treeH + 2, treeTier.tier, preset.treeKind);
-          drawTeaProp(ctx, W - 122, TOP_H - 46, isLightMode);
+          drawTetTreeProp(ctx, 22, TOP_H - treeH + 1, treeTier.tier, preset.treeKind);
+          drawLionDrumProp(ctx, W - 162, TOP_H - 50);
           drawLixiPileProp(ctx, W - 62, TOP_H - 33);
         }
       } else {
