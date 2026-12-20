@@ -54,6 +54,7 @@
       this.bursts = [];
       this.rockets = [];
       this.dragon = null;
+      this.manta = null;
       this.fireworkTimers = new Set();
       this.smokeOrigin = null;
       this.smokePuffs = [];
@@ -511,7 +512,8 @@
         this.confetti.length > 0 ||
         this.rockets.length > 0 ||
         this.smokePuffs.length > 0 ||
-        Boolean(this.dragon)
+        Boolean(this.dragon) ||
+        Boolean(this.manta)
       ) && this.visible;
       return hasAmbient || hasSmoke || hasDynamic;
     }
@@ -1208,6 +1210,130 @@
       ctx.globalAlpha = 1;
     }
 
+    launchMantaRay() {
+      const h = this.height || 180;
+      this.manta = {
+        x: -110,
+        baseY: Math.max(48, Math.min(h - 54, h * 0.42)),
+        phase: 0,
+        speed: 2.35,
+        fish: Array.from({ length: 9 }, (_, i) => ({
+          dx: -36 - i * 14 + (Math.random() - 0.5) * 8,
+          dy: (Math.random() - 0.5) * 48,
+          r: 1.8 + Math.random() * 1.4,
+          color: i % 3 === 0 ? '#fde68a' : i % 2 === 0 ? '#99f6e4' : '#67e8f9'
+        }))
+      };
+      this._syncLoop();
+    }
+
+    _drawMantaRay(ctx) {
+      const m = this.manta;
+      if (!m) return;
+      m.x += m.speed;
+      m.phase += 0.082;
+      const y = m.baseY + Math.sin(m.phase * 0.65) * 16;
+      const flap = Math.sin(m.phase) * 11;
+
+      // Darting neon fish school in wake
+      ctx.save();
+      m.fish.forEach((fi, idx) => {
+        const fx = m.x + fi.dx;
+        const fy = y + fi.dy + Math.sin(m.phase * 1.25 + idx) * 4.5;
+        ctx.fillStyle = this.isLightMode ? '#0f766e' : fi.color;
+        ctx.globalAlpha = this.isLightMode ? 0.72 : 0.88;
+        ctx.beginPath();
+        ctx.ellipse(fx, fy, fi.r * 1.65, fi.r * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(fx - fi.r * 1.4, fy);
+        ctx.lineTo(fx - fi.r * 2.5, fy - fi.r * 0.8);
+        ctx.lineTo(fx - fi.r * 2.5, fy + fi.r * 0.8);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.translate(m.x, y);
+      // Bioluminescent slipstream ribbons
+      ctx.strokeStyle = this.isLightMode ? 'rgba(13, 148, 136, 0.25)' : 'rgba(94, 234, 212, 0.3)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-6, -12 + flap * 0.45);
+      ctx.quadraticCurveTo(-52, -19, -104, -10);
+      ctx.moveTo(-6, 12 - flap * 0.45);
+      ctx.quadraticCurveTo(-52, 19, -104, 10);
+      ctx.stroke();
+
+      // Long trailing whip tail
+      ctx.strokeStyle = this.isLightMode ? '#0f766e' : '#5eead4';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-19, 0);
+      ctx.quadraticCurveTo(-45, Math.sin(m.phase * 1.2) * 9, -74, -Math.sin(m.phase) * 6);
+      ctx.stroke();
+
+      // Swept sculpted flapping wings
+      ctx.shadowColor = this.isLightMode ? 'rgba(13, 148, 136, 0.28)' : 'rgba(45, 212, 191, 0.82)';
+      ctx.shadowBlur = this.isLightMode ? 8 : 16;
+      const bodyGrad = ctx.createLinearGradient(-22, 0, 26, 0);
+      bodyGrad.addColorStop(0, '#0f766e');
+      bodyGrad.addColorStop(0.62, '#14b8a6');
+      bodyGrad.addColorStop(1, '#ccfbf1');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(24, 0);
+      ctx.quadraticCurveTo(7, -13, -4, -32 + flap);
+      ctx.quadraticCurveTo(-15, -14, -20, 0);
+      ctx.quadraticCurveTo(-15, 14, -4, 32 - flap);
+      ctx.quadraticCurveTo(7, 13, 24, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = this.isLightMode ? '#134e4a' : '#ccfbf1';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Specular bioluminescent mantle markings
+      ctx.fillStyle = '#ecfeff';
+      ctx.beginPath();
+      ctx.arc(8, -5, 1.4, 0, Math.PI * 2);
+      ctx.arc(8, 5, 1.4, 0, Math.PI * 2);
+      ctx.arc(0, -11 + flap * 0.28, 1.05, 0, Math.PI * 2);
+      ctx.arc(0, 11 - flap * 0.28, 1.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cephalic feeding lobes
+      ctx.strokeStyle = this.isLightMode ? '#0f766e' : '#99f6e4';
+      ctx.lineWidth = 1.7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(20, -4);
+      ctx.lineTo(31, -7.5);
+      ctx.moveTo(20, 4);
+      ctx.lineTo(31, 7.5);
+      ctx.stroke();
+      ctx.restore();
+
+      if (Math.random() < 0.55) {
+        this.bubbleBursts.push({
+          x: m.x - 18,
+          y: y + (Math.random() - 0.5) * 20,
+          vx: -0.6 + (Math.random() - 0.5) * 0.4,
+          vy: -(0.35 + Math.random() * 0.65),
+          r: 1.1 + Math.random() * 1.4,
+          life: 0.9,
+          decay: 0.025,
+          color: '#ccfbf1'
+        });
+      }
+
+      if (m.x > this.width + 150) {
+        this.manta = null;
+      }
+    }
+
     _tickReefAmbient(ctx, w, h) {
       for (const b of this.bubbles) {
         b.phase += 0.032;
@@ -1318,6 +1444,11 @@
       // Golden Imperial Dragon Flyby
       if (this.dragon && !this.paused && !this.reducedMotion) {
         this._drawGoldenDragon(ctx);
+      }
+
+      // Bioluminescent Manta Ray Flyby
+      if (this.manta && !this.paused && !this.reducedMotion) {
+        this._drawMantaRay(ctx);
       }
 
       // Firecracker red/pink paper confetti (Xác pháo)
