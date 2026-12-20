@@ -5,13 +5,13 @@
 
   const DEFAULT_SETTINGS = Object.freeze({
     enabled: true,
-    theme: 'tet', // 'tet' | 'noel'
-    preset: 'mai-vang', // Noel: 'evergreen' | 'nordic' | 'village' · Tet: 'mai-vang' | 'dao-xuan' | 'hoi-an'
+    theme: 'tet', // 'tet' | 'noel' | 'reef' | 'tokyo-rain'
+    preset: 'mai-vang', // Noel: 'evergreen'|'nordic'|'village' · Tet: 'mai-vang'|'dao-xuan'|'hoi-an' · Reef: 'abyssal'|'coral'|'kelp' · City: 'sodium'|'crossing'|'izakaya'
     snowDensity: 'heavy', // 'off' | 'light' | 'heavy'
     showLights: true,
     showAurora: true,
     showDiorama: true,
-    dioramaScene: 'full', // Noel: 'full' | 'cabin' | 'rudolph' | 'classic' · Tet: 'full' | 'lion' | 'tea' | 'minimal'
+    dioramaScene: 'full', // Theme-specific scene IDs (fallback: 'full')
     showSnowDusting: true,
     showRadarFX: true,
     showClickBurst: true,

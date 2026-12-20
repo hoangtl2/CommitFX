@@ -34,6 +34,38 @@ body.is-tet {
   --switch-knob: #fff8eb;
 }
 
+body.is-reef {
+  --bg: #0a161a;
+  --elev: #112329;
+  --elev-hover: #172f36;
+  --rule: rgba(153, 246, 228, 0.12);
+  --rule-strong: rgba(153, 246, 228, 0.22);
+  --text: #e9f6f5;
+  --muted: #89aca8;
+  --accent: #5cd6c8;
+  --accent-soft: rgba(92, 214, 200, 0.16);
+  --accent-on: #041f22;
+  --switch-off: rgba(233, 246, 245, 0.11);
+  --switch-on: #1c7c73;
+  --switch-knob: #ecfeff;
+}
+
+body.is-city {
+  --bg: #0f1215;
+  --elev: #181d22;
+  --elev-hover: #212830;
+  --rule: rgba(255, 255, 255, 0.1);
+  --rule-strong: rgba(245, 176, 65, 0.26);
+  --text: #f3f4f6;
+  --muted: #9aa3ad;
+  --accent: #f5b041;
+  --accent-soft: rgba(245, 176, 65, 0.16);
+  --accent-on: #1a1102;
+  --switch-off: rgba(243, 244, 246, 0.11);
+  --switch-on: #b87d1a;
+  --switch-knob: #fefce8;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -120,12 +152,13 @@ body {
   background: transparent;
   color: var(--muted);
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
-  padding: 3px 9px;
+  padding: 3px 6.5px;
   border-radius: 999px;
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease;
+  white-space: nowrap;
 }
 
 .pill-btn:hover {

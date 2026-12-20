@@ -35,7 +35,9 @@ Planned incremental milestones designed for clean, focused releases:
 - [x] **4x Blossoms + Rising Mini Lì Xì Envelopes:** 72 layered 5-petal blossoms/petals + 36 upward-drifting Sky Lanterns & mini Lì Xì envelopes, plus top-left firecracker placement preserving right-side recent commits.
 - [x] **Bát Tràng Ceramic Pot & 42-Blossom Bonsai + Trống Đồng Ngọc Lũ Radar:** Counter-rotating 8 Chim Lạc ring, 12-ray Sun Star with peacock-feather motifs, 76° comet sweep, and 4-corner Chữ Vạn on the Activity Overview card.
 
-## v0.7.0 — Motion Export & Showcase
+## v0.7.0 — Year-Round Themes, Motion Export & Showcase
+- [x] **Deep Reef Edition (`reef`):** Bioluminescent ocean viewport, 3 presets, rising bubbles & swirling plankton, hydrothermal wave, Manta Ray flyby, 5-tier Coral Reef Sanctuary, Bathymetry Sonar radar, and 2x PNG export.
+- [x] **Midnight City Edition (`tokyo-rain`):** Rain-slicked city window, wet-asphalt column reflections, 3 presets, slanted rain & puddle ripples, Power Surge breaker, Shinkansen flyby, 5-tier Landmark Spire, Metro Hub radar, and 2x PNG export.
 - [ ] **Short Animated Clip Export (WebM/GIF):** Capture a 3-second looping snowfall/fireworks clip right from the browser.
 - [ ] **GitHub Pages Live Demo & Automated Release Workflow.**
 

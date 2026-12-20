@@ -5,7 +5,7 @@
   <p>
     <a href="https://addons.mozilla.org/firefox/addon/commitfx/"><img src="https://img.shields.io/badge/Firefox%20Add--ons-Install-ff7139?style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Install on Firefox Add-ons" /></a>
     <img src="https://img.shields.io/badge/version-0.6.0-dc2626?style=flat-square" alt="Version 0.6.0" />
-    <img src="https://img.shields.io/badge/editions-Noel%20%26%20T%E1%BA%BFt-f59e0b?style=flat-square" alt="Noel & Tết Editions" />
+    <img src="https://img.shields.io/badge/editions-Noel%20%7C%20T%E1%BA%BFt%20%7C%20Reef%20%7C%20City-f59e0b?style=flat-square" alt="Noel, Tết, Deep Reef & Midnight City Editions" />
     <img src="https://img.shields.io/badge/manifest-V3-38bdf8?style=flat-square" alt="Manifest V3" />
     <img src="https://img.shields.io/badge/browser-Firefox%20%7C%20Chrome%20%7C%20Edge-10b981?style=flat-square" alt="Browsers" />
     <img src="https://img.shields.io/badge/license-MIT-94a3b8?style=flat-square" alt="MIT License" />
@@ -69,9 +69,33 @@ https://github.com/user-attachments/assets/d9c4f3c3-bf19-4901-af85-4cda4f803b12
   - **Holiday Recap Badge:** Click the gift pile to see your peak commit day, longest streak, and tree tier.
 - **Arctic Compass Radar (Activity Overview):** Polar rings, 15° compass ticks, rotating 68° aurora scanner beam, expanding sonar ping, and glowing star vertices.
 
+### Deep Reef Edition *(Year-Round · Bioluminescent Ocean)*
+
+| Preset | Mood & Palette | Signature `Lv.4` Cell |
+| :--- | :--- | :--- |
+| **Abyssal Glow** | Bioluminescent teal trench & sea-glass glow | Moon Jellyfish |
+| **Sunlit Coral** | Azure reef lagoon & warm coral accents | Coral Fan |
+| **Kelp Twilight** | Emerald kelp canopy & amber highlights | Golden Nautilus |
+
+- **Bathymetric Glass Viewport:** Recessed glass bezel, left depth ruler (`-10m` to `-40m`), diagonal swaying caustic rays, upward wobbling bubbles, and cursor-swirling plankton.
+- **Interactive Ocean Rituals:** Click the **Hydrothermal Vent** for a bubble column & bioluminescent wave sweeping across your year; launch the **Bioluminescent Manta Ray + neon fish school** flyby; click the **Giant Pearl Clam** for your **Dive Log** & **5-tier Coral Reef Sanctuary** tier (*Sandbed Sprout* → *Abyssal Sanctuary*).
+- **Bathymetry Sonar Radar:** Concentric dashed depth contours, pushed-out `N/E/S/W` cardinal bearings, fading phosphor sweep, and sonar target blips.
+
+### Midnight City Edition *(Year-Round · Rain-Slicked Metropolis)*
+
+| Preset | Mood & Palette | Signature `Lv.4` Cell |
+| :--- | :--- | :--- |
+| **Sodium Rain** | Wet slate asphalt & sodium-amber windows | Lit Penthouse Window |
+| **Cyan Crossing** | Rain-glass crosswalk & electric cyan signs | Neon Crosswalk Sign |
+| **Izakaya Dusk** | Back-alley charcoal, tangerine & crimson rose | Split Noren Curtain |
+
+- **Rain-Glass Frame & Live Asphalt Reflections:** Crisp 1px architectural steel frame, distant street bokeh, slanted wind-driven rain, elliptical puddle ripples, and a **bottom wet-asphalt strip mirroring your active commit columns**.
+- **Interactive Urban Rituals:** Click the **Crossing Signal Breaker** to trigger a brief blackout & sequential **Power Surge** wave across all 53 weeks; launch the **Midnight Shinkansen** bullet train; click the **Retro Vending Machine** for your **Night Shift Log** & **5-tier Downtown Block** tier (*Vacant Lot* → *Landmark Spire*).
+- **Metro Hub Schematic Radar:** Chamfered octagonal technical rings, 45° transit vectors, electric axis pulses, and hollow station interchange rings.
+
 ### Built-In Extras
 
-- **Seasonal Craft Popup (All-English UI):** Redesigned `344×553px` control panel featuring matte *Winter Pine* (Noel) and *Spring Lacquer* (Tet) palettes, a shadow-box live diorama preview with rotating sunburst backdrop in Tet mode, hairline radio swatch rows, inline density & scene selectors, 6 custom layer switches, and quick triggers for Sleigh / Firecrackers / Golden Dragon.
+- **Seasonal Craft Popup (All-English UI):** Redesigned `344px` control panel featuring a 4-tab matte switcher (`Noel | Tet | Reef | City`) with *Winter Pine*, *Spring Lacquer*, *Pelagic Glass*, and *Wet Asphalt* palettes, live shadow-box diorama preview, hairline radio swatch rows, inline density & scene selectors, 6 custom layer switches, and quick triggers for each theme's interactive climax moments.
 - **2x Retina PNG Snapshot:** One-click export capturing both the Contribution Diorama and the Activity Overview Radar (`commitfx-<username>-<year>.png`).
 - **Privacy, Accessibility & Performance:** 100% local DOM/Canvas rendering, zero external requests, zero `innerHTML` injection, theme-matched keyboard focus rings, `prefers-reduced-motion` support, and automatic pause when tabs are hidden.
 

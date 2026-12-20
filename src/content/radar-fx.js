@@ -97,7 +97,7 @@
     }
     if (activeCard) {
       activeCard.querySelectorAll('.cfx-radar-card-aurora, .cfx-radar-filigree').forEach((n) => n.remove());
-      activeCard.classList.remove('cfx-radar-card', 'cfx-theme-tet', 'cfx-paused', 'cfx-light');
+      activeCard.classList.remove('cfx-radar-card', 'cfx-theme-tet', 'cfx-theme-reef', 'cfx-theme-city', 'cfx-paused', 'cfx-light');
       clearCardVars(activeCard);
       activeCard = null;
     }
@@ -129,6 +129,8 @@
     activeCard = card;
 
     const isTet = settings.theme === 'tet';
+    const isReef = settings.theme === 'reef';
+    const isCity = settings.theme === 'tokyo-rain';
     const palette = isLightMode ? preset.light : preset.dark;
     const rTok = palette.radar;
     if (!rTok) return;
@@ -136,6 +138,8 @@
     // Apply card styling & aurora wash
     card.classList.add('cfx-radar-card');
     card.classList.toggle('cfx-theme-tet', isTet);
+    card.classList.toggle('cfx-theme-reef', isReef);
+    card.classList.toggle('cfx-theme-city', isCity);
     card.classList.toggle('cfx-paused', Boolean(settings.paused));
     card.classList.toggle('cfx-light', Boolean(isLightMode));
     card.style.setProperty('--cfx-radar-primary', rTok.primary);
@@ -251,19 +255,35 @@
       fill: 'url(#cfxRadarHubGrad)'
     }));
 
-    // 3 Concentric polar rings
-    backGroup.appendChild(svgEl('circle', {
-      cx, cy, r: (R * 0.34).toFixed(1),
-      fill: 'none', stroke: rTok.ring, 'stroke-width': '1', 'stroke-dasharray': '2 3.5'
-    }));
-    backGroup.appendChild(svgEl('circle', {
-      cx, cy, r: (R * 0.67).toFixed(1),
-      fill: 'none', stroke: rTok.ring, 'stroke-width': '1', 'stroke-dasharray': '3 4'
-    }));
-    backGroup.appendChild(svgEl('circle', {
-      cx, cy, r: R.toFixed(1),
-      fill: 'none', stroke: rTok.ring, 'stroke-width': '1.1'
-    }));
+    // 3 Concentric contour rings: Chamfered Octagons (Metro Hub) vs Polar Circles (Noel / Tet / Reef)
+    if (isCity) {
+      [0.4, 0.7, 1.0].forEach((frac, idx) => {
+        const octPts = [];
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4 + Math.PI / 8;
+          octPts.push(`${(cx + Math.cos(a) * R * frac).toFixed(1)},${(cy + Math.sin(a) * R * frac).toFixed(1)}`);
+        }
+        backGroup.appendChild(svgEl('polygon', {
+          points: octPts.join(' '),
+          fill: 'none',
+          stroke: rTok.ring,
+          'stroke-width': idx === 2 ? '1.35' : '0.95'
+        }));
+      });
+    } else {
+      backGroup.appendChild(svgEl('circle', {
+        cx, cy, r: (R * 0.34).toFixed(1),
+        fill: 'none', stroke: rTok.ring, 'stroke-width': '1', 'stroke-dasharray': '2 3.5'
+      }));
+      backGroup.appendChild(svgEl('circle', {
+        cx, cy, r: (R * 0.67).toFixed(1),
+        fill: 'none', stroke: rTok.ring, 'stroke-width': '1', 'stroke-dasharray': '3 4'
+      }));
+      backGroup.appendChild(svgEl('circle', {
+        cx, cy, r: R.toFixed(1),
+        fill: 'none', stroke: rTok.ring, 'stroke-width': '1.1'
+      }));
+    }
 
     // Subtle 45-degree diagonal crosshairs
     const diag = R * 0.7071;
@@ -341,6 +361,56 @@
         lacRing.appendChild(birdG);
       }
       backGroup.appendChild(lacRing);
+    } else if (isReef) {
+      // Bathymetry Sonar Scope: crisp bearing ticks + pushed-out N/E/S/W cardinal marks
+      for (let deg = 0; deg < 360; deg += 30) {
+        if (deg % 90 === 0) continue;
+        const rad = (deg * Math.PI) / 180;
+        backGroup.appendChild(svgEl('line', {
+          x1: (cx + Math.cos(rad) * (R - 4)).toFixed(1),
+          y1: (cy + Math.sin(rad) * (R - 4)).toFixed(1),
+          x2: (cx + Math.cos(rad) * R).toFixed(1),
+          y2: (cy + Math.sin(rad) * R).toFixed(1),
+          stroke: rTok.ring,
+          'stroke-width': '1',
+          opacity: '0.85'
+        }));
+      }
+      const cardinals = [
+        ['N', cx, cy - R - 14.5],
+        ['E', cx + R + 15.5, cy],
+        ['S', cx, cy + R + 15.5],
+        ['W', cx - R - 15.5, cy]
+      ];
+      for (const [label, lx, ly] of cardinals) {
+        const txt = svgEl('text', {
+          x: lx.toFixed(1),
+          y: ly.toFixed(1),
+          fill: rTok.axis,
+          'font-size': '8.5',
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+          'font-weight': '600',
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central'
+        });
+        txt.textContent = label;
+        backGroup.appendChild(txt);
+      }
+    } else if (isCity) {
+      // Corner transit terminal markers along octagonal perimeter
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2 + Math.PI / 4;
+        const tx = cx + Math.cos(a) * (R * 0.96);
+        const ty = cy + Math.sin(a) * (R * 0.96);
+        backGroup.appendChild(svgEl('rect', {
+          x: (tx - 2.2).toFixed(1),
+          y: (ty - 2.2).toFixed(1),
+          width: '4.4',
+          height: '4.4',
+          fill: rTok.primary,
+          opacity: '0.68'
+        }));
+      }
     } else {
       for (let deg = 0; deg < 360; deg += 15) {
         if (deg % 90 === 0) continue; // skip main axes
@@ -486,6 +556,40 @@
           fill: '#dc2626'
         }));
         frontGroup.appendChild(blossomG);
+      } else if (isReef) {
+        // Bathymetry Sonar phosphor target blip
+        frontGroup.appendChild(svgEl('circle', {
+          cx: pt.x.toFixed(1),
+          cy: pt.y.toFixed(1),
+          r: '4.6',
+          fill: rTok.bright,
+          stroke: rTok.primary,
+          'stroke-width': '1.2',
+          filter: 'url(#cfxRadarGlow)'
+        }));
+        frontGroup.appendChild(svgEl('circle', {
+          cx: pt.x.toFixed(1),
+          cy: pt.y.toFixed(1),
+          r: '2.0',
+          fill: '#ffffff'
+        }));
+      } else if (isCity) {
+        // Hollow Metro Station Interchange Ring
+        frontGroup.appendChild(svgEl('circle', {
+          cx: pt.x.toFixed(1),
+          cy: pt.y.toFixed(1),
+          r: '5.2',
+          fill: isLightMode ? '#ffffff' : '#0b1015',
+          stroke: idx === 0 ? rTok.accent : rTok.bright,
+          'stroke-width': '2.1',
+          filter: 'url(#cfxRadarGlow)'
+        }));
+        frontGroup.appendChild(svgEl('circle', {
+          cx: pt.x.toFixed(1),
+          cy: pt.y.toFixed(1),
+          r: '1.7',
+          fill: rTok.primary
+        }));
       } else {
         const s = pt.dist > R * 0.45 ? 5.6 : 4.2;
         const inner = s * 0.34;
@@ -564,6 +668,33 @@
         cy: cy.toFixed(1),
         r: '1.7',
         fill: '#fef9c3'
+      }));
+    } else if (isReef) {
+      // Minimal sonar reticle center
+      centerHub.appendChild(svgEl('circle', {
+        cx: cx.toFixed(1),
+        cy: cy.toFixed(1),
+        r: '6.2',
+        fill: 'none',
+        stroke: rTok.primary,
+        'stroke-width': '1',
+        'stroke-dasharray': '2 2'
+      }));
+      centerHub.appendChild(svgEl('circle', {
+        cx: cx.toFixed(1),
+        cy: cy.toFixed(1),
+        r: '2.4',
+        fill: rTok.bright,
+        filter: 'url(#cfxRadarGlow)'
+      }));
+    } else if (isCity) {
+      // Angular diamond transit hub
+      const dm = 6;
+      centerHub.appendChild(svgEl('polygon', {
+        points: `${cx},${cy - dm} ${cx + dm},${cy} ${cx},${cy + dm} ${cx - dm},${cy}`,
+        fill: rTok.primary,
+        stroke: isLightMode ? '#ffffff' : '#0b1015',
+        'stroke-width': '1.2'
       }));
     } else {
       const cr = 5.5;

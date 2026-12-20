@@ -14,6 +14,18 @@
     heavy: { lanterns: 18, lixi: 18, petals: 72, motes: 44 }
   };
 
+  const REEF_DENSITY_MAP = {
+    off: { bubbles: 0, plankton: 0 },
+    light: { bubbles: 20, plankton: 14 },
+    heavy: { bubbles: 48, plankton: 34 }
+  };
+
+  const CITY_DENSITY_MAP = {
+    off: { drops: 0 },
+    light: { drops: 34 },
+    heavy: { drops: 84 }
+  };
+
   class SnowEngine {
     constructor(canvas, container, options = {}) {
       this.canvas = canvas;
@@ -33,16 +45,25 @@
       this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.windX = 0.2;
       this.targetWindX = 0.2;
+      this.pointerX = -999;
+      this.pointerY = -999;
       this.flakes = [];
       this.stars = [];
       this.lanterns = [];
       this.floatingLixi = [];
       this.petals = [];
       this.motes = [];
+      this.bubbles = [];
+      this.plankton = [];
+      this.bubbleBursts = [];
+      this.rainDrops = [];
+      this.ripples = [];
       this.confetti = [];
       this.bursts = [];
       this.rockets = [];
       this.dragon = null;
+      this.manta = null;
+      this.shinkansen = null;
       this.fireworkTimers = new Set();
       this.smokeOrigin = null;
       this.smokePuffs = [];
@@ -76,7 +97,9 @@
     _handleMouseMove(event) {
       const rect = this.container.getBoundingClientRect();
       if (rect.width <= 0) return;
-      const norm = (event.clientX - rect.left) / rect.width - 0.5;
+      this.pointerX = event.clientX - rect.left;
+      this.pointerY = event.clientY - rect.top;
+      const norm = this.pointerX / rect.width - 0.5;
       this.targetWindX = norm * 1.05;
     }
 
@@ -95,10 +118,55 @@
     _initAmbient() {
       if (this.mode === 'tet') {
         this._initTetParticles();
+      } else if (this.mode === 'reef') {
+        this._initReefParticles();
+      } else if (this.mode === 'tokyo-rain') {
+        this._initCityRain();
       } else {
         this._initFlakes();
         this._initStars();
       }
+    }
+
+    _initCityRain() {
+      const spec = CITY_DENSITY_MAP[this.density] || CITY_DENSITY_MAP.heavy;
+      const w = this.width || 600;
+      const h = this.height || 180;
+      this.rainDrops = Array.from({ length: spec.drops }, (_, idx) => ({
+        x: Math.random() * (w + 140),
+        y: Math.random() * h,
+        len: 10 + Math.random() * 14,
+        vy: 4.5 + Math.random() * 4.8,
+        vx: -1.45 - Math.random() * 0.45,
+        alpha: 0.16 + Math.random() * 0.28,
+        color: this.petalColors[idx % this.petalColors.length] || 'rgba(203, 213, 225, 0.5)'
+      }));
+    }
+
+    _initReefParticles() {
+      const spec = REEF_DENSITY_MAP[this.density] || REEF_DENSITY_MAP.heavy;
+      const w = this.width || 600;
+      const h = this.height || 180;
+      this.bubbles = Array.from({ length: spec.bubbles }, (_, idx) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.1 + Math.random() * 2.5,
+        vy: -(0.28 + Math.random() * 0.62),
+        vx: (Math.random() - 0.5) * 0.16,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.28 + Math.random() * 0.42,
+        color: this.petalColors[idx % this.petalColors.length] || '#99f6e4'
+      }));
+      this.plankton = Array.from({ length: spec.plankton }, (_, idx) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.8 + Math.random() * 1.35,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: -(0.04 + Math.random() * 0.12),
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.34 + Math.random() * 0.48,
+        color: this.petalColors[idx % this.petalColors.length] || '#5eead4'
+      }));
     }
 
     _initStars() {
@@ -237,7 +305,9 @@
       if (Array.isArray(petalColors) && petalColors.length) {
         const changed = petalColors.join(',') !== this.petalColors.join(',');
         this.petalColors = petalColors;
-        if (changed && this.mode === 'tet') needReinit = true;
+        if (changed && (this.mode === 'tet' || this.mode === 'reef' || this.mode === 'tokyo-rain')) {
+          needReinit = true;
+        }
       }
       if (Array.isArray(burstColors) && burstColors.length) {
         this.burstColors = burstColors;
@@ -274,7 +344,67 @@
       this._syncLoop();
     }
 
+    spawnBubbleBurst(x, y, count = 14) {
+      const colors = this.petalColors.length ? this.petalColors : ['#ccfbf1', '#5eead4', '#99f6e4'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 0.65 + Math.random() * 1.5;
+        this.bubbleBursts.push({
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed * 0.65 - 0.85,
+          r: 1.4 + Math.random() * 2.6,
+          life: 1.0 + Math.random() * 0.25,
+          decay: 0.02 + Math.random() * 0.012,
+          color: colors[i % colors.length]
+        });
+      }
+      this._syncLoop();
+    }
+
+    launchBubbleColumn(x, y, count = 34) {
+      for (let i = 0; i < count; i++) {
+        this.bubbleBursts.push({
+          x: x + (Math.random() - 0.5) * 20,
+          y: y + (Math.random() - 0.5) * 12,
+          vx: (Math.random() - 0.35) * 0.9,
+          vy: -(1.4 + Math.random() * 2.7),
+          r: 1.8 + Math.random() * 3.8,
+          life: 1.2 + Math.random() * 0.35,
+          decay: 0.016 + Math.random() * 0.008,
+          color: i % 3 === 0 ? '#ffffff' : '#99f6e4'
+        });
+      }
+      this._syncLoop();
+    }
+
+    spawnRipple(x, y, color) {
+      const c = color || (this.burstColors && this.burstColors[0]) || '#fbbf24';
+      this.ripples.push({ x, y, r: 2.5, life: 1, color: c, maxR: 38 });
+      this.ripples.push({ x, y, r: 0.5, life: 0.85, color: c, maxR: 26 });
+      this._syncLoop();
+    }
+
+    launchShinkansen(stripeColor = '#f59e0b') {
+      this.shinkansen = {
+        x: -240,
+        y: 8,
+        speed: 9.8,
+        stripeColor
+      };
+      this._syncLoop();
+    }
+
     spawnDust(x, y, count = 10) {
+      if (this.mode === 'reef') {
+        this.spawnBubbleBurst(x, y, Math.min(count, 8));
+        return;
+      }
+      if (this.mode === 'tokyo-rain') {
+        this.spawnRipple(x, y, this.burstColors[0] || '#fbbf24');
+        return;
+      }
       const isTet = this.mode === 'tet';
       const snowColor = this.isLightMode ? '#7dd3fc' : '#f8fafc';
       for (let i = 0; i < count; i++) {
@@ -427,10 +557,14 @@
       const hasSmoke = !this.paused && !this.reducedMotion && Boolean(this.smokeOrigin) && this.visible;
       const hasDynamic = (
         this.bursts.length > 0 ||
+        this.bubbleBursts.length > 0 ||
+        this.ripples.length > 0 ||
         this.confetti.length > 0 ||
         this.rockets.length > 0 ||
         this.smokePuffs.length > 0 ||
-        Boolean(this.dragon)
+        Boolean(this.dragon) ||
+        Boolean(this.manta) ||
+        Boolean(this.shinkansen)
       ) && this.visible;
       return hasAmbient || hasSmoke || hasDynamic;
     }
@@ -1127,6 +1261,283 @@
       ctx.globalAlpha = 1;
     }
 
+    launchMantaRay() {
+      const h = this.height || 180;
+      this.manta = {
+        x: -110,
+        baseY: Math.max(48, Math.min(h - 54, h * 0.42)),
+        phase: 0,
+        speed: 2.35,
+        fish: Array.from({ length: 9 }, (_, i) => ({
+          dx: -36 - i * 14 + (Math.random() - 0.5) * 8,
+          dy: (Math.random() - 0.5) * 48,
+          r: 1.8 + Math.random() * 1.4,
+          color: i % 3 === 0 ? '#fde68a' : i % 2 === 0 ? '#99f6e4' : '#67e8f9'
+        }))
+      };
+      this._syncLoop();
+    }
+
+    _drawMantaRay(ctx) {
+      const m = this.manta;
+      if (!m) return;
+      m.x += m.speed;
+      m.phase += 0.082;
+      const y = m.baseY + Math.sin(m.phase * 0.65) * 16;
+      const flap = Math.sin(m.phase) * 11;
+
+      // Darting neon fish school in wake
+      ctx.save();
+      m.fish.forEach((fi, idx) => {
+        const fx = m.x + fi.dx;
+        const fy = y + fi.dy + Math.sin(m.phase * 1.25 + idx) * 4.5;
+        ctx.fillStyle = this.isLightMode ? '#0f766e' : fi.color;
+        ctx.globalAlpha = this.isLightMode ? 0.72 : 0.88;
+        ctx.beginPath();
+        ctx.ellipse(fx, fy, fi.r * 1.65, fi.r * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(fx - fi.r * 1.4, fy);
+        ctx.lineTo(fx - fi.r * 2.5, fy - fi.r * 0.8);
+        ctx.lineTo(fx - fi.r * 2.5, fy + fi.r * 0.8);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.translate(m.x, y);
+      // Bioluminescent slipstream ribbons
+      ctx.strokeStyle = this.isLightMode ? 'rgba(13, 148, 136, 0.25)' : 'rgba(94, 234, 212, 0.3)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-6, -12 + flap * 0.45);
+      ctx.quadraticCurveTo(-52, -19, -104, -10);
+      ctx.moveTo(-6, 12 - flap * 0.45);
+      ctx.quadraticCurveTo(-52, 19, -104, 10);
+      ctx.stroke();
+
+      // Long trailing whip tail
+      ctx.strokeStyle = this.isLightMode ? '#0f766e' : '#5eead4';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-19, 0);
+      ctx.quadraticCurveTo(-45, Math.sin(m.phase * 1.2) * 9, -74, -Math.sin(m.phase) * 6);
+      ctx.stroke();
+
+      // Swept sculpted flapping wings
+      ctx.shadowColor = this.isLightMode ? 'rgba(13, 148, 136, 0.28)' : 'rgba(45, 212, 191, 0.82)';
+      ctx.shadowBlur = this.isLightMode ? 8 : 16;
+      const bodyGrad = ctx.createLinearGradient(-22, 0, 26, 0);
+      bodyGrad.addColorStop(0, '#0f766e');
+      bodyGrad.addColorStop(0.62, '#14b8a6');
+      bodyGrad.addColorStop(1, '#ccfbf1');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(24, 0);
+      ctx.quadraticCurveTo(7, -13, -4, -32 + flap);
+      ctx.quadraticCurveTo(-15, -14, -20, 0);
+      ctx.quadraticCurveTo(-15, 14, -4, 32 - flap);
+      ctx.quadraticCurveTo(7, 13, 24, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = this.isLightMode ? '#134e4a' : '#ccfbf1';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Specular bioluminescent mantle markings
+      ctx.fillStyle = '#ecfeff';
+      ctx.beginPath();
+      ctx.arc(8, -5, 1.4, 0, Math.PI * 2);
+      ctx.arc(8, 5, 1.4, 0, Math.PI * 2);
+      ctx.arc(0, -11 + flap * 0.28, 1.05, 0, Math.PI * 2);
+      ctx.arc(0, 11 - flap * 0.28, 1.05, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cephalic feeding lobes
+      ctx.strokeStyle = this.isLightMode ? '#0f766e' : '#99f6e4';
+      ctx.lineWidth = 1.7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(20, -4);
+      ctx.lineTo(31, -7.5);
+      ctx.moveTo(20, 4);
+      ctx.lineTo(31, 7.5);
+      ctx.stroke();
+      ctx.restore();
+
+      if (Math.random() < 0.55) {
+        this.bubbleBursts.push({
+          x: m.x - 18,
+          y: y + (Math.random() - 0.5) * 20,
+          vx: -0.6 + (Math.random() - 0.5) * 0.4,
+          vy: -(0.35 + Math.random() * 0.65),
+          r: 1.1 + Math.random() * 1.4,
+          life: 0.9,
+          decay: 0.025,
+          color: '#ccfbf1'
+        });
+      }
+
+      if (m.x > this.width + 150) {
+        this.manta = null;
+      }
+    }
+
+    _tickReefAmbient(ctx, w, h) {
+      for (const b of this.bubbles) {
+        b.phase += 0.032;
+        b.y += b.vy;
+        b.x += Math.sin(b.phase) * 0.3 + b.vx + this.windX * 0.14;
+        if (b.y < -8) {
+          b.y = h + 6;
+          b.x = Math.random() * w;
+        }
+        if (b.x > w + 8) b.x = -8;
+        if (b.x < -8) b.x = w + 8;
+
+        ctx.save();
+        ctx.strokeStyle = this.isLightMode ? '#0d9488' : b.color;
+        ctx.globalAlpha = this.isLightMode ? b.alpha * 0.65 : b.alpha;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const p of this.plankton) {
+        p.phase += 0.025;
+        const dx = p.x - this.pointerX;
+        const dy = p.y - this.pointerY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 62 && dist > 1) {
+          p.x += (dx / dist) * 1.45;
+          p.y += (dy / dist) * 1.45;
+        }
+        p.x += p.vx + Math.sin(p.phase) * 0.16;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+
+        ctx.save();
+        ctx.fillStyle = this.isLightMode ? '#0f766e' : p.color;
+        ctx.globalAlpha = p.alpha * (0.55 + 0.45 * Math.sin(p.phase * 1.5)) * (this.isLightMode ? 0.55 : 1);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    _tickCityAmbient(ctx, w, h) {
+      const dropLightColor = 'rgba(51, 65, 85, 0.42)';
+      for (const r of this.rainDrops) {
+        r.x += r.vx + this.windX * 0.65;
+        r.y += r.vy;
+        if (r.y > h + 8) {
+          if (Math.random() < 0.08 && this.ripples.length < 22) {
+            this.ripples.push({
+              x: r.x,
+              y: h - 10 - Math.random() * 14,
+              r: 1.5,
+              life: 0.55,
+              color: this.isLightMode ? '#475569' : (this.burstColors[0] || '#fde047'),
+              maxR: 16
+            });
+          }
+          r.y = -r.len - Math.random() * 20;
+          r.x = Math.random() * (w + 150);
+        }
+        if (r.x < -30) r.x = w + 20;
+
+        ctx.save();
+        ctx.strokeStyle = this.isLightMode ? dropLightColor : r.color;
+        ctx.globalAlpha = this.isLightMode ? Math.min(0.68, r.alpha * 1.45) : r.alpha;
+        ctx.lineWidth = this.isLightMode ? 1.15 : 1;
+        ctx.beginPath();
+        ctx.moveTo(r.x, r.y);
+        ctx.lineTo(r.x + r.vx * 2.1, r.y + r.len);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    _drawShinkansen(ctx) {
+      const s = this.shinkansen;
+      if (!s) return;
+      s.x += s.speed;
+      const y = s.y;
+      const len = 188;
+
+      ctx.save();
+      // Lingering vermilion tail-light laser streak
+      const tailGrad = ctx.createLinearGradient(s.x - 150, y, s.x, y);
+      tailGrad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+      tailGrad.addColorStop(1, 'rgba(239, 68, 68, 0.72)');
+      ctx.strokeStyle = tailGrad;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(s.x - 150, y + 6);
+      ctx.lineTo(s.x, y + 6);
+      ctx.stroke();
+
+      // Forward headlight cone slicing through rain
+      const headGrad = ctx.createLinearGradient(s.x + len, y, s.x + len + 125, y);
+      headGrad.addColorStop(0, this.isLightMode ? 'rgba(217, 119, 6, 0.35)' : 'rgba(254, 249, 195, 0.65)');
+      headGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.moveTo(s.x + len, y + 4);
+      ctx.lineTo(s.x + len + 125, y - 10);
+      ctx.lineTo(s.x + len + 125, y + 20);
+      ctx.lineTo(s.x + len, y + 9);
+      ctx.closePath();
+      ctx.fill();
+
+      // Aerodynamic nose & cabin body
+      ctx.fillStyle = this.isLightMode ? '#1e293b' : '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(s.x, y + 1);
+      ctx.lineTo(s.x + len - 24, y + 1);
+      ctx.quadraticCurveTo(s.x + len, y + 2, s.x + len + 4, y + 8.5);
+      ctx.lineTo(s.x, y + 8.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Accent livery stripe
+      ctx.fillStyle = s.stripeColor || '#f59e0b';
+      ctx.fillRect(s.x, y + 5.8, len - 6, 1.5);
+
+      // Warm lit passenger windows
+      ctx.fillStyle = '#fef08a';
+      for (let wx = 10; wx < len - 32; wx += 11) {
+        ctx.fillRect(s.x + wx, y + 2.6, 7.5, 2.2);
+      }
+
+      // Tail marker & headlight dot
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(s.x, y + 3, 2.5, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(s.x + len, y + 6.5, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (s.x > this.width + 260) {
+        this.shinkansen = null;
+      }
+    }
+
     _tick() {
       this.rafId = null;
       const ctx = this.ctx;
@@ -1139,6 +1550,10 @@
       if (!this.paused && !this.reducedMotion && this.density !== 'off') {
         if (this.mode === 'tet') {
           this._tickTetAmbient(ctx, w, h);
+        } else if (this.mode === 'reef') {
+          this._tickReefAmbient(ctx, w, h);
+        } else if (this.mode === 'tokyo-rain') {
+          this._tickCityAmbient(ctx, w, h);
         } else {
           this._tickNoelAmbient(ctx, w, h);
         }
@@ -1182,6 +1597,35 @@
       // Golden Imperial Dragon Flyby
       if (this.dragon && !this.paused && !this.reducedMotion) {
         this._drawGoldenDragon(ctx);
+      }
+
+      // Bioluminescent Manta Ray Flyby
+      if (this.manta && !this.paused && !this.reducedMotion) {
+        this._drawMantaRay(ctx);
+      }
+
+      // Midnight Shinkansen Bullet Train Flyby
+      if (this.shinkansen && !this.paused && !this.reducedMotion) {
+        this._drawShinkansen(ctx);
+      }
+
+      // Midnight City concentric puddle ripples
+      for (let i = this.ripples.length - 1; i >= 0; i--) {
+        const rp = this.ripples[i];
+        rp.r += 1.55;
+        rp.life -= 0.025;
+        if (rp.life <= 0 || rp.r > (rp.maxR || 38)) {
+          this.ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = this.isLightMode ? '#334155' : rp.color;
+        ctx.globalAlpha = Math.max(0, rp.life * (this.isLightMode ? 0.45 : 0.72));
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.r * 1.35, rp.r * 0.56, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Firecracker red/pink paper confetti (Xác pháo)
@@ -1235,6 +1679,32 @@
           this._explodeRocket(r);
           this.rockets.splice(i, 1);
         }
+      }
+
+      // Deep Reef buoyant bubble bursts & hydrothermal column
+      for (let i = this.bubbleBursts.length - 1; i >= 0; i--) {
+        const bb = this.bubbleBursts[i];
+        bb.x += bb.vx;
+        bb.y += bb.vy;
+        bb.vy -= 0.04;
+        bb.vx *= 0.985;
+        bb.life -= bb.decay;
+        if (bb.life <= 0) {
+          this.bubbleBursts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = this.isLightMode ? '#0f766e' : bb.color;
+        ctx.globalAlpha = Math.max(0, Math.min(1, bb.life));
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(bb.x - bb.r * 0.3, bb.y - bb.r * 0.3, bb.r * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       // Sparks, bursts & dust

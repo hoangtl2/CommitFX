@@ -242,8 +242,8 @@
 }
 
 /* Special Christmas Eve & Christmas Day star highlight (Noel theme only, when day has commits) */
-.cfx-stage:not(.cfx-theme-tet) .ContributionCalendar-day[data-date$="-12-24"]:not([data-level="0"]),
-.cfx-stage:not(.cfx-theme-tet) .ContributionCalendar-day[data-date$="-12-25"]:not([data-level="0"]) {
+.cfx-stage:not(.cfx-theme-tet):not(.cfx-theme-reef):not(.cfx-theme-city) .ContributionCalendar-day[data-date$="-12-24"]:not([data-level="0"]),
+.cfx-stage:not(.cfx-theme-tet):not(.cfx-theme-reef):not(.cfx-theme-city) .ContributionCalendar-day[data-date$="-12-25"]:not([data-level="0"]) {
   background-color: #15803d !important;
   fill: #15803d !important;
   background-image: var(--cfx-img-xmas) !important;
@@ -1306,6 +1306,384 @@
   .cfx-lion-ribbon-l,
   .cfx-lion-ribbon-r,
   .cfx-radar-lac-ring {
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+   DEEP REEF THEME — Bathymetric Glass Viewport & Caustics
+   ===================================================================== */
+.cfx-stage.cfx-theme-reef {
+  border-radius: 16px !important;
+  padding-top: 26px !important;
+  padding-left: 44px !important;
+  padding-right: 14px !important;
+  border: 1px solid var(--cfx-stage-border, rgba(45, 212, 191, 0.36)) !important;
+  box-shadow: var(--cfx-stage-shadow, 0 14px 36px rgba(4, 24, 32, 0.52)) !important;
+}
+
+.cfx-stage.cfx-theme-reef.cfx-no-lights {
+  padding-left: 16px !important;
+}
+
+.cfx-stage.cfx-theme-reef::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 12px;
+  border: 1px solid var(--cfx-bezel-border, rgba(153, 246, 228, 0.16));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cfx-reef-caustics {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cfx-reef-meniscus {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: var(--cfx-meniscus-bg, linear-gradient(180deg, rgba(153, 246, 228, 0.28) 0%, transparent 100%));
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cfx-caustic-ray {
+  position: absolute;
+  top: -18%;
+  width: 140px;
+  height: 155%;
+  background: var(--cfx-ray-color, linear-gradient(180deg, rgba(94, 234, 212, 0.2) 0%, transparent 100%));
+  transform-origin: top center;
+  will-change: transform, opacity;
+  animation: cfxReefCausticSway 10s ease-in-out infinite alternate;
+}
+
+.cfx-caustic-ray.r1 { left: 8%; animation-duration: 11s; }
+.cfx-caustic-ray.r2 { left: 32%; animation-duration: 8.5s; animation-delay: -2s; opacity: 0.65; }
+.cfx-caustic-ray.r3 { left: 58%; animation-duration: 12.5s; animation-delay: -4s; opacity: 0.72; }
+.cfx-caustic-ray.r4 { left: 82%; animation-duration: 9.8s; animation-delay: -3s; opacity: 0.5; }
+
+@keyframes cfxReefCausticSway {
+  from {
+    transform: translateX(-10px) rotate(13deg);
+    opacity: 0.34;
+  }
+  to {
+    transform: translateX(18px) rotate(20deg);
+    opacity: 0.78;
+  }
+}
+
+.cfx-reef-ruler {
+  position: absolute;
+  left: 10px;
+  top: 32px;
+  bottom: 62px;
+  width: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8.5px;
+  color: var(--cfx-ruler-ink, rgba(125, 211, 208, 0.78));
+}
+
+.cfx-reef-tick {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.cfx-reef-tick::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.cfx-stage.cfx-theme-reef .ContributionCalendar-day {
+  border-radius: 3px !important;
+}
+
+.cfx-stage.cfx-theme-reef .ContributionCalendar-day[data-cfx-reef-day="true"]:not([data-level="0"]) {
+  background-color: #0d9488 !important;
+  fill: #0d9488 !important;
+  background-image: var(--cfx-img-xmas) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 12px rgba(253, 230, 138, 0.92) !important;
+}
+
+.cfx-stage.cfx-theme-reef .cfx-wave-lit {
+  transform: scale(1.28) !important;
+  filter: brightness(1.52) !important;
+  position: relative;
+  z-index: 16;
+}
+
+.cfx-reef-sway-a {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: cfxReefSway 5s ease-in-out infinite alternate;
+}
+
+.cfx-reef-sway-b {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: cfxReefSway 6.2s ease-in-out -2.2s infinite alternate;
+}
+
+@keyframes cfxReefSway {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+.cfx-reef-pulse {
+  animation: cfxReefPulse 2.6s ease-in-out infinite;
+}
+
+@keyframes cfxReefPulse {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.35; }
+}
+
+.cfx-reef-fish-a {
+  transform-box: fill-box;
+  animation: cfxReefFishDrift 6.4s ease-in-out infinite alternate;
+}
+
+.cfx-reef-fish-b {
+  transform-box: fill-box;
+  animation: cfxReefFishDrift 5.2s ease-in-out -1.5s infinite alternate-reverse;
+}
+
+@keyframes cfxReefFishDrift {
+  from { transform: translate(-4px, 2px); }
+  to { transform: translate(6px, -4px); }
+}
+
+.cfx-stats-toast.cfx-theme-reef {
+  border-color: rgba(94, 234, 212, 0.45);
+  background: rgba(6, 28, 36, 0.95);
+  color: #ecfeff;
+}
+
+.cfx-stats-toast.cfx-theme-reef.cfx-light {
+  background: rgba(240, 253, 250, 0.96);
+  border-color: rgba(15, 118, 110, 0.36);
+  color: #134e4a;
+}
+
+.cfx-stats-toast.cfx-theme-reef .cfx-tier-name {
+  color: #5eead4;
+}
+
+.cfx-stats-toast.cfx-theme-reef.cfx-light .cfx-tier-name {
+  color: #0f766e;
+}
+
+.cfx-stage.cfx-paused .cfx-caustic-ray,
+.cfx-stage.cfx-paused .cfx-reef-sway-a,
+.cfx-stage.cfx-paused .cfx-reef-sway-b,
+.cfx-stage.cfx-paused .cfx-reef-pulse,
+.cfx-stage.cfx-paused .cfx-reef-fish-a,
+.cfx-stage.cfx-paused .cfx-reef-fish-b {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfx-caustic-ray,
+  .cfx-reef-sway-a,
+  .cfx-reef-sway-b,
+  .cfx-reef-pulse,
+  .cfx-reef-fish-a,
+  .cfx-reef-fish-b {
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+   MIDNIGHT CITY THEME — Rain-Glass Steel Frame & Wet Asphalt Reflections
+   ===================================================================== */
+.cfx-stage.cfx-theme-city {
+  border-radius: 6px !important;
+  padding-top: 24px !important;
+  border: 1px solid var(--cfx-stage-border, rgba(245, 158, 11, 0.34)) !important;
+  box-shadow: var(--cfx-stage-shadow, 0 16px 40px rgba(0, 0, 0, 0.6)) !important;
+}
+
+.cfx-stage.cfx-theme-city::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-top: 2px solid var(--cfx-city-rim, rgba(253, 224, 71, 0.38));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cfx-city-bokeh {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cfx-bokeh-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(18px);
+  will-change: transform, opacity;
+  animation: cfxCityBokehPulse 7.5s ease-in-out infinite alternate;
+}
+
+@keyframes cfxCityBokehPulse {
+  from {
+    opacity: 0.24;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 0.56;
+    transform: scale(1.06);
+  }
+}
+
+.cfx-city-viaduct {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-bottom: 1px solid var(--cfx-rail-color, rgba(253, 224, 71, 0.44));
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.6;
+}
+
+.cfx-city-asphalt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+  background: var(--cfx-asphalt-bg, linear-gradient(180deg, rgba(11, 15, 20, 0.92) 0%, rgba(28, 22, 16, 0.98) 100%));
+  border-top: 1.5px solid var(--cfx-asphalt-edge, rgba(245, 158, 11, 0.3));
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cfx-city-reflections {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 0 36px;
+  height: 100%;
+  opacity: 0.5;
+  filter: blur(3.5px);
+}
+
+.cfx-city-refl-bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 0 0 2px 2px;
+}
+
+.cfx-city-blackout {
+  position: absolute;
+  inset: 0;
+  background: #020407;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 13;
+  transition: opacity 90ms ease;
+}
+
+.cfx-city-blackout.is-flash {
+  opacity: 0.66;
+}
+
+.cfx-stage.cfx-theme-city .ContributionCalendar-day {
+  border-radius: 2px !important;
+}
+
+.cfx-stage.cfx-theme-city .ContributionCalendar-day[data-cfx-city-day="true"]:not([data-level="0"]) {
+  background-color: #7f1d1d !important;
+  fill: #7f1d1d !important;
+  background-image: var(--cfx-img-xmas) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.92) !important;
+}
+
+.cfx-stage.cfx-theme-city .cfx-wave-lit {
+  transform: scale(1.26) !important;
+  filter: brightness(1.56) !important;
+  position: relative;
+  z-index: 16;
+}
+
+.cfx-stage.cfx-theme-city .cfx-surge-dim {
+  filter: brightness(0.16) !important;
+}
+
+.cfx-city-blink {
+  animation: cfxCityBlink 2.2s ease-in-out infinite;
+}
+
+@keyframes cfxCityBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.22; }
+}
+
+.cfx-stats-toast.cfx-theme-city {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(15, 18, 22, 0.96);
+  color: #f3f4f6;
+}
+
+.cfx-stats-toast.cfx-theme-city.cfx-light {
+  background: rgba(255, 255, 255, 0.97);
+  border-color: rgba(146, 64, 14, 0.36);
+  color: #0f172a;
+}
+
+.cfx-stats-toast.cfx-theme-city .cfx-tier-name {
+  color: #fde047;
+}
+
+.cfx-stats-toast.cfx-theme-city.cfx-light .cfx-tier-name {
+  color: #92400e;
+}
+
+.cfx-radar-card.cfx-theme-city.cfx-light a {
+  color: #92400e !important;
+}
+
+.cfx-radar-card.cfx-theme-reef.cfx-light a {
+  color: #0f766e !important;
+}
+
+.cfx-stage.cfx-paused .cfx-bokeh-orb,
+.cfx-stage.cfx-paused .cfx-city-blink {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfx-bokeh-orb,
+  .cfx-city-blink {
     animation: none !important;
   }
 }

@@ -6,8 +6,8 @@ CommitFX runs as a zero-dependency Manifest V3 WebExtension. Scripts share a sin
 
 1. `src/shared/storage.js` — Cross-browser (`browser` / `chrome`) `storage.sync` wrapper with defaults and change listener.
 2. `src/shared/theme-registry.js` — Central registry holding Theme Packs and their presets.
-3. `src/themes/<pack>/*` — Self-contained theme packs (`noel` and `tet`, each with `svgs.js`, `presets.js`, `index.js`).
-4. `src/content/snow-engine.js` — Lightweight `<canvas>` particle renderer supporting both Noel 3-layer snow and Tết 3D-flip blossom petals, gold dust motes, steam/smoke, click bursts, and Giao Thừa fireworks.
+3. `src/themes/<pack>/*` — Self-contained theme packs (`noel`, `tet`, `reef`, and `tokyo-rain`, each with `svgs.js`, `presets.js`, `index.js`).
+4. `src/content/snow-engine.js` — Lightweight `<canvas>` particle renderer supporting Noel 3-layer snow, Tết blossoms/sky lanterns/dragon, Deep Reef buoyant bubbles/plankton/Manta Ray, and Midnight City slanted rain/puddle ripples/Shinkansen.
 5. `src/content/injector.js` — GitHub DOM discovery, Turbo SPA re-attachment, CSS variable & data-URI cell styling, lunar/Christmas holiday highlighting, and multi-season diorama mounting.
 
 ## Preserving GitHub DOM Semantics

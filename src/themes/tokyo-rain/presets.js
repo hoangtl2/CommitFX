@@ -1,0 +1,215 @@
+(() => {
+  const root = (window.CommitFX = window.CommitFX || {});
+  const svgs = root.CitySVGs;
+
+  const PRESETS = {
+    sodium: {
+      id: 'sodium',
+      name: 'Sodium Rain',
+      shortName: 'Sodium',
+      description: 'Wet slate night illuminated by warm sodium-amber windows',
+      dark: {
+        stageBg: 'linear-gradient(180deg, #0b1016 0%, #10151c 62%, #1d1610 100%)',
+        stageBorder: 'rgba(245, 158, 11, 0.34)',
+        stageShadow: '0 16px 40px rgba(0, 0, 0, 0.6)',
+        auroraPrimary: 'radial-gradient(ellipse 56% 52% at 22% 18%, rgba(245, 158, 11, 0.2) 0%, transparent 72%)',
+        auroraSecondary: 'radial-gradient(ellipse 52% 46% at 78% 24%, rgba(239, 68, 68, 0.14) 0%, transparent 74%)',
+        auroraCanvas: ['rgba(245, 158, 11, 0.2)', 'rgba(6, 182, 212, 0.12)'],
+        cityRim: 'rgba(253, 224, 71, 0.38)',
+        railColor: 'rgba(253, 224, 71, 0.44)',
+        asphaltBg: 'linear-gradient(180deg, rgba(11, 15, 20, 0.92) 0%, rgba(28, 22, 16, 0.98) 100%)',
+        asphaltEdge: 'rgba(245, 158, 11, 0.28)',
+        bokehColors: ['rgba(245, 158, 11, 0.3)', 'rgba(239, 68, 68, 0.2)', 'rgba(6, 182, 212, 0.16)'],
+        levels: ['#171e26', '#6b4114', '#c97816', '#f5b041', 'rgba(253, 224, 71, 0.2)'],
+        glow1: 'rgba(245, 158, 11, 0.22)',
+        glow2: 'rgba(245, 158, 11, 0.46)',
+        glow3: 'rgba(251, 191, 36, 0.74)',
+        glow4: 'rgba(253, 224, 71, 0.94)',
+        radar: {
+          primary: '#f59e0b',
+          bright: '#fef08a',
+          accent: '#ef4444',
+          ring: 'rgba(245, 158, 11, 0.24)',
+          axis: 'rgba(245, 158, 11, 0.62)',
+          cardBg: 'linear-gradient(155deg, #0c1117 0%, #161412 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 72% 10%, rgba(245, 158, 11, 0.18) 0%, transparent 74%)'
+        }
+      },
+      light: {
+        stageBg: 'linear-gradient(180deg, #e7edf3 0%, #f8fafc 66%, #e4ddd2 100%)',
+        stageBorder: 'rgba(51, 65, 85, 0.28)',
+        stageShadow: '0 8px 24px rgba(15, 23, 42, 0.1)',
+        auroraPrimary: 'radial-gradient(ellipse 56% 52% at 22% 18%, rgba(217, 119, 6, 0.14) 0%, transparent 74%)',
+        auroraSecondary: 'radial-gradient(ellipse 52% 46% at 78% 24%, rgba(71, 85, 105, 0.1) 0%, transparent 74%)',
+        auroraCanvas: ['rgba(100, 116, 139, 0.18)', 'rgba(217, 119, 6, 0.12)'],
+        cityRim: 'rgba(180, 83, 9, 0.45)',
+        railColor: 'rgba(51, 65, 85, 0.36)',
+        asphaltBg: 'linear-gradient(180deg, rgba(148, 163, 184, 0.48) 0%, rgba(100, 116, 139, 0.36) 100%)',
+        asphaltEdge: 'rgba(51, 65, 85, 0.42)',
+        bokehColors: ['rgba(217, 119, 6, 0.22)', 'rgba(220, 38, 38, 0.14)', 'rgba(14, 116, 144, 0.14)'],
+        levels: ['#dce3ea', '#fde68a', '#fbbf24', '#d97706', '#b45309'],
+        glow1: 'rgba(217, 119, 6, 0.12)',
+        glow2: 'rgba(217, 119, 6, 0.22)',
+        glow3: 'rgba(180, 83, 9, 0.34)',
+        glow4: 'rgba(146, 64, 14, 0.44)',
+        radar: {
+          primary: '#92400e',
+          bright: '#78350f',
+          accent: '#b91c1c',
+          ring: 'rgba(71, 85, 105, 0.28)',
+          axis: 'rgba(146, 64, 14, 0.6)',
+          cardBg: 'linear-gradient(155deg, #f8fafc 0%, #f1f5f9 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 72% 10%, rgba(217, 119, 6, 0.1) 0%, transparent 74%)'
+        }
+      },
+      bulbs: ['#fbbf24', '#f59e0b', '#ef4444', '#67e8f9'],
+      burstColors: ['#fde047', '#f59e0b', '#ef4444', '#e2e8f0', '#67e8f9'],
+      petalColors: ['rgba(203, 213, 225, 0.56)', 'rgba(253, 224, 71, 0.4)'],
+      lv3Svg: svgs.APT_WINDOW,
+      lv4Svg: svgs.PENTHOUSE_WINDOW,
+      lv3Bg: svgs.toDataUri(svgs.APT_WINDOW),
+      lv4Bg: svgs.toDataUri(svgs.PENTHOUSE_WINDOW),
+      xmasBg: svgs.toDataUri(svgs.SIGNAL_BEACON)
+    },
+
+    crossing: {
+      id: 'crossing',
+      name: 'Cyan Crossing',
+      shortName: 'Crossing',
+      description: 'Rain-slicked crosswalk glass lit by crisp electric cyan signs',
+      dark: {
+        stageBg: 'linear-gradient(180deg, #061218 0%, #0b161e 62%, #0d2129 100%)',
+        stageBorder: 'rgba(6, 182, 212, 0.36)',
+        stageShadow: '0 16px 40px rgba(0, 8, 14, 0.64)',
+        auroraPrimary: 'radial-gradient(ellipse 56% 52% at 22% 18%, rgba(6, 182, 212, 0.22) 0%, transparent 72%)',
+        auroraSecondary: 'radial-gradient(ellipse 52% 46% at 78% 24%, rgba(253, 224, 71, 0.12) 0%, transparent 74%)',
+        auroraCanvas: ['rgba(6, 182, 212, 0.22)', 'rgba(253, 224, 71, 0.12)'],
+        cityRim: 'rgba(103, 232, 249, 0.4)',
+        railColor: 'rgba(103, 232, 249, 0.44)',
+        asphaltBg: 'linear-gradient(180deg, rgba(6, 16, 22, 0.92) 0%, rgba(10, 32, 40, 0.98) 100%)',
+        asphaltEdge: 'rgba(6, 182, 212, 0.32)',
+        bokehColors: ['rgba(6, 182, 212, 0.28)', 'rgba(253, 224, 71, 0.18)', 'rgba(239, 68, 68, 0.16)'],
+        levels: ['#132028', '#0e586e', '#0891b2', '#22d3ee', 'rgba(34, 211, 238, 0.2)'],
+        glow1: 'rgba(6, 182, 212, 0.22)',
+        glow2: 'rgba(6, 182, 212, 0.48)',
+        glow3: 'rgba(103, 232, 249, 0.74)',
+        glow4: 'rgba(207, 250, 254, 0.94)',
+        radar: {
+          primary: '#06b6d4',
+          bright: '#cffafe',
+          accent: '#fde047',
+          ring: 'rgba(103, 232, 249, 0.22)',
+          axis: 'rgba(34, 211, 238, 0.62)',
+          cardBg: 'linear-gradient(155deg, #07141b 0%, #091318 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 72% 10%, rgba(6, 182, 212, 0.2) 0%, transparent 74%)'
+        }
+      },
+      light: {
+        stageBg: 'linear-gradient(180deg, #e2f1f7 0%, #f8fbfd 66%, #d9e8ef 100%)',
+        stageBorder: 'rgba(14, 116, 144, 0.28)',
+        stageShadow: '0 8px 24px rgba(14, 116, 144, 0.1)',
+        auroraPrimary: 'radial-gradient(ellipse 56% 52% at 22% 18%, rgba(6, 182, 212, 0.14) 0%, transparent 74%)',
+        auroraSecondary: 'radial-gradient(ellipse 52% 46% at 78% 24%, rgba(71, 85, 105, 0.1) 0%, transparent 74%)',
+        auroraCanvas: ['rgba(14, 116, 144, 0.16)', 'rgba(100, 116, 139, 0.14)'],
+        cityRim: 'rgba(14, 116, 144, 0.42)',
+        railColor: 'rgba(14, 116, 144, 0.34)',
+        asphaltBg: 'linear-gradient(180deg, rgba(148, 163, 184, 0.42) 0%, rgba(100, 116, 139, 0.32) 100%)',
+        asphaltEdge: 'rgba(14, 116, 144, 0.38)',
+        bokehColors: ['rgba(8, 145, 178, 0.2)', 'rgba(217, 119, 6, 0.14)', 'rgba(220, 38, 38, 0.12)'],
+        levels: ['#dce6ec', '#a5f3fc', '#22d3ee', '#0891b2', '#0e7490'],
+        glow1: 'rgba(6, 182, 212, 0.12)',
+        glow2: 'rgba(6, 182, 212, 0.22)',
+        glow3: 'rgba(8, 145, 178, 0.32)',
+        glow4: 'rgba(14, 116, 144, 0.42)',
+        radar: {
+          primary: '#0e7490',
+          bright: '#083344',
+          accent: '#b45309',
+          ring: 'rgba(14, 116, 144, 0.24)',
+          axis: 'rgba(14, 116, 144, 0.58)',
+          cardBg: 'linear-gradient(155deg, #f0f9ff 0%, #ffffff 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 72% 10%, rgba(6, 182, 212, 0.1) 0%, transparent 74%)'
+        }
+      },
+      bulbs: ['#67e8f9', '#22d3ee', '#fde047', '#cffafe'],
+      burstColors: ['#67e8f9', '#22d3ee', '#fde047', '#ffffff', '#06b6d4'],
+      petalColors: ['rgba(165, 243, 252, 0.56)', 'rgba(226, 232, 240, 0.4)'],
+      lv3Svg: svgs.OFFICE_PANE,
+      lv4Svg: svgs.CYAN_SIGN,
+      lv3Bg: svgs.toDataUri(svgs.OFFICE_PANE),
+      lv4Bg: svgs.toDataUri(svgs.CYAN_SIGN),
+      xmasBg: svgs.toDataUri(svgs.SIGNAL_BEACON)
+    },
+
+    izakaya: {
+      id: 'izakaya',
+      name: 'Izakaya Dusk',
+      shortName: 'Izakaya',
+      description: 'Back-alley charcoal warmed by tangerine curtains and rose lamps',
+      dark: {
+        stageBg: 'linear-gradient(180deg, #161010 0%, #141212 62%, #241310 100%)',
+        stageBorder: 'rgba(251, 146, 60, 0.36)',
+        stageShadow: '0 16px 40px rgba(0, 0, 0, 0.62)',
+        auroraPrimary: 'radial-gradient(ellipse 56% 52% at 22% 18%, rgba(251, 146, 60, 0.2) 0%, transparent 72%)',
+        auroraSecondary: 'radial-gradient(ellipse 52% 46% at 78% 24%, rgba(244, 63, 94, 0.16) 0%, transparent 74%)',
+        auroraCanvas: ['rgba(251, 146, 60, 0.2)', 'rgba(244, 63, 94, 0.16)'],
+        cityRim: 'rgba(244, 63, 94, 0.38)',
+        railColor: 'rgba(251, 146, 60, 0.4)',
+        asphaltBg: 'linear-gradient(180deg, rgba(16, 12, 12, 0.92) 0%, rgba(36, 18, 16, 0.98) 100%)',
+        asphaltEdge: 'rgba(251, 146, 60, 0.3)',
+        bokehColors: ['rgba(244, 63, 94, 0.28)', 'rgba(251, 146, 60, 0.26)', 'rgba(190, 242, 100, 0.14)'],
+        levels: ['#231a1a', '#8c3318', '#e05b24', '#fb923c', 'rgba(244, 63, 94, 0.22)'],
+        glow1: 'rgba(251, 146, 60, 0.24)',
+        glow2: 'rgba(249, 115, 22, 0.5)',
+        glow3: 'rgba(244, 63, 94, 0.72)',
+        glow4: 'rgba(254, 215, 170, 0.92)',
+        radar: {
+          primary: '#fb923c',
+          bright: '#bef264',
+          accent: '#f43f5e',
+          ring: 'rgba(251, 146, 60, 0.22)',
+          axis: 'rgba(251, 146, 60, 0.62)',
+          cardBg: 'linear-gradient(155deg, #160f0f 0%, #1f1111 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 72% 10%, rgba(244, 63, 94, 0.18) 0%, transparent 74%)'
+        }
+      },
+      light: {
+        stageBg: 'linear-gradient(180deg, #f6ebe6 0%, #fffaf7 66%, #eedbd2 100%)',
+        stageBorder: 'rgba(154, 52, 18, 0.28)',
+        stageShadow: '0 8px 24px rgba(154, 52, 18, 0.1)',
+        auroraPrimary: 'radial-gradient(ellipse 56% 52% at 22% 18%, rgba(249, 115, 22, 0.14) 0%, transparent 74%)',
+        auroraSecondary: 'radial-gradient(ellipse 52% 46% at 78% 24%, rgba(225, 29, 72, 0.1) 0%, transparent 74%)',
+        auroraCanvas: ['rgba(154, 52, 18, 0.14)', 'rgba(225, 29, 72, 0.1)'],
+        cityRim: 'rgba(190, 18, 60, 0.42)',
+        railColor: 'rgba(154, 52, 18, 0.34)',
+        asphaltBg: 'linear-gradient(180deg, rgba(168, 162, 158, 0.44) 0%, rgba(120, 113, 108, 0.32) 100%)',
+        asphaltEdge: 'rgba(154, 52, 18, 0.38)',
+        bokehColors: ['rgba(225, 29, 72, 0.18)', 'rgba(234, 88, 12, 0.18)', 'rgba(101, 163, 13, 0.12)'],
+        levels: ['#e8ddd7', '#fed7aa', '#fb923c', '#e11d48', '#be123c'],
+        glow1: 'rgba(249, 115, 22, 0.12)',
+        glow2: 'rgba(249, 115, 22, 0.22)',
+        glow3: 'rgba(225, 29, 72, 0.32)',
+        glow4: 'rgba(190, 18, 60, 0.42)',
+        radar: {
+          primary: '#9a3412',
+          bright: '#3f6212',
+          accent: '#be123c',
+          ring: 'rgba(154, 52, 18, 0.22)',
+          axis: 'rgba(154, 52, 18, 0.58)',
+          cardBg: 'linear-gradient(155deg, #fff7ed 0%, #ffffff 100%)',
+          cardAurora: 'radial-gradient(ellipse 70% 85% at 72% 10%, rgba(249, 115, 22, 0.1) 0%, transparent 74%)'
+        }
+      },
+      bulbs: ['#fb923c', '#f43f5e', '#bef264', '#fed7aa'],
+      burstColors: ['#fb923c', '#f43f5e', '#bef264', '#fef9c3', '#ffffff'],
+      petalColors: ['rgba(254, 215, 170, 0.48)', 'rgba(168, 162, 158, 0.38)'],
+      lv3Svg: svgs.ALLEY_DOOR,
+      lv4Svg: svgs.NOREN_CURTAIN,
+      lv3Bg: svgs.toDataUri(svgs.ALLEY_DOOR),
+      lv4Bg: svgs.toDataUri(svgs.NOREN_CURTAIN),
+      xmasBg: svgs.toDataUri(svgs.SIGNAL_BEACON)
+    }
+  };
+
+  root.CityPresets = PRESETS;
+})();
