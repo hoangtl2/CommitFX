@@ -72,7 +72,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 16px 9px;
+  padding: 9px 16px 7px;
 }
 
 .brand {
@@ -206,14 +206,14 @@ body {
 
 .preview-stage {
   position: relative;
-  height: 108px;
+  height: 98px;
   border-radius: 7px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-top: 8px;
-  padding-bottom: 10px;
+  padding-top: 7px;
+  padding-bottom: 9px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -14px 26px rgba(0, 0, 0, 0.4);
 }
 
@@ -250,14 +250,14 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 18px;
+  height: 15px;
   pointer-events: none;
   z-index: 2;
 }
 
 .preview-roofline .cfx-roofline-svg {
   width: 100%;
-  height: 18px;
+  height: 15px;
   display: block;
 }
 
@@ -292,27 +292,27 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 19px;
+  height: 16px;
   pointer-events: none;
   z-index: 3;
 }
 
 .preview-snowbank .cfx-snowbank-svg {
   width: 100%;
-  height: 19px;
+  height: 16px;
   display: block;
 }
 
 /* Palette Preset List (open hairline rows, zero nested cards) */
 .group {
-  padding: 11px 16px 2px;
+  padding: 8px 16px 1px;
 }
 
 .group-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .group-title {
@@ -339,7 +339,7 @@ body {
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--rule);
-  padding: 6.5px 0;
+  padding: 5px 0;
   color: var(--muted);
   font-family: var(--font-sans);
   cursor: pointer;
@@ -437,15 +437,15 @@ body {
 .rule {
   height: 1px;
   background: var(--rule);
-  margin: 6px 16px 0;
+  margin: 4px 16px 0;
 }
 
 /* Inline Atmosphere Selectors */
 .options-block {
-  padding: 6px 16px 2px;
+  padding: 4px 16px 1px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .option-row {
@@ -453,7 +453,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 26px;
+  min-height: 24px;
 }
 
 .option-label {
@@ -500,7 +500,7 @@ body {
 
 /* Layer Mini Switches */
 .toggles-list {
-  padding: 4px 16px 8px;
+  padding: 2px 16px 6px;
   display: flex;
   flex-direction: column;
 }
@@ -510,7 +510,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 5px 0;
+  padding: 3.5px 0;
   cursor: pointer;
 }
 
@@ -576,11 +576,11 @@ body {
 
 /* Footer Actions */
 .footer {
-  padding: 10px 16px 12px;
+  padding: 8px 16px 10px;
   border-top: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .btn {
@@ -611,7 +611,7 @@ body {
 
 .btn-primary {
   width: 100%;
-  padding: 7.5px 12px;
+  padding: 6.5px 12px;
   font-size: 12px;
   font-weight: 600;
   background: var(--accent);
@@ -631,7 +631,7 @@ body {
 .btn-secondary {
   flex: 1;
   min-width: 0;
-  padding: 6px 7px;
+  padding: 5px 7px;
   font-size: 11.5px;
   font-weight: 500;
   background: transparent;
