@@ -5,6 +5,13 @@ All notable changes to **CommitFX** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Deep Reef Edition (`reef`):** Year-round bioluminescent ocean Theme Pack with 3 presets (*Abyssal Glow*, *Sunlit Coral*, *Kelp Twilight*), bathymetric glass viewport & depth ruler, swaying caustic rays, rising bubbles & cursor-swirling plankton, clickable Hydrothermal Vent wave ritual, wing-flapping Bioluminescent Manta Ray + fish school flyby, 5-tier Coral Reef Sanctuary, Giant Pearl Clam Dive Log, **Bathymetry Sonar** Activity Overview radar, and 2x PNG export.
+- **Midnight City Edition (`tokyo-rain`):** Year-round rain-noir Theme Pack (zero violet/lavender) with 3 presets (*Sodium Rain*, *Cyan Crossing*, *Izakaya Dusk*), steel rain-glass frame, distant street bokeh, wet-asphalt column reflection strip, slanted rain & elliptical puddle ripples, clickable Crossing Breaker blackout + Power Surge wave, Midnight Shinkansen bullet train flyby, 5-tier Downtown Block / Landmark Spire, Retro Vending Machine Night Shift Log, octagonal **Metro Hub Schematic** radar, and 2x PNG export.
+- **4-Tab Seasonal Craft Popup & Theme Metadata:** Extended `ThemeRegistry` with `has()` and `getMeta()`, expanded popup switcher to `Noel | Tet | Reef | City` with *Pelagic Glass* and *Wet Asphalt* matte palettes, and kept strict ASCII English compliance with zero `innerHTML` usage.
+
 ## [0.6.0] - 2026-12-17
 
 ### Added
