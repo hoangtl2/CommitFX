@@ -53,3 +53,11 @@ test('every getElementById reference in popup.js exists in popup.html', () => {
     assert.ok(htmlIds.has(id), `popup.js references missing id="${id}" in popup.html`);
   }
 });
+
+test('popup HTML includes all four theme buttons and theme pack scripts', () => {
+  const popupHtml = read('src/popup/popup.html');
+  for (const themeId of ['noel', 'tet', 'reef', 'tokyo-rain']) {
+    assert.ok(popupHtml.includes(`data-theme="${themeId}"`), `Missing popup button for ${themeId}`);
+    assert.ok(popupHtml.includes(`../themes/${themeId}/index.js`), `Missing popup script for ${themeId}`);
+  }
+});
