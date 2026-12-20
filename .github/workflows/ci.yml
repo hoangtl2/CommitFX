@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax-check extension scripts
+        run: find src -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Run unit tests
+        run: node --test tests/*.test.js
+
+      - name: Smoke-test extension packaging
+        run: |
+          VERSION="$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")"
+          ./scripts/package.sh
+          test -s "dist/commitfx-v${VERSION}-firefox.xpi"
+          test -s "dist/commitfx-v${VERSION}-chrome.zip"
+          ls -lh dist/

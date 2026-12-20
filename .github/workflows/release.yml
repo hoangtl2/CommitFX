@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify tag matches manifest version
+        run: |
+          MANIFEST_VERSION="$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")"
+          EXPECTED_TAG="v${MANIFEST_VERSION}"
+          if [ "${GITHUB_REF_NAME}" != "${EXPECTED_TAG}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match manifest.json version (${EXPECTED_TAG})."
+            exit 1
+          fi
+          echo "VERSION=${MANIFEST_VERSION}" >> "${GITHUB_ENV}"
+
+      - name: Syntax-check extension scripts
+        run: find src -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Run unit tests
+        run: node --test tests/*.test.js
+
+      - name: Package Firefox and Chrome builds
+        run: |
+          ./scripts/package.sh
+          (
+            cd dist
+            sha256sum "commitfx-v${VERSION}-firefox.xpi" "commitfx-v${VERSION}-chrome.zip" > SHA256SUMS.txt
+          )
+          ls -lh dist/
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            "dist/commitfx-v${VERSION}-firefox.xpi" \
+            "dist/commitfx-v${VERSION}-chrome.zip" \
+            "dist/SHA256SUMS.txt" \
+            --title "CommitFX ${GITHUB_REF_NAME}" \
+            --verify-tag \
+            --generate-notes
