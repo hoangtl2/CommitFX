@@ -83,7 +83,11 @@
       '--cfx-bezel-border',
       '--cfx-ray-color',
       '--cfx-meniscus-bg',
-      '--cfx-ruler-ink'
+      '--cfx-ruler-ink',
+      '--cfx-city-rim',
+      '--cfx-rail-color',
+      '--cfx-asphalt-bg',
+      '--cfx-asphalt-edge'
     ];
     for (const v of vars) {
       el.style.removeProperty(v);
@@ -200,6 +204,10 @@
     setOrRemoveVar(stage, '--cfx-ray-color', palette.rayColor);
     setOrRemoveVar(stage, '--cfx-meniscus-bg', palette.meniscusBg);
     setOrRemoveVar(stage, '--cfx-ruler-ink', palette.rulerInk);
+    setOrRemoveVar(stage, '--cfx-city-rim', palette.cityRim);
+    setOrRemoveVar(stage, '--cfx-rail-color', palette.railColor);
+    setOrRemoveVar(stage, '--cfx-asphalt-bg', palette.asphaltBg);
+    setOrRemoveVar(stage, '--cfx-asphalt-edge', palette.asphaltEdge);
   }
 
   function showHolidayStatsToast(stage, isLightMode) {
@@ -215,11 +223,14 @@
 
     const isTet = isTetTheme();
     const isReef = isReefTheme();
+    const isCity = isCityTheme();
     const svgs = isTet && root.TetSVGs
       ? root.TetSVGs
       : isReef && root.ReefSVGs
         ? root.ReefSVGs
-        : root.NoelSVGs;
+        : isCity && root.CitySVGs
+          ? root.CitySVGs
+          : root.NoelSVGs;
     const peakVal = stats.peakDay ? `${stats.peakDay.count} commits` : `${stats.level4Days} Lv4 days`;
     const peakSub = stats.peakDay ? stats.peakDay.dateLabel : `${stats.activeDays} active days`;
     const streakVal = `${stats.longestStreak} days`;
@@ -230,7 +241,7 @@
       : 'Lv.5/5 · Max Tier';
 
     const toast = document.createElement('div');
-    const themeCls = isTet ? 'cfx-theme-tet' : isReef ? 'cfx-theme-reef' : '';
+    const themeCls = isTet ? 'cfx-theme-tet' : isReef ? 'cfx-theme-reef' : isCity ? 'cfx-theme-city' : '';
     toast.className = `cfx-stats-toast cfx-injected ${themeCls} ${isLightMode ? 'cfx-light' : ''}`.trim();
     toast.setAttribute('role', 'status');
 
@@ -252,13 +263,19 @@
             '<circle cx="6" cy="6" r="2.7" fill="#fef9c3"/>' +
             '<circle cx="5.2" cy="5.2" r="0.9" fill="#ffffff"/>' +
           '</svg>'
-        : '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true">' +
-            '<path d="M6 3 C4.4 0.8 2.8 2.2 4.6 3.2 Z" fill="#fef08a"/>' +
-            '<path d="M6 3 C7.6 0.8 9.2 2.2 7.4 3.2 Z" fill="#fef08a"/>' +
-            '<rect x="1.4" y="4.8" width="9.2" height="6.4" rx="1.2" fill="#0d9488"/>' +
-            '<rect x="0.8" y="3" width="10.4" height="2.4" rx="0.8" fill="#2dd4bf"/>' +
-            '<rect x="5.2" y="3" width="1.6" height="8.2" fill="#fde68a"/>' +
-          '</svg>';
+        : isCity
+          ? '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true">' +
+              '<rect x="1.2" y="1.2" width="9.6" height="9.6" rx="1.5" fill="#1e293b" stroke="#fbbf24" stroke-width="0.9"/>' +
+              '<rect x="3" y="3" width="6" height="3.2" fill="#fde047"/>' +
+              '<rect x="3" y="7.5" width="6" height="1.5" fill="#ef4444"/>' +
+            '</svg>'
+          : '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 12 12" aria-hidden="true">' +
+              '<path d="M6 3 C4.4 0.8 2.8 2.2 4.6 3.2 Z" fill="#fef08a"/>' +
+              '<path d="M6 3 C7.6 0.8 9.2 2.2 7.4 3.2 Z" fill="#fef08a"/>' +
+              '<rect x="1.4" y="4.8" width="9.2" height="6.4" rx="1.2" fill="#0d9488"/>' +
+              '<rect x="0.8" y="3" width="10.4" height="2.4" rx="0.8" fill="#2dd4bf"/>' +
+              '<rect x="5.2" y="3" width="1.6" height="8.2" fill="#fde68a"/>' +
+            '</svg>';
 
     const iconNode = svgs.parseSvgNode(iconMarkup);
     if (iconNode) titleWrap.appendChild(iconNode);
@@ -267,13 +284,15 @@
       ? `Lì Xì Recap · Tết ${stats.year}`
       : isReef
         ? `Dive Log · ${stats.year}`
-        : `Holiday Recap · ${stats.year}`;
+        : isCity
+          ? `Night Shift Log · ${stats.year}`
+          : `Holiday Recap · ${stats.year}`;
     titleWrap.appendChild(titleSpan);
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'cfx-stats-close';
-    closeBtn.setAttribute('aria-label', isTet ? 'Close Lì Xì recap' : isReef ? 'Close Dive Log' : 'Close holiday recap');
+    closeBtn.setAttribute('aria-label', isTet ? 'Close Lì Xì recap' : isReef ? 'Close Dive Log' : isCity ? 'Close Night Log' : 'Close holiday recap');
     closeBtn.textContent = '\u00D7';
     head.append(titleWrap, closeBtn);
 
@@ -295,8 +314,16 @@
 
     const grid = document.createElement('div');
     grid.className = 'cfx-stats-grid';
+    const cols = isCity ? collectCalendarColumns(stage) : [];
+    const litCols = cols.filter((col) => col.some((c) => Number(c.getAttribute('data-level') || '0') > 0)).length;
+    const gridPct = cols.length > 0 ? Math.round((litCols / cols.length) * 100) : 0;
+
     grid.append(
-      createStatBox(isTet ? 'Ngày bùng nổ' : isReef ? 'Peak Tide' : 'Peak Day', peakVal, peakSub),
+      createStatBox(
+        isTet ? 'Ngày bùng nổ' : isReef ? 'Peak Tide' : isCity ? 'Power Grid' : 'Peak Day',
+        isCity ? `${gridPct}% lit` : peakVal,
+        isCity ? `${litCols}/${cols.length} active weeks` : peakSub
+      ),
       createStatBox(isTet ? 'Chuỗi dài nhất' : 'Longest Streak', streakVal, streakSub)
     );
 
@@ -306,7 +333,9 @@
     tierNameEl.className = 'cfx-tier-name';
     tierNameEl.textContent = isReef && treeTier.depthMeters
       ? `${treeTier.name} (-${treeTier.depthMeters}m)`
-      : treeTier.name;
+      : isCity && treeTier.blockCode
+        ? `${treeTier.name} · ${treeTier.blockCode}`
+        : treeTier.name;
     const tierMetaEl = document.createElement('span');
     tierMetaEl.className = 'cfx-tier-meta';
     tierMetaEl.textContent = tierHint;
@@ -434,6 +463,48 @@
     waveTimers.add(doneTid);
   }
 
+  function triggerPowerSurge() {
+    if (!activeStage || waveRunning) return;
+    waveRunning = true;
+    const blackout = activeStage.querySelector('.cfx-city-blackout');
+    const cols = collectCalendarColumns(activeStage);
+    if (blackout) blackout.classList.add('is-flash');
+    cols.forEach((col) => col.forEach((c) => c.classList.add('cfx-surge-dim')));
+
+    const flashTid = setTimeout(() => {
+      waveTimers.delete(flashTid);
+      if (blackout) blackout.classList.remove('is-flash');
+      cols.forEach((col, idx) => {
+        const onTid = setTimeout(() => {
+          waveTimers.delete(onTid);
+          col.forEach((c) => {
+            c.classList.remove('cfx-surge-dim');
+            c.classList.add('cfx-wave-lit');
+          });
+          const offTid = setTimeout(() => {
+            waveTimers.delete(offTid);
+            col.forEach((c) => c.classList.remove('cfx-wave-lit'));
+          }, 150);
+          waveTimers.add(offTid);
+        }, idx * 14);
+        waveTimers.add(onTid);
+      });
+      const doneTid = setTimeout(() => {
+        waveTimers.delete(doneTid);
+        waveRunning = false;
+      }, cols.length * 14 + 260);
+      waveTimers.add(doneTid);
+    }, 185);
+    waveTimers.add(flashTid);
+  }
+
+  function triggerShinkansen() {
+    if (!snowEngine) return;
+    const preset = getActivePreset();
+    const stripe = preset && preset.dark && preset.dark.radar ? preset.dark.radar.primary : '#f59e0b';
+    snowEngine.launchShinkansen(stripe);
+  }
+
   function igniteFirecracker() {
     if (!activeStage || !snowEngine) return;
     const preset = getActivePreset();
@@ -509,6 +580,7 @@
 
     const isTet = isTetTheme();
     const isReef = isReefTheme();
+    const isCity = isCityTheme();
     if (isTet) {
       const crackerCtrl = document.createElement('button');
       crackerCtrl.type = 'button';
@@ -541,6 +613,22 @@
       mantaCtrl.addEventListener('click', triggerManta);
 
       toolbar.append(waveCtrl, makeSep(), mantaCtrl, makeSep());
+    } else if (isCity) {
+      const surgeCtrl = document.createElement('button');
+      surgeCtrl.type = 'button';
+      surgeCtrl.className = 'cfx-ctrl-btn cfx-surge-trigger';
+      surgeCtrl.title = 'Trigger blackout & sequential Power Surge wave';
+      surgeCtrl.textContent = 'Surge';
+      surgeCtrl.addEventListener('click', triggerPowerSurge);
+
+      const trainCtrl = document.createElement('button');
+      trainCtrl.type = 'button';
+      trainCtrl.className = 'cfx-ctrl-btn cfx-train-trigger';
+      trainCtrl.title = 'Launch Midnight Shinkansen bullet train';
+      trainCtrl.textContent = 'Train';
+      trainCtrl.addEventListener('click', triggerShinkansen);
+
+      toolbar.append(surgeCtrl, makeSep(), trainCtrl, makeSep());
     } else {
       const sleighBtn = document.createElement('button');
       sleighBtn.type = 'button';
@@ -577,6 +665,7 @@
 
     const isTet = theme.id === 'tet';
     const isReef = theme.id === 'reef';
+    const isCity = theme.id === 'tokyo-rain';
     const svgs = theme.svgs;
     const isLightMode = detectLightMode();
     const palette = isLightMode ? preset.light : preset.dark;
@@ -586,6 +675,7 @@
     stage.classList.add('cfx-stage');
     stage.classList.toggle('cfx-theme-tet', isTet);
     stage.classList.toggle('cfx-theme-reef', isReef);
+    stage.classList.toggle('cfx-theme-city', isCity);
     stage.classList.toggle('cfx-has-scrolls', showScrolls);
     stage.classList.toggle('cfx-paused', Boolean(settings.paused));
     stage.classList.toggle('cfx-no-lights', !settings.showLights);
@@ -593,7 +683,7 @@
     stage.classList.toggle('cfx-snow-dusting', Boolean(settings.showSnowDusting));
     applyThemeVars(stage, preset, isLightMode);
 
-    // Tag Lunar New Year Mùng 1–3 Tết & Reef Ocean/Solstice cells
+    // Tag Lunar New Year Mùng 1–3 Tết, Reef Ocean/Solstice & City New Year cells
     const allDatedCells = stage.querySelectorAll('td.ContributionCalendar-day[data-date], rect.ContributionCalendar-day[data-date]');
     allDatedCells.forEach((cell) => {
       const iso = cell.getAttribute('data-date');
@@ -607,12 +697,17 @@
       } else if (cell.hasAttribute('data-cfx-reef-day')) {
         cell.removeAttribute('data-cfx-reef-day');
       }
+      if (isCity && root.CitySVGs && root.CitySVGs.isCitySpecialDate(iso)) {
+        cell.setAttribute('data-cfx-city-day', 'true');
+      } else if (cell.hasAttribute('data-cfx-city-day')) {
+        cell.removeAttribute('data-cfx-city-day');
+      }
     });
 
-    // 0. Backdrop Atmosphere: Sunburst (Tet) | Caustics (Reef) | Aurora (Noel)
+    // 0. Backdrop Atmosphere: Sunburst (Tet) | Caustics (Reef) | Bokeh (City) | Aurora (Noel)
     let aurora = stage.querySelector('.cfx-aurora-layer');
     let dongSon = stage.querySelector('.cfx-dongson-layer');
-    stage.querySelectorAll('.cfx-reef-arch').forEach((n) => n.remove());
+    stage.querySelectorAll('.cfx-reef-arch, .cfx-city-arch').forEach((n) => n.remove());
 
     if (isTet) {
       if (aurora) aurora.remove();
@@ -648,6 +743,40 @@
           caustics.appendChild(ray);
         });
         stage.prepend(caustics, meniscus);
+      }
+    } else if (isCity) {
+      if (dongSon) dongSon.remove();
+      if (aurora) aurora.remove();
+      const viaduct = document.createElement('div');
+      viaduct.className = 'cfx-city-viaduct cfx-city-arch cfx-injected';
+      viaduct.setAttribute('aria-hidden', 'true');
+      const blackout = document.createElement('div');
+      blackout.className = 'cfx-city-blackout cfx-city-arch cfx-injected';
+      blackout.setAttribute('aria-hidden', 'true');
+      stage.append(viaduct, blackout);
+
+      if (settings.showAurora && Array.isArray(palette.bokehColors)) {
+        const bokeh = document.createElement('div');
+        bokeh.className = 'cfx-city-bokeh cfx-city-arch cfx-injected';
+        bokeh.setAttribute('aria-hidden', 'true');
+        const spots = [
+          { left: '8%', top: '16%', size: 84, color: palette.bokehColors[0] },
+          { left: '32%', top: '52%', size: 96, color: palette.bokehColors[2] || palette.bokehColors[0] },
+          { left: '62%', top: '20%', size: 78, color: palette.bokehColors[1] || palette.bokehColors[0] },
+          { left: '80%', top: '48%', size: 102, color: palette.bokehColors[0] }
+        ];
+        spots.forEach((sp, i) => {
+          const orb = document.createElement('div');
+          orb.className = 'cfx-bokeh-orb';
+          orb.style.left = sp.left;
+          orb.style.top = sp.top;
+          orb.style.width = `${sp.size}px`;
+          orb.style.height = `${sp.size}px`;
+          orb.style.background = sp.color;
+          orb.style.animationDelay = `${-i * 1.8}s`;
+          bokeh.appendChild(orb);
+        });
+        stage.prepend(bokeh);
       }
     } else {
       if (dongSon) dongSon.remove();
@@ -765,6 +894,32 @@
         });
         stage.prepend(ruler);
       }
+    } else if (isCity) {
+      if (roofline) roofline.remove();
+      if (settings.showLights) {
+        const asphalt = document.createElement('div');
+        asphalt.className = 'cfx-city-asphalt cfx-city-arch cfx-injected';
+        asphalt.setAttribute('aria-hidden', 'true');
+        const row = document.createElement('div');
+        row.className = 'cfx-city-reflections';
+        const cols = collectCalendarColumns(stage);
+        cols.forEach((col) => {
+          let maxLv = 0;
+          col.forEach((cell) => {
+            maxLv = Math.max(maxLv, Number(cell.getAttribute('data-level') || '0'));
+          });
+          const bar = document.createElement('div');
+          bar.className = 'cfx-city-refl-bar';
+          if (maxLv > 0) {
+            const reflCol = maxLv >= 4 ? (palette.radar?.primary || palette.levels[3]) : palette.levels[maxLv];
+            bar.style.background = `linear-gradient(180deg, ${reflCol} 0%, transparent 92%)`;
+            bar.style.opacity = String(0.18 + maxLv * 0.16);
+          }
+          row.appendChild(bar);
+        });
+        asphalt.appendChild(row);
+        stage.prepend(asphalt);
+      }
     } else if (settings.showLights) {
       if (!roofline) {
         roofline = document.createElement('div');
@@ -778,7 +933,7 @@
 
     // 2. Reindeer sleigh container (Noel only)
     let sleigh = stage.querySelector('.cfx-sleigh');
-    if (!isTet && !isReef) {
+    if (!isTet && !isReef && !isCity) {
       if (!sleigh) {
         sleigh = document.createElement('div');
         sleigh.className = 'cfx-sleigh cfx-injected';
@@ -799,7 +954,7 @@
     }
 
     const engineConfig = {
-      mode: isTet ? 'tet' : isReef ? 'reef' : 'noel',
+      mode: isTet ? 'tet' : isReef ? 'reef' : isCity ? 'tokyo-rain' : 'noel',
       density: settings.snowDensity,
       paused: settings.paused,
       isLightMode,
@@ -842,7 +997,9 @@
           ? svgs.buildBalustrade(isLightMode)
           : isReef
             ? svgs.buildSeabed(isLightMode, preset.id)
-            : svgs.buildSnowbank(isLightMode)
+            : isCity
+              ? ''
+              : svgs.buildSnowbank(isLightMode)
       );
       if (groundNode) footer.appendChild(groundNode);
 
@@ -1016,6 +1173,45 @@
             showHolidayStatsToast(stage, isLightMode);
           });
         }
+      } else if (isCity) {
+        const cityTier = svgs.getTreeTier(stats.totalContributions);
+        const towerSvg = svgs.buildCityBlock(cityTier.tier, preset.id);
+        const towerTip = `CommitFX: ${cityTier.name} (Lv.${cityTier.tier}/5 · ${stats.totalContributions.toLocaleString()} commits) — Click to launch Shinkansen`;
+
+        const createBreaker = () => makePropBtn('cfx-breaker-btn', 'CommitFX: Crossing Breaker — Click for a blackout & Power Surge wave!', 'Crossing Signal Breaker', svgs.buildBreakerProp(preset.id));
+        const createKiosk = () => makePropBtn('cfx-kiosk-btn', 'CommitFX: Retro Vending Machine — Click to open Night Shift Log!', 'Retro Vending Machine', svgs.buildVendingProp(preset.id));
+        const createTower = () => makePropBtn('cfx-tower-btn', towerTip, cityTier.name, towerSvg);
+
+        if (scene === 'tower') {
+          leftGroup.append(createTower());
+          rightGroup.append(createKiosk());
+        } else if (scene === 'kiosk') {
+          leftGroup.append(createBreaker());
+          rightGroup.append(createKiosk());
+        } else if (scene === 'minimal') {
+          rightGroup.append(createKiosk());
+        } else {
+          leftGroup.append(createBreaker());
+          rightGroup.append(createKiosk(), createTower());
+        }
+
+        footer.append(leftGroup, rightGroup);
+        if (snowEngine) snowEngine.setSmokeOrigin(null);
+
+        const breakerBtn = footer.querySelector('.cfx-breaker-btn');
+        if (breakerBtn) breakerBtn.addEventListener('click', triggerPowerSurge);
+
+        const towerBtn = footer.querySelector('.cfx-tower-btn');
+        if (towerBtn) towerBtn.addEventListener('click', triggerShinkansen);
+
+        const kioskBtn = footer.querySelector('.cfx-kiosk-btn');
+        if (kioskBtn) {
+          kioskBtn.addEventListener('click', () => {
+            kioskBtn.classList.add('cfx-pop');
+            setTimeout(() => kioskBtn.classList.remove('cfx-pop'), 260);
+            showHolidayStatsToast(stage, isLightMode);
+          });
+        }
       } else {
         const treeTier = svgs.getTreeTier(stats.totalContributions);
         const treeSvg = svgs.buildChristmasTree(treeTier.tier);
@@ -1162,13 +1358,21 @@
         const level = Number(cell.getAttribute('data-level') || '0');
         const sRect = stage.getBoundingClientRect();
         const cRect = cell.getBoundingClientRect();
+        const cx = cRect.left - sRect.left + cRect.width / 2;
+        const cy = cRect.top - sRect.top + cRect.height / 2;
         const currentPreset = getActivePreset();
-        snowEngine.spawnBurst(
-          cRect.left - sRect.left + cRect.width / 2,
-          cRect.top - sRect.top + cRect.height / 2,
-          currentPreset ? currentPreset.burstColors : null,
-          level >= 4 ? 22 : level >= 3 ? 14 : 8
-        );
+        if (isReefTheme()) {
+          snowEngine.spawnBubbleBurst(cx, cy, level >= 4 ? 18 : 10);
+        } else if (isCityTheme()) {
+          snowEngine.spawnRipple(cx, cy, currentPreset ? currentPreset.burstColors[0] : '#fbbf24');
+        } else {
+          snowEngine.spawnBurst(
+            cx,
+            cy,
+            currentPreset ? currentPreset.burstColors : null,
+            level >= 4 ? 22 : level >= 3 ? 14 : 8
+          );
+        }
       };
       stage.addEventListener('click', cellClickHandler);
     }
@@ -1290,6 +1494,16 @@
       }
       if (message.type === 'COMMITFX_TRIGGER_MANTA') {
         triggerManta();
+        if (typeof sendResponse === 'function') sendResponse({ ok: true });
+        return;
+      }
+      if (message.type === 'COMMITFX_TRIGGER_POWER_SURGE') {
+        triggerPowerSurge();
+        if (typeof sendResponse === 'function') sendResponse({ ok: true });
+        return;
+      }
+      if (message.type === 'COMMITFX_TRIGGER_SHINKANSEN') {
+        triggerShinkansen();
         if (typeof sendResponse === 'function') sendResponse({ ok: true });
         return;
       }
