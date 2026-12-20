@@ -3,11 +3,17 @@
   <h1>CommitFX</h1>
   <p><strong>Living seasonal dioramas, crafted commit cells, and animated Activity Overview Radars for GitHub.</strong></p>
   <p>
+    <a href="https://addons.mozilla.org/firefox/addon/commitfx/"><img src="https://img.shields.io/badge/Firefox%20Add--ons-Install-ff7139?style=flat-square&logo=firefoxbrowser&logoColor=white" alt="Install on Firefox Add-ons" /></a>
     <img src="https://img.shields.io/badge/version-0.6.0-dc2626?style=flat-square" alt="Version 0.6.0" />
     <img src="https://img.shields.io/badge/editions-Noel%20%26%20T%E1%BA%BFt-f59e0b?style=flat-square" alt="Noel & Tết Editions" />
     <img src="https://img.shields.io/badge/manifest-V3-38bdf8?style=flat-square" alt="Manifest V3" />
     <img src="https://img.shields.io/badge/browser-Firefox%20%7C%20Chrome%20%7C%20Edge-10b981?style=flat-square" alt="Browsers" />
     <img src="https://img.shields.io/badge/license-MIT-94a3b8?style=flat-square" alt="MIT License" />
+  </p>
+  <p>
+    <a href="https://addons.mozilla.org/firefox/addon/commitfx/"><strong>Install for Firefox</strong></a> ·
+    <a href="#live-preview">Live Preview</a> ·
+    <a href="#quick-install">Manual Install</a>
   </p>
 </div>
 
@@ -33,9 +39,9 @@ https://github.com/user-attachments/assets/d9c4f3c3-bf19-4901-af85-4cda4f803b12
 
 | Preset | Mood & Palette | Signature `Lv.4` Cell | Bonsai Tree |
 | :--- | :--- | :--- | :--- |
-| **Sơn Son Hoàng Kim** | Lacquer crimson, imperial gold & glowing orange-yellow ramp | 3D Gold-Rimmed Bao Lì Xì | Bát Tràng **Mai Vàng** |
-| **Vườn Đào Nắng Xuân** | Luminous spring rosewood & radiant blush-pink ramp | 5-Petal **Hoa Đào** Blossom | Bát Tràng **Đào Xuân** |
-| **Đêm Hội Phố Cổ** | Emerald Hoài River night fading to warm crimson lantern glow | **Hội An Silk Lantern** | Bát Tràng **Quất Trĩu Quả** |
+| **Imperial Lacquer** *(Sơn Son Hoàng Kim)* | Lacquer crimson, imperial gold & glowing orange-yellow ramp | 3D Gold-Rimmed Bao Lì Xì | Bát Tràng **Mai Vàng** |
+| **Peach Blossom** *(Vườn Đào Nắng Xuân)* | Luminous spring rosewood & radiant blush-pink ramp | 5-Petal **Hoa Đào** Blossom | Bát Tràng **Đào Xuân** |
+| **Lantern River** *(Đêm Hội Phố Cổ)* | Emerald Hoài River night fading to warm crimson lantern glow | **Hội An Silk Lantern** | Bát Tràng **Quất Trĩu Quả** |
 
 - **Radiant Commit Cells & Lunar New Year Highlights:** Luminous `Lv0–Lv4` jewel-tone ramps with custom SVG artwork and a gleaming **Gold Coin (`Đồng Tiền Vàng`)** on Lunar New Year Mùng 1–3 Tết (2020–2030), plus warm *Giấy Điệp* parchment styling in Light Mode.
 - **4x Festive Particle Engine & Interactive FX:**
@@ -65,18 +71,25 @@ https://github.com/user-attachments/assets/d9c4f3c3-bf19-4901-af85-4cda4f803b12
 
 ### Built-In Extras
 
-- **Instant Season & Preset Switcher:** Toggle between **Noel** and **Tết**, switch presets, adjust particle density, toggle lights/aurora/diorama, or trigger Sleigh / Fireworks / Golden Dragon right from the popup or stage pill.
+- **Seasonal Craft Popup (All-English UI):** Redesigned `344×553px` control panel featuring matte *Winter Pine* (Noel) and *Spring Lacquer* (Tet) palettes, a shadow-box live diorama preview with rotating sunburst backdrop in Tet mode, hairline radio swatch rows, inline density & scene selectors, 6 custom layer switches, and quick triggers for Sleigh / Firecrackers / Golden Dragon.
 - **2x Retina PNG Snapshot:** One-click export capturing both the Contribution Diorama and the Activity Overview Radar (`commitfx-<username>-<year>.png`).
-- **Privacy & Performance First:** 100% local DOM/Canvas rendering, zero external requests, zero `innerHTML` injection, and automatic pause when tabs are hidden.
+- **Privacy, Accessibility & Performance:** 100% local DOM/Canvas rendering, zero external requests, zero `innerHTML` injection, theme-matched keyboard focus rings, `prefers-reduced-motion` support, and automatic pause when tabs are hidden.
 
 ---
 
 ## Quick Install
 
-### Firefox
+### Firefox (Recommended)
+Install directly from **[Firefox Add-ons (AMO)](https://addons.mozilla.org/firefox/addon/commitfx/)**, open any GitHub profile (`https://github.com/<username>`), and click the **CommitFX** toolbar icon.
+
+<details>
+<summary>Load from source (for development)</summary>
+
 1. Clone this repo and open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on...** and select `manifest.json`.
 3. Open any GitHub profile (`https://github.com/<username>`) and click the **CommitFX** toolbar icon.
+
+</details>
 
 ### Chrome / Edge / Brave
 1. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
@@ -101,12 +114,12 @@ npx remotion render TetShowcase out/commitfx-tet-presets.mp4   # render Tết 3-
 
 ## Roadmap
 
-- **v0.6.0 (Current):** Multi-season **Noel + Tết Edition** (*Sơn Son Hoàng Kim*, *Vườn Đào Nắng Xuân*, *Đêm Hội Phố Cổ*), muscular Golden Dragon, Bát Tràng bonsai, Trống Đồng Ngọc Lũ Radar, and Remotion showcase studio.
+- **v0.6.0 (Current):** Multi-season **Noel + Tết Edition** (*Imperial Lacquer*, *Peach Blossom*, *Lantern River*), redesigned **Seasonal Craft** popup (all-English UI, matte seasonal palettes, `prefers-reduced-motion` support), muscular Golden Dragon, Bát Tràng bonsai, Trống Đồng Ngọc Lũ Radar, and Remotion showcase studio.
 - **v1.0.0:** Additional Season Packs (*Sakura Spring*, *Cyberpunk Neon*, *Halloween*), **Auto-Season** calendar mode, and automated GitHub Releases.
 
 ---
 
 ## Contributing & License
 
-New Theme Packs and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/architecture.md](docs/architecture.md).  
+New Theme Packs and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md), [docs/architecture.md](docs/architecture.md), and [docs/design-popup-seasonal-craft.md](docs/design-popup-seasonal-craft.md).  
 Released under the [MIT License](LICENSE).
