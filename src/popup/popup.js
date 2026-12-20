@@ -29,37 +29,57 @@
   const btnExport = document.getElementById('btnExport');
   const exportLabel = document.getElementById('exportLabel');
   const exportStatus = document.getElementById('exportStatus');
-  const footerActions = document.getElementById('footerActions');
   const btnSleigh = document.getElementById('btnSleigh');
   const specialActionIcon = document.getElementById('specialActionIcon');
   const specialActionLabel = document.getElementById('specialActionLabel');
   const btnDragon = document.getElementById('btnDragon');
   const dragonActionIcon = document.getElementById('dragonActionIcon');
   const btnPause = document.getElementById('btnPause');
+  const pauseActionIcon = document.getElementById('pauseActionIcon');
   const pauseLabel = document.getElementById('pauseLabel');
 
   // Preview elements
   const previewStage = document.getElementById('previewStage');
+  const previewSunburst = document.getElementById('previewSunburst');
   const previewRoofline = document.getElementById('previewRoofline');
   const previewGrid = document.getElementById('previewGrid');
   const previewSnowbank = document.getElementById('previewSnowbank');
   const previewCanvas = document.getElementById('previewCanvas');
   const pCtx = previewCanvas.getContext('2d');
 
-  const ICON_SLEIGH = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none">' +
+  const ICON_SLEIGH = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="none">' +
     '<path d="M2 11.5H12.5C13.8 11.5 14.5 10.6 14.5 9.5M3.5 9.5H11L12 7.5H10.2L9.5 8.5H4.5L3.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
     '<circle cx="6.5" cy="5.5" r="1.4" fill="currentColor"/>' +
     '</svg>';
 
-  const ICON_FIREWORKS = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none">' +
+  const ICON_FIREWORKS = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="none">' +
     '<path d="M8 1.8V4.6M8 11.4V14.2M1.8 8H4.6M11.4 8H14.2M3.6 3.6L5.5 5.5M10.5 10.5L12.4 12.4M12.4 3.6L10.5 5.5M5.5 10.5L3.6 12.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>' +
     '<circle cx="8" cy="8" r="1.5" fill="currentColor"/>' +
     '</svg>';
 
-  const ICON_DRAGON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none">' +
+  const ICON_DRAGON = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="none">' +
     '<path d="M2 10.5C4 7.2 6.5 11.5 9 8C10.8 5.5 12.5 5 14 6.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' +
     '<circle cx="13.6" cy="4.2" r="1.3" fill="currentColor"/>' +
     '</svg>';
+
+  const ICON_PAUSE = '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 16 16" fill="none">' +
+    '<rect x="4" y="3" width="3" height="10" rx="1" fill="currentColor"/>' +
+    '<rect x="9" y="3" width="3" height="10" rx="1" fill="currentColor"/>' +
+    '</svg>';
+
+  const ICON_PLAY = '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 16 16" fill="none">' +
+    '<path d="M4.5 3.2L12.8 8L4.5 12.8V3.2Z" fill="currentColor"/>' +
+    '</svg>';
+
+  // Strictly English display labels for presets (keeps theme data files untouched)
+  const PRESET_DISPLAY_NAMES = {
+    evergreen: 'Evergreen & Gift',
+    nordic: 'Nordic Frost',
+    village: 'Snow Village',
+    'mai-vang': 'Imperial Lacquer',
+    'dao-xuan': 'Peach Blossom',
+    'hoi-an': 'Lantern River'
+  };
 
   const SCENE_OPTIONS = {
     noel: [
@@ -76,16 +96,16 @@
     ]
   };
 
-  // Deterministic miniature grid (18 cols x 4 rows)
+  // Deterministic miniature grid (18 cols x 5 rows)
   const PREVIEW_CELLS = [];
-  for (let i = 0; i < 18 * 4; i++) {
+  for (let i = 0; i < 18 * 5; i++) {
     const h = Math.abs(Math.sin(i * 19.13 + 3.7) * 43758.54) % 1;
     let level = 0;
     if (h > 0.84) level = 4;
     else if (h > 0.66) level = 3;
     else if (h > 0.45) level = 2;
     else if (h > 0.25) level = 1;
-    PREVIEW_CELLS.push({ level, isSpecial: i === 66 });
+    PREVIEW_CELLS.push({ level, isSpecial: i === 84 });
   }
 
   let previewParticles = [];
@@ -112,8 +132,8 @@
   }
 
   function initPreviewParticles() {
-    const w = previewStage.clientWidth || 316;
-    const h = previewStage.clientHeight || 98;
+    const w = previewStage.clientWidth || 306;
+    const h = previewStage.clientHeight || 108;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     previewCanvas.width = w * dpr;
     previewCanvas.height = h * dpr;
@@ -122,9 +142,9 @@
     const preset = root.ThemeRegistry.getPreset(settings.theme, settings.preset);
     const isTet = isTetActive();
     const count = settings.snowDensity === 'heavy'
-      ? (isTet ? 66 : 62)
+      ? (isTet ? 56 : 52)
       : settings.snowDensity === 'light'
-        ? (isTet ? 26 : 24)
+        ? (isTet ? 22 : 20)
         : 0;
     const colors = (preset && preset.petalColors) || ['#fde047', '#fbbf24', '#fef08a'];
 
@@ -143,8 +163,8 @@
   }
 
   function tickPreviewParticles() {
-    const w = previewStage.clientWidth || 316;
-    const h = previewStage.clientHeight || 98;
+    const w = previewStage.clientWidth || 306;
+    const h = previewStage.clientHeight || 108;
     pCtx.clearRect(0, 0, w, h);
 
     if (settings.enabled && !settings.paused && settings.snowDensity !== 'off') {
@@ -239,6 +259,13 @@
     const pal = preset.dark;
     const auroraBg = settings.showAurora ? `${pal.auroraPrimary}, ${pal.auroraSecondary}, ` : '';
     previewStage.style.background = `${auroraBg}${pal.stageBg}`;
+
+    if (isTet && settings.showAurora && typeof theme.svgs.buildDongSonBackdrop === 'function') {
+      theme.svgs.setSvgContent(previewSunburst, theme.svgs.buildDongSonBackdrop(pal.sunColor || '#fde047'));
+    } else {
+      previewSunburst.replaceChildren();
+    }
+
     theme.svgs.setSvgContent(previewRoofline, settings.showLights ? theme.svgs.buildRoofline(preset.bulbs, false) : '');
     theme.svgs.setSvgContent(
       previewSnowbank,
@@ -284,7 +311,7 @@
     const theme = getActiveTheme();
     const presets = theme ? Object.values(theme.presets) : [];
     const activePreset = root.ThemeRegistry.getPreset(settings.theme, settings.preset);
-    presetCountEl.textContent = `${presets.length} themes`;
+    presetCountEl.textContent = `${presets.length} styles`;
     presetListEl.replaceChildren();
 
     presets.forEach((preset) => {
@@ -294,18 +321,24 @@
       btn.className = `preset-card ${active ? 'is-active' : ''}`;
       btn.setAttribute('role', 'radio');
       btn.setAttribute('aria-checked', active ? 'true' : 'false');
+      if (preset.description) {
+        btn.title = preset.description;
+      }
 
       const pal = preset.dark;
 
-      const info = document.createElement('div');
-      info.className = 'preset-info';
-      const nameEl = document.createElement('div');
+      const left = document.createElement('span');
+      left.className = 'preset-left';
+
+      const radio = document.createElement('span');
+      radio.className = 'preset-radio';
+      radio.setAttribute('aria-hidden', 'true');
+
+      const nameEl = document.createElement('span');
       nameEl.className = 'preset-name';
-      nameEl.textContent = preset.name;
-      const descEl = document.createElement('div');
-      descEl.className = 'preset-desc';
-      descEl.textContent = preset.description;
-      info.append(nameEl, descEl);
+      nameEl.textContent = PRESET_DISPLAY_NAMES[preset.id] || preset.shortName || preset.name;
+
+      left.append(radio, nameEl);
 
       const swatches = document.createElement('div');
       swatches.className = 'preset-swatches';
@@ -319,7 +352,7 @@
         swatches.appendChild(sw);
       });
 
-      btn.append(info, swatches);
+      btn.append(left, swatches);
       btn.addEventListener('click', () => updateSetting({ preset: preset.id }));
       presetListEl.appendChild(btn);
     });
@@ -336,7 +369,7 @@
       const isAct = opt.id === activeScene;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `seg-btn ${isAct ? 'is-active' : ''}`;
+      btn.className = `opt-btn ${isAct ? 'is-active' : ''}`;
       btn.dataset.scene = opt.id;
       btn.setAttribute('role', 'radio');
       btn.setAttribute('aria-checked', isAct ? 'true' : 'false');
@@ -352,28 +385,28 @@
 
     document.body.classList.toggle('is-tet', isTet);
     appEl.classList.toggle('is-disabled', !settings.enabled);
-    themeBadge.textContent = isTet ? 'Tết v0.6' : 'Noel v0.6';
-    presetsHeading.textContent = isTet ? 'Tết Presets' : 'Noel Presets';
-    densityHeading.textContent = isTet ? 'Blossoms, Lanterns & Lì Xì' : 'Snowfall';
-    dioramaHeading.textContent = isTet ? 'Tết Diorama' : 'Winter Diorama';
+    themeBadge.textContent = isTet ? 'Spring Lacquer' : 'Winter Pine';
+    presetsHeading.textContent = 'Palette';
+    densityHeading.textContent = isTet ? 'Particles' : 'Snowfall';
+    dioramaHeading.textContent = 'Scene';
 
-    labelAurora.textContent = isTet ? 'Đông Sơn 12-ray sunburst' : 'Night sky aurora';
-    labelLights.textContent = isTet ? 'Corner branches, scrolls & firecracker' : 'Roofline fairy lights & snow';
-    labelDiorama.textContent = isTet ? 'Balustrade, Lion+Drum & lush bonsai' : 'Snowbank, characters & evolving tree';
-    labelDusting.textContent = isTet ? 'Hover blossom pollen (Lv3–4)' : 'Hover snow dusting (Lv3–4)';
-    labelRadar.textContent = isTet ? 'Đông Sơn Bronze Drum Radar' : 'Aurora Pulse Radar (Activity)';
+    labelAurora.textContent = isTet ? 'Sunburst sky motif' : 'Night sky aurora';
+    labelLights.textContent = isTet ? 'Branches & firecrackers' : 'Roofline fairy lights';
+    labelDiorama.textContent = isTet ? 'Lion, drum & bonsai' : 'Snowbank, cast & tree';
+    labelDusting.textContent = isTet ? 'Hover blossom pollen' : 'Hover snow dusting';
+    labelRadar.textContent = isTet ? 'Bronze drum radar' : 'Aurora pulse radar';
     labelBurst.textContent = isTet ? 'Click firework bursts' : 'Click particle bursts';
 
     if (!btnExport.disabled) {
-      exportLabel.textContent = isTet ? 'Export Tết Snapshot (PNG 2x)' : 'Export Noel Snapshot (PNG 2x)';
+      exportLabel.textContent = 'Export Snapshot';
     }
 
-    footerActions.classList.toggle('is-tet-grid', isTet);
     btnDragon.classList.toggle('is-hidden', !isTet);
-    specialActionLabel.textContent = isTet ? 'Firecrackers' : 'Summon Sleigh';
+    specialActionLabel.textContent = isTet ? 'Firecrackers' : 'Sleigh';
     if (theme && theme.svgs) {
       theme.svgs.setSvgContent(specialActionIcon, isTet ? ICON_FIREWORKS : ICON_SLEIGH);
       theme.svgs.setSvgContent(dragonActionIcon, ICON_DRAGON);
+      theme.svgs.setSvgContent(pauseActionIcon, settings.paused ? ICON_PLAY : ICON_PAUSE);
     }
 
     toggleEnabled.checked = Boolean(settings.enabled);
@@ -385,13 +418,13 @@
     toggleBurst.checked = Boolean(settings.showClickBurst);
     pauseLabel.textContent = settings.paused ? 'Resume' : 'Pause';
 
-    themeSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
+    themeSegEl.querySelectorAll('.pill-btn').forEach((btn) => {
       const isAct = btn.dataset.theme === (theme ? theme.id : 'noel');
       btn.classList.toggle('is-active', isAct);
       btn.setAttribute('aria-checked', isAct ? 'true' : 'false');
     });
 
-    snowSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
+    snowSegEl.querySelectorAll('.opt-btn').forEach((btn) => {
       const isAct = btn.dataset.density === settings.snowDensity;
       btn.classList.toggle('is-active', isAct);
       btn.setAttribute('aria-checked', isAct ? 'true' : 'false');
@@ -444,7 +477,7 @@
   }
 
   // Event bindings
-  themeSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
+  themeSegEl.querySelectorAll('.pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const nextThemeId = btn.dataset.theme;
       const nextTheme = root.ThemeRegistry.get(nextThemeId);
@@ -465,7 +498,7 @@
   toggleRadarFX.addEventListener('change', (e) => updateSetting({ showRadarFX: e.target.checked }));
   toggleBurst.addEventListener('change', (e) => updateSetting({ showClickBurst: e.target.checked }));
 
-  snowSegEl.querySelectorAll('.seg-btn').forEach((btn) => {
+  snowSegEl.querySelectorAll('.opt-btn').forEach((btn) => {
     btn.addEventListener('click', () => updateSetting({ snowDensity: btn.dataset.density }));
   });
 
@@ -483,17 +516,15 @@
 
   btnExport.addEventListener('click', async () => {
     btnExport.disabled = true;
-    exportLabel.textContent = 'Exporting PNG 2x...';
+    exportLabel.textContent = 'Exporting PNG...';
     const reply = await sendToActiveTab({ type: 'COMMITFX_EXPORT_PNG' });
     btnExport.disabled = false;
-    exportLabel.textContent = isTetActive()
-      ? 'Export Tết Snapshot (PNG 2x)'
-      : 'Export Noel Snapshot (PNG 2x)';
+    exportLabel.textContent = 'Export Snapshot';
 
     if (reply && reply.ok) {
       showExportStatus(`Saved ${reply.filename}`, false);
     } else {
-      const msg = (reply && reply.error) || 'Open a GitHub profile page to export.';
+      const msg = (reply && reply.error) || 'Open a GitHub profile to export.';
       showExportStatus(msg, true);
     }
   });
