@@ -255,19 +255,35 @@
       fill: 'url(#cfxRadarHubGrad)'
     }));
 
-    // 3 Concentric polar rings
-    backGroup.appendChild(svgEl('circle', {
-      cx, cy, r: (R * 0.34).toFixed(1),
-      fill: 'none', stroke: rTok.ring, 'stroke-width': '1', 'stroke-dasharray': '2 3.5'
-    }));
-    backGroup.appendChild(svgEl('circle', {
-      cx, cy, r: (R * 0.67).toFixed(1),
-      fill: 'none', stroke: rTok.ring, 'stroke-width': '1', 'stroke-dasharray': '3 4'
-    }));
-    backGroup.appendChild(svgEl('circle', {
-      cx, cy, r: R.toFixed(1),
-      fill: 'none', stroke: rTok.ring, 'stroke-width': '1.1'
-    }));
+    // 3 Concentric contour rings: Chamfered Octagons (Metro Hub) vs Polar Circles (Noel / Tet / Reef)
+    if (isCity) {
+      [0.4, 0.7, 1.0].forEach((frac, idx) => {
+        const octPts = [];
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4 + Math.PI / 8;
+          octPts.push(`${(cx + Math.cos(a) * R * frac).toFixed(1)},${(cy + Math.sin(a) * R * frac).toFixed(1)}`);
+        }
+        backGroup.appendChild(svgEl('polygon', {
+          points: octPts.join(' '),
+          fill: 'none',
+          stroke: rTok.ring,
+          'stroke-width': idx === 2 ? '1.35' : '0.95'
+        }));
+      });
+    } else {
+      backGroup.appendChild(svgEl('circle', {
+        cx, cy, r: (R * 0.34).toFixed(1),
+        fill: 'none', stroke: rTok.ring, 'stroke-width': '1', 'stroke-dasharray': '2 3.5'
+      }));
+      backGroup.appendChild(svgEl('circle', {
+        cx, cy, r: (R * 0.67).toFixed(1),
+        fill: 'none', stroke: rTok.ring, 'stroke-width': '1', 'stroke-dasharray': '3 4'
+      }));
+      backGroup.appendChild(svgEl('circle', {
+        cx, cy, r: R.toFixed(1),
+        fill: 'none', stroke: rTok.ring, 'stroke-width': '1.1'
+      }));
+    }
 
     // Subtle 45-degree diagonal crosshairs
     const diag = R * 0.7071;
@@ -379,6 +395,21 @@
         });
         txt.textContent = label;
         backGroup.appendChild(txt);
+      }
+    } else if (isCity) {
+      // Corner transit terminal markers along octagonal perimeter
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2 + Math.PI / 4;
+        const tx = cx + Math.cos(a) * (R * 0.96);
+        const ty = cy + Math.sin(a) * (R * 0.96);
+        backGroup.appendChild(svgEl('rect', {
+          x: (tx - 2.2).toFixed(1),
+          y: (ty - 2.2).toFixed(1),
+          width: '4.4',
+          height: '4.4',
+          fill: rTok.primary,
+          opacity: '0.68'
+        }));
       }
     } else {
       for (let deg = 0; deg < 360; deg += 15) {
@@ -542,6 +573,23 @@
           r: '2.0',
           fill: '#ffffff'
         }));
+      } else if (isCity) {
+        // Hollow Metro Station Interchange Ring
+        frontGroup.appendChild(svgEl('circle', {
+          cx: pt.x.toFixed(1),
+          cy: pt.y.toFixed(1),
+          r: '5.2',
+          fill: isLightMode ? '#ffffff' : '#0b1015',
+          stroke: idx === 0 ? rTok.accent : rTok.bright,
+          'stroke-width': '2.1',
+          filter: 'url(#cfxRadarGlow)'
+        }));
+        frontGroup.appendChild(svgEl('circle', {
+          cx: pt.x.toFixed(1),
+          cy: pt.y.toFixed(1),
+          r: '1.7',
+          fill: rTok.primary
+        }));
       } else {
         const s = pt.dist > R * 0.45 ? 5.6 : 4.2;
         const inner = s * 0.34;
@@ -638,6 +686,15 @@
         r: '2.4',
         fill: rTok.bright,
         filter: 'url(#cfxRadarGlow)'
+      }));
+    } else if (isCity) {
+      // Angular diamond transit hub
+      const dm = 6;
+      centerHub.appendChild(svgEl('polygon', {
+        points: `${cx},${cy - dm} ${cx + dm},${cy} ${cx},${cy + dm} ${cx - dm},${cy}`,
+        fill: rTok.primary,
+        stroke: isLightMode ? '#ffffff' : '#0b1015',
+        'stroke-width': '1.2'
       }));
     } else {
       const cr = 5.5;
