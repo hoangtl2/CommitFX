@@ -1512,3 +1512,178 @@
     animation: none !important;
   }
 }
+
+/* =====================================================================
+   MIDNIGHT CITY THEME — Rain-Glass Steel Frame & Wet Asphalt Reflections
+   ===================================================================== */
+.cfx-stage.cfx-theme-city {
+  border-radius: 6px !important;
+  padding-top: 24px !important;
+  border: 1px solid var(--cfx-stage-border, rgba(245, 158, 11, 0.34)) !important;
+  box-shadow: var(--cfx-stage-shadow, 0 16px 40px rgba(0, 0, 0, 0.6)) !important;
+}
+
+.cfx-stage.cfx-theme-city::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-top: 2px solid var(--cfx-city-rim, rgba(253, 224, 71, 0.38));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cfx-city-bokeh {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cfx-bokeh-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(18px);
+  will-change: transform, opacity;
+  animation: cfxCityBokehPulse 7.5s ease-in-out infinite alternate;
+}
+
+@keyframes cfxCityBokehPulse {
+  from {
+    opacity: 0.24;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 0.56;
+    transform: scale(1.06);
+  }
+}
+
+.cfx-city-viaduct {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-bottom: 1px solid var(--cfx-rail-color, rgba(253, 224, 71, 0.44));
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.6;
+}
+
+.cfx-city-asphalt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+  background: var(--cfx-asphalt-bg, linear-gradient(180deg, rgba(11, 15, 20, 0.92) 0%, rgba(28, 22, 16, 0.98) 100%));
+  border-top: 1.5px solid var(--cfx-asphalt-edge, rgba(245, 158, 11, 0.3));
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cfx-city-reflections {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 0 36px;
+  height: 100%;
+  opacity: 0.5;
+  filter: blur(3.5px);
+}
+
+.cfx-city-refl-bar {
+  flex: 1 1 0;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 0 0 2px 2px;
+}
+
+.cfx-city-blackout {
+  position: absolute;
+  inset: 0;
+  background: #020407;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 13;
+  transition: opacity 90ms ease;
+}
+
+.cfx-city-blackout.is-flash {
+  opacity: 0.66;
+}
+
+.cfx-stage.cfx-theme-city .ContributionCalendar-day {
+  border-radius: 2px !important;
+}
+
+.cfx-stage.cfx-theme-city .ContributionCalendar-day[data-cfx-city-day="true"]:not([data-level="0"]) {
+  background-color: #7f1d1d !important;
+  fill: #7f1d1d !important;
+  background-image: var(--cfx-img-xmas) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.92) !important;
+}
+
+.cfx-stage.cfx-theme-city .cfx-wave-lit {
+  transform: scale(1.26) !important;
+  filter: brightness(1.56) !important;
+  position: relative;
+  z-index: 16;
+}
+
+.cfx-stage.cfx-theme-city .cfx-surge-dim {
+  filter: brightness(0.16) !important;
+}
+
+.cfx-city-blink {
+  animation: cfxCityBlink 2.2s ease-in-out infinite;
+}
+
+@keyframes cfxCityBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.22; }
+}
+
+.cfx-stats-toast.cfx-theme-city {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(15, 18, 22, 0.96);
+  color: #f3f4f6;
+}
+
+.cfx-stats-toast.cfx-theme-city.cfx-light {
+  background: rgba(255, 255, 255, 0.97);
+  border-color: rgba(146, 64, 14, 0.36);
+  color: #0f172a;
+}
+
+.cfx-stats-toast.cfx-theme-city .cfx-tier-name {
+  color: #fde047;
+}
+
+.cfx-stats-toast.cfx-theme-city.cfx-light .cfx-tier-name {
+  color: #92400e;
+}
+
+.cfx-radar-card.cfx-theme-city.cfx-light a {
+  color: #92400e !important;
+}
+
+.cfx-radar-card.cfx-theme-reef.cfx-light a {
+  color: #0f766e !important;
+}
+
+.cfx-stage.cfx-paused .cfx-bokeh-orb,
+.cfx-stage.cfx-paused .cfx-city-blink {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfx-bokeh-orb,
+  .cfx-city-blink {
+    animation: none !important;
+  }
+}
