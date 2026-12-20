@@ -14,6 +14,12 @@
     heavy: { lanterns: 18, lixi: 18, petals: 72, motes: 44 }
   };
 
+  const REEF_DENSITY_MAP = {
+    off: { bubbles: 0, plankton: 0 },
+    light: { bubbles: 20, plankton: 14 },
+    heavy: { bubbles: 48, plankton: 34 }
+  };
+
   class SnowEngine {
     constructor(canvas, container, options = {}) {
       this.canvas = canvas;
@@ -33,12 +39,17 @@
       this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.windX = 0.2;
       this.targetWindX = 0.2;
+      this.pointerX = -999;
+      this.pointerY = -999;
       this.flakes = [];
       this.stars = [];
       this.lanterns = [];
       this.floatingLixi = [];
       this.petals = [];
       this.motes = [];
+      this.bubbles = [];
+      this.plankton = [];
+      this.bubbleBursts = [];
       this.confetti = [];
       this.bursts = [];
       this.rockets = [];
@@ -76,7 +87,9 @@
     _handleMouseMove(event) {
       const rect = this.container.getBoundingClientRect();
       if (rect.width <= 0) return;
-      const norm = (event.clientX - rect.left) / rect.width - 0.5;
+      this.pointerX = event.clientX - rect.left;
+      this.pointerY = event.clientY - rect.top;
+      const norm = this.pointerX / rect.width - 0.5;
       this.targetWindX = norm * 1.05;
     }
 
@@ -95,10 +108,38 @@
     _initAmbient() {
       if (this.mode === 'tet') {
         this._initTetParticles();
+      } else if (this.mode === 'reef') {
+        this._initReefParticles();
       } else {
         this._initFlakes();
         this._initStars();
       }
+    }
+
+    _initReefParticles() {
+      const spec = REEF_DENSITY_MAP[this.density] || REEF_DENSITY_MAP.heavy;
+      const w = this.width || 600;
+      const h = this.height || 180;
+      this.bubbles = Array.from({ length: spec.bubbles }, (_, idx) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.1 + Math.random() * 2.5,
+        vy: -(0.28 + Math.random() * 0.62),
+        vx: (Math.random() - 0.5) * 0.16,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.28 + Math.random() * 0.42,
+        color: this.petalColors[idx % this.petalColors.length] || '#99f6e4'
+      }));
+      this.plankton = Array.from({ length: spec.plankton }, (_, idx) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.8 + Math.random() * 1.35,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: -(0.04 + Math.random() * 0.12),
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.34 + Math.random() * 0.48,
+        color: this.petalColors[idx % this.petalColors.length] || '#5eead4'
+      }));
     }
 
     _initStars() {
@@ -237,7 +278,7 @@
       if (Array.isArray(petalColors) && petalColors.length) {
         const changed = petalColors.join(',') !== this.petalColors.join(',');
         this.petalColors = petalColors;
-        if (changed && this.mode === 'tet') needReinit = true;
+        if (changed && (this.mode === 'tet' || this.mode === 'reef')) needReinit = true;
       }
       if (Array.isArray(burstColors) && burstColors.length) {
         this.burstColors = burstColors;
@@ -274,7 +315,46 @@
       this._syncLoop();
     }
 
+    spawnBubbleBurst(x, y, count = 14) {
+      const colors = this.petalColors.length ? this.petalColors : ['#ccfbf1', '#5eead4', '#99f6e4'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 0.65 + Math.random() * 1.5;
+        this.bubbleBursts.push({
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 8,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed * 0.65 - 0.85,
+          r: 1.4 + Math.random() * 2.6,
+          life: 1.0 + Math.random() * 0.25,
+          decay: 0.02 + Math.random() * 0.012,
+          color: colors[i % colors.length]
+        });
+      }
+      this._syncLoop();
+    }
+
+    launchBubbleColumn(x, y, count = 34) {
+      for (let i = 0; i < count; i++) {
+        this.bubbleBursts.push({
+          x: x + (Math.random() - 0.5) * 20,
+          y: y + (Math.random() - 0.5) * 12,
+          vx: (Math.random() - 0.35) * 0.9,
+          vy: -(1.4 + Math.random() * 2.7),
+          r: 1.8 + Math.random() * 3.8,
+          life: 1.2 + Math.random() * 0.35,
+          decay: 0.016 + Math.random() * 0.008,
+          color: i % 3 === 0 ? '#ffffff' : '#99f6e4'
+        });
+      }
+      this._syncLoop();
+    }
+
     spawnDust(x, y, count = 10) {
+      if (this.mode === 'reef') {
+        this.spawnBubbleBurst(x, y, Math.min(count, 8));
+        return;
+      }
       const isTet = this.mode === 'tet';
       const snowColor = this.isLightMode ? '#7dd3fc' : '#f8fafc';
       for (let i = 0; i < count; i++) {
@@ -427,6 +507,7 @@
       const hasSmoke = !this.paused && !this.reducedMotion && Boolean(this.smokeOrigin) && this.visible;
       const hasDynamic = (
         this.bursts.length > 0 ||
+        this.bubbleBursts.length > 0 ||
         this.confetti.length > 0 ||
         this.rockets.length > 0 ||
         this.smokePuffs.length > 0 ||
@@ -1127,6 +1208,59 @@
       ctx.globalAlpha = 1;
     }
 
+    _tickReefAmbient(ctx, w, h) {
+      for (const b of this.bubbles) {
+        b.phase += 0.032;
+        b.y += b.vy;
+        b.x += Math.sin(b.phase) * 0.3 + b.vx + this.windX * 0.14;
+        if (b.y < -8) {
+          b.y = h + 6;
+          b.x = Math.random() * w;
+        }
+        if (b.x > w + 8) b.x = -8;
+        if (b.x < -8) b.x = w + 8;
+
+        ctx.save();
+        ctx.strokeStyle = this.isLightMode ? '#0d9488' : b.color;
+        ctx.globalAlpha = this.isLightMode ? b.alpha * 0.65 : b.alpha;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(b.x - b.r * 0.32, b.y - b.r * 0.32, b.r * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (const p of this.plankton) {
+        p.phase += 0.025;
+        const dx = p.x - this.pointerX;
+        const dy = p.y - this.pointerY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 62 && dist > 1) {
+          p.x += (dx / dist) * 1.45;
+          p.y += (dy / dist) * 1.45;
+        }
+        p.x += p.vx + Math.sin(p.phase) * 0.16;
+        p.y += p.vy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+
+        ctx.save();
+        ctx.fillStyle = this.isLightMode ? '#0f766e' : p.color;
+        ctx.globalAlpha = p.alpha * (0.55 + 0.45 * Math.sin(p.phase * 1.5)) * (this.isLightMode ? 0.55 : 1);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     _tick() {
       this.rafId = null;
       const ctx = this.ctx;
@@ -1139,6 +1273,8 @@
       if (!this.paused && !this.reducedMotion && this.density !== 'off') {
         if (this.mode === 'tet') {
           this._tickTetAmbient(ctx, w, h);
+        } else if (this.mode === 'reef') {
+          this._tickReefAmbient(ctx, w, h);
         } else {
           this._tickNoelAmbient(ctx, w, h);
         }
@@ -1235,6 +1371,32 @@
           this._explodeRocket(r);
           this.rockets.splice(i, 1);
         }
+      }
+
+      // Deep Reef buoyant bubble bursts & hydrothermal column
+      for (let i = this.bubbleBursts.length - 1; i >= 0; i--) {
+        const bb = this.bubbleBursts[i];
+        bb.x += bb.vx;
+        bb.y += bb.vy;
+        bb.vy -= 0.04;
+        bb.vx *= 0.985;
+        bb.life -= bb.decay;
+        if (bb.life <= 0) {
+          this.bubbleBursts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = this.isLightMode ? '#0f766e' : bb.color;
+        ctx.globalAlpha = Math.max(0, Math.min(1, bb.life));
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(bb.x - bb.r * 0.3, bb.y - bb.r * 0.3, bb.r * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
       // Sparks, bursts & dust
