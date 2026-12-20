@@ -20,6 +20,12 @@
     heavy: { bubbles: 48, plankton: 34 }
   };
 
+  const CITY_DENSITY_MAP = {
+    off: { drops: 0 },
+    light: { drops: 34 },
+    heavy: { drops: 84 }
+  };
+
   class SnowEngine {
     constructor(canvas, container, options = {}) {
       this.canvas = canvas;
@@ -50,11 +56,14 @@
       this.bubbles = [];
       this.plankton = [];
       this.bubbleBursts = [];
+      this.rainDrops = [];
+      this.ripples = [];
       this.confetti = [];
       this.bursts = [];
       this.rockets = [];
       this.dragon = null;
       this.manta = null;
+      this.shinkansen = null;
       this.fireworkTimers = new Set();
       this.smokeOrigin = null;
       this.smokePuffs = [];
@@ -111,10 +120,27 @@
         this._initTetParticles();
       } else if (this.mode === 'reef') {
         this._initReefParticles();
+      } else if (this.mode === 'tokyo-rain') {
+        this._initCityRain();
       } else {
         this._initFlakes();
         this._initStars();
       }
+    }
+
+    _initCityRain() {
+      const spec = CITY_DENSITY_MAP[this.density] || CITY_DENSITY_MAP.heavy;
+      const w = this.width || 600;
+      const h = this.height || 180;
+      this.rainDrops = Array.from({ length: spec.drops }, (_, idx) => ({
+        x: Math.random() * (w + 140),
+        y: Math.random() * h,
+        len: 10 + Math.random() * 14,
+        vy: 4.5 + Math.random() * 4.8,
+        vx: -1.45 - Math.random() * 0.45,
+        alpha: 0.16 + Math.random() * 0.28,
+        color: this.petalColors[idx % this.petalColors.length] || 'rgba(203, 213, 225, 0.5)'
+      }));
     }
 
     _initReefParticles() {
@@ -279,7 +305,9 @@
       if (Array.isArray(petalColors) && petalColors.length) {
         const changed = petalColors.join(',') !== this.petalColors.join(',');
         this.petalColors = petalColors;
-        if (changed && (this.mode === 'tet' || this.mode === 'reef')) needReinit = true;
+        if (changed && (this.mode === 'tet' || this.mode === 'reef' || this.mode === 'tokyo-rain')) {
+          needReinit = true;
+        }
       }
       if (Array.isArray(burstColors) && burstColors.length) {
         this.burstColors = burstColors;
@@ -351,9 +379,30 @@
       this._syncLoop();
     }
 
+    spawnRipple(x, y, color) {
+      const c = color || (this.burstColors && this.burstColors[0]) || '#fbbf24';
+      this.ripples.push({ x, y, r: 2.5, life: 1, color: c, maxR: 38 });
+      this.ripples.push({ x, y, r: 0.5, life: 0.85, color: c, maxR: 26 });
+      this._syncLoop();
+    }
+
+    launchShinkansen(stripeColor = '#f59e0b') {
+      this.shinkansen = {
+        x: -240,
+        y: 8,
+        speed: 9.8,
+        stripeColor
+      };
+      this._syncLoop();
+    }
+
     spawnDust(x, y, count = 10) {
       if (this.mode === 'reef') {
         this.spawnBubbleBurst(x, y, Math.min(count, 8));
+        return;
+      }
+      if (this.mode === 'tokyo-rain') {
+        this.spawnRipple(x, y, this.burstColors[0] || '#fbbf24');
         return;
       }
       const isTet = this.mode === 'tet';
@@ -509,11 +558,13 @@
       const hasDynamic = (
         this.bursts.length > 0 ||
         this.bubbleBursts.length > 0 ||
+        this.ripples.length > 0 ||
         this.confetti.length > 0 ||
         this.rockets.length > 0 ||
         this.smokePuffs.length > 0 ||
         Boolean(this.dragon) ||
-        Boolean(this.manta)
+        Boolean(this.manta) ||
+        Boolean(this.shinkansen)
       ) && this.visible;
       return hasAmbient || hasSmoke || hasDynamic;
     }
@@ -1387,6 +1438,106 @@
       ctx.globalAlpha = 1;
     }
 
+    _tickCityAmbient(ctx, w, h) {
+      const dropLightColor = 'rgba(51, 65, 85, 0.42)';
+      for (const r of this.rainDrops) {
+        r.x += r.vx + this.windX * 0.65;
+        r.y += r.vy;
+        if (r.y > h + 8) {
+          if (Math.random() < 0.08 && this.ripples.length < 22) {
+            this.ripples.push({
+              x: r.x,
+              y: h - 10 - Math.random() * 14,
+              r: 1.5,
+              life: 0.55,
+              color: this.isLightMode ? '#475569' : (this.burstColors[0] || '#fde047'),
+              maxR: 16
+            });
+          }
+          r.y = -r.len - Math.random() * 20;
+          r.x = Math.random() * (w + 150);
+        }
+        if (r.x < -30) r.x = w + 20;
+
+        ctx.save();
+        ctx.strokeStyle = this.isLightMode ? dropLightColor : r.color;
+        ctx.globalAlpha = this.isLightMode ? Math.min(0.68, r.alpha * 1.45) : r.alpha;
+        ctx.lineWidth = this.isLightMode ? 1.15 : 1;
+        ctx.beginPath();
+        ctx.moveTo(r.x, r.y);
+        ctx.lineTo(r.x + r.vx * 2.1, r.y + r.len);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    _drawShinkansen(ctx) {
+      const s = this.shinkansen;
+      if (!s) return;
+      s.x += s.speed;
+      const y = s.y;
+      const len = 188;
+
+      ctx.save();
+      // Lingering vermilion tail-light laser streak
+      const tailGrad = ctx.createLinearGradient(s.x - 150, y, s.x, y);
+      tailGrad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+      tailGrad.addColorStop(1, 'rgba(239, 68, 68, 0.72)');
+      ctx.strokeStyle = tailGrad;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(s.x - 150, y + 6);
+      ctx.lineTo(s.x, y + 6);
+      ctx.stroke();
+
+      // Forward headlight cone slicing through rain
+      const headGrad = ctx.createLinearGradient(s.x + len, y, s.x + len + 125, y);
+      headGrad.addColorStop(0, this.isLightMode ? 'rgba(217, 119, 6, 0.35)' : 'rgba(254, 249, 195, 0.65)');
+      headGrad.addColorStop(1, 'rgba(254, 249, 195, 0)');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.moveTo(s.x + len, y + 4);
+      ctx.lineTo(s.x + len + 125, y - 10);
+      ctx.lineTo(s.x + len + 125, y + 20);
+      ctx.lineTo(s.x + len, y + 9);
+      ctx.closePath();
+      ctx.fill();
+
+      // Aerodynamic nose & cabin body
+      ctx.fillStyle = this.isLightMode ? '#1e293b' : '#e2e8f0';
+      ctx.beginPath();
+      ctx.moveTo(s.x, y + 1);
+      ctx.lineTo(s.x + len - 24, y + 1);
+      ctx.quadraticCurveTo(s.x + len, y + 2, s.x + len + 4, y + 8.5);
+      ctx.lineTo(s.x, y + 8.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Accent livery stripe
+      ctx.fillStyle = s.stripeColor || '#f59e0b';
+      ctx.fillRect(s.x, y + 5.8, len - 6, 1.5);
+
+      // Warm lit passenger windows
+      ctx.fillStyle = '#fef08a';
+      for (let wx = 10; wx < len - 32; wx += 11) {
+        ctx.fillRect(s.x + wx, y + 2.6, 7.5, 2.2);
+      }
+
+      // Tail marker & headlight dot
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(s.x, y + 3, 2.5, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(s.x + len, y + 6.5, 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (s.x > this.width + 260) {
+        this.shinkansen = null;
+      }
+    }
+
     _tick() {
       this.rafId = null;
       const ctx = this.ctx;
@@ -1401,6 +1552,8 @@
           this._tickTetAmbient(ctx, w, h);
         } else if (this.mode === 'reef') {
           this._tickReefAmbient(ctx, w, h);
+        } else if (this.mode === 'tokyo-rain') {
+          this._tickCityAmbient(ctx, w, h);
         } else {
           this._tickNoelAmbient(ctx, w, h);
         }
@@ -1449,6 +1602,30 @@
       // Bioluminescent Manta Ray Flyby
       if (this.manta && !this.paused && !this.reducedMotion) {
         this._drawMantaRay(ctx);
+      }
+
+      // Midnight Shinkansen Bullet Train Flyby
+      if (this.shinkansen && !this.paused && !this.reducedMotion) {
+        this._drawShinkansen(ctx);
+      }
+
+      // Midnight City concentric puddle ripples
+      for (let i = this.ripples.length - 1; i >= 0; i--) {
+        const rp = this.ripples[i];
+        rp.r += 1.55;
+        rp.life -= 0.025;
+        if (rp.life <= 0 || rp.r > (rp.maxR || 38)) {
+          this.ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = this.isLightMode ? '#334155' : rp.color;
+        ctx.globalAlpha = Math.max(0, rp.life * (this.isLightMode ? 0.45 : 0.72));
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, rp.r * 1.35, rp.r * 0.56, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       }
 
       // Firecracker red/pink paper confetti (Xác pháo)
