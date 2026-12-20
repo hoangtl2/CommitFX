@@ -211,6 +211,22 @@
         ctx.restore();
         return;
       }
+      if (themeId === 'tokyo-rain') {
+        ctx.shadowColor = 'rgba(239, 68, 68, 0.92)';
+        ctx.shadowBlur = 9;
+        roundRectPath(ctx, x, y, size, size, 2);
+        ctx.fillStyle = '#450a0a';
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        const cx = x + size / 2;
+        const cy = y + size / 2;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(cx, cy, size * 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath(); ctx.arc(cx, cy, size * 0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return;
+      }
       if (isTet) {
         ctx.shadowColor = 'rgba(253, 224, 71, 0.94)';
         ctx.shadowBlur = 9;
@@ -835,6 +851,7 @@
 
   function drawActivityRadarPanel(ctx, x, y, w, h, activity, stats, preset, isLightMode, isTet = false, themeId = '') {
     const isReef = themeId === 'reef';
+    const isCity = themeId === 'tokyo-rain';
     const palette = isLightMode ? preset.light : preset.dark;
     const rTok = palette.radar;
     const textPrimary = isLightMode ? '#0f172a' : '#f8fafc';
@@ -848,7 +865,7 @@
     // Panel background matching card theme
     const bgGrad = ctx.createLinearGradient(x, y, x, y + h);
     if (isLightMode) {
-      bgGrad.addColorStop(0, isTet ? '#fff7eb' : isReef ? '#ecfdf9' : '#f0f7ff');
+      bgGrad.addColorStop(0, isTet ? '#fff7eb' : isReef ? '#ecfdf9' : isCity ? '#f1f5f9' : '#f0f7ff');
       bgGrad.addColorStop(1, '#ffffff');
     } else if (preset.id === 'mai-vang') {
       bgGrad.addColorStop(0, '#3c090e');
@@ -862,6 +879,9 @@
     } else if (isReef) {
       bgGrad.addColorStop(0, preset.id === 'kelp' ? '#071d18' : preset.id === 'coral' ? '#06212f' : '#051b24');
       bgGrad.addColorStop(1, preset.id === 'kelp' ? '#08120e' : '#071219');
+    } else if (isCity) {
+      bgGrad.addColorStop(0, preset.id === 'izakaya' ? '#160f0f' : preset.id === 'crossing' ? '#07141b' : '#0c1117');
+      bgGrad.addColorStop(1, preset.id === 'izakaya' ? '#1f1111' : preset.id === 'crossing' ? '#091318' : '#161412');
     } else if (preset.id === 'evergreen') {
       bgGrad.addColorStop(0, '#0a181f');
       bgGrad.addColorStop(1, '#0d131a');
@@ -907,7 +927,7 @@
     let repoY = y + 84;
     const repoList = activity.repos.length > 0 ? activity.repos : [`${stats.username}/CommitFX`];
     ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    ctx.fillStyle = isLightMode ? '#0369a1' : '#60a5fa';
+    ctx.fillStyle = isLightMode ? (isCity ? '#92400e' : isReef ? '#0f766e' : '#0369a1') : '#60a5fa';
     for (const repo of repoList.slice(0, 3)) {
       const clipped = repo.length > 36 ? `${repo.slice(0, 35)}…` : repo;
       ctx.fillText(clipped, lx + 20, repoY);
@@ -924,7 +944,9 @@
       ? root.TetSVGs
       : isReef && root.ReefSVGs
         ? root.ReefSVGs
-        : root.NoelSVGs;
+        : isCity && root.CitySVGs
+          ? root.CitySVGs
+          : root.NoelSVGs;
     const treeTier = svgs.getTreeTier(stats.totalContributions);
     const chipY = y + h - 42;
     const chipText1 = `${treeTier.name} (Lv.${treeTier.tier})`;
@@ -965,15 +987,33 @@
     ctx.fillStyle = hubGrad;
     ctx.beginPath(); ctx.arc(rcx, rcy, R * 0.96, 0, Math.PI * 2); ctx.fill();
 
-    // 3 Concentric polar rings
-    ctx.strokeStyle = rTok.ring;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([2, 3.5]);
-    ctx.beginPath(); ctx.arc(rcx, rcy, R * 0.34, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([3, 4]);
-    ctx.beginPath(); ctx.arc(rcx, rcy, R * 0.67, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath(); ctx.arc(rcx, rcy, R, 0, Math.PI * 2); ctx.stroke();
+    // 3 Concentric rings: Chamfered Octagons (Metro Hub) vs Polar Circles
+    if (isCity) {
+      ctx.strokeStyle = rTok.ring;
+      ctx.setLineDash([]);
+      [0.4, 0.7, 1.0].forEach((frac, idx) => {
+        ctx.lineWidth = idx === 2 ? 1.4 : 0.95;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4 + Math.PI / 8;
+          const ox = rcx + Math.cos(a) * R * frac;
+          const oy = rcy + Math.sin(a) * R * frac;
+          if (i === 0) ctx.moveTo(ox, oy);
+          else ctx.lineTo(ox, oy);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      });
+    } else {
+      ctx.strokeStyle = rTok.ring;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3.5]);
+      ctx.beginPath(); ctx.arc(rcx, rcy, R * 0.34, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.arc(rcx, rcy, R * 0.67, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(rcx, rcy, R, 0, Math.PI * 2); ctx.stroke();
+    }
 
     // Diagonal hairlines
     const diag = R * 0.7071;
@@ -1228,6 +1268,7 @@
     const themeId = theme ? theme.id : 'noel';
     const isTet = themeId === 'tet';
     const isReef = themeId === 'reef';
+    const isCity = themeId === 'tokyo-rain';
     const palette = isLightMode ? preset.light : preset.dark;
     const stats = root.StatsParser.parseGraphStats(stage);
     const matrix = extractMatrix(stage);
@@ -1249,7 +1290,7 @@
 
     // Subtle outer canvas backdrop when capturing both stacked cards
     if (activity) {
-      ctx.fillStyle = isLightMode ? '#f6f8fa' : (isTet ? '#0d0707' : isReef ? '#041218' : '#090d14');
+      ctx.fillStyle = isLightMode ? '#f6f8fa' : (isTet ? '#0d0707' : isReef ? '#041218' : isCity ? '#090c10' : '#090d14');
       ctx.fillRect(0, 0, W, H);
     }
 
@@ -1282,6 +1323,14 @@
         bgGrad.addColorStop(0, '#09241e'); bgGrad.addColorStop(0.58, '#071716'); bgGrad.addColorStop(1, '#122116');
       } else {
         bgGrad.addColorStop(0, '#06212c'); bgGrad.addColorStop(0.58, '#05161f'); bgGrad.addColorStop(1, '#072228');
+      }
+    } else if (isCity) {
+      if (preset.id === 'crossing') {
+        bgGrad.addColorStop(0, '#061218'); bgGrad.addColorStop(0.62, '#0b161e'); bgGrad.addColorStop(1, '#0d2129');
+      } else if (preset.id === 'izakaya') {
+        bgGrad.addColorStop(0, '#161010'); bgGrad.addColorStop(0.62, '#141212'); bgGrad.addColorStop(1, '#241310');
+      } else {
+        bgGrad.addColorStop(0, '#0b1016'); bgGrad.addColorStop(0.62, '#10151c'); bgGrad.addColorStop(1, '#1d1610');
       }
     } else if (preset.id === 'evergreen') {
       bgGrad.addColorStop(0, '#0a1c22'); bgGrad.addColorStop(0.58, '#0d141c'); bgGrad.addColorStop(1, '#10242c');
@@ -1510,7 +1559,9 @@
           ? Boolean(root.TetSVGs && root.TetSVGs.isLunarNewYearDate(item.date))
           : isReef
             ? Boolean(root.ReefSVGs && root.ReefSVGs.isReefSpecialDate(item.date))
-            : (item.date.endsWith('-12-24') || item.date.endsWith('-12-25'));
+            : isCity
+              ? Boolean(root.CitySVGs && root.CitySVGs.isCitySpecialDate(item.date))
+              : (item.date.endsWith('-12-24') || item.date.endsWith('-12-25'));
         drawCellArtwork(ctx, cx, cy, cellSize, preset.id, item.level, isSpecial, palette, isTet, themeId);
       }
     }
@@ -1598,6 +1649,20 @@
           ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = 'rgba(255,255,255,0.6)';
           ctx.beginPath(); ctx.arc(bx - br * 0.3, by - br * 0.3, br * 0.25, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (isCity) {
+        // Slanted rain streaks
+        const dropCount = isHeavy ? 80 : 32;
+        ctx.strokeStyle = isLightMode ? 'rgba(51, 65, 85, 0.34)' : 'rgba(203, 213, 225, 0.28)';
+        ctx.lineWidth = isLightMode ? 1.1 : 0.9;
+        for (let i = 0; i < dropCount; i++) {
+          const rx = rand(i * 6.1 + 17) * W;
+          const ry = rand(i * 3.7 + 23) * (TOP_H - 24);
+          const len = 10 + rand(i * 5.3 + 41) * 14;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 4, ry + len);
+          ctx.stroke();
         }
       } else {
         const snowRgb = isLightMode ? '92, 146, 214' : '244, 248, 255';
@@ -1694,6 +1759,30 @@
         ctx.quadraticCurveTo(W * 0.28, TOP_H - 20, W * 0.56, TOP_H - 12);
         ctx.quadraticCurveTo(W * 0.82, TOP_H - 6, W, TOP_H - 14);
         ctx.lineTo(W, TOP_H); ctx.lineTo(0, TOP_H); ctx.closePath(); ctx.fill();
+      } else if (isCity) {
+        // Wet-asphalt strip mirroring active column intensity
+        ctx.fillStyle = isLightMode ? 'rgba(148, 163, 184, 0.36)' : 'rgba(11, 15, 20, 0.92)';
+        ctx.fillRect(0, TOP_H - 26, W, 26);
+        ctx.strokeStyle = isLightMode ? 'rgba(51, 65, 85, 0.42)' : 'rgba(245, 158, 11, 0.34)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(0, TOP_H - 26); ctx.lineTo(W, TOP_H - 26); ctx.stroke();
+        for (let c = 0; c < numCols; c++) {
+          const col = matrix[c] || [];
+          let maxLv = 0;
+          col.forEach((cell) => { if (cell && cell.level > maxLv) maxLv = cell.level; });
+          if (maxLv > 0) {
+            const rx = startX + c * (cellSize + gap);
+            const rCol = maxLv >= 4 ? (palette.radar?.primary || palette.levels[3]) : palette.levels[maxLv];
+            const rg = ctx.createLinearGradient(0, TOP_H - 26, 0, TOP_H);
+            rg.addColorStop(0, rCol);
+            rg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.save();
+            ctx.globalAlpha = 0.2 + maxLv * 0.14;
+            ctx.fillStyle = rg;
+            ctx.fillRect(rx, TOP_H - 25, cellSize, 25);
+            ctx.restore();
+          }
+        }
       } else {
         ctx.fillStyle = isLightMode ? 'rgba(125, 211, 252, 0.34)' : 'rgba(186, 230, 253, 0.28)';
         ctx.beginPath();
@@ -1744,10 +1833,12 @@
       ? 'Made with CommitFX · Tết Edition'
       : isReef
         ? 'Made with CommitFX · Deep Reef Edition'
-        : 'Made with CommitFX · Noel Edition';
+        : isCity
+          ? 'Made with CommitFX · Midnight City Edition'
+          : 'Made with CommitFX · Noel Edition';
     if (!activity) {
       ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillStyle = settings.showDiorama ? (isTet ? '#fde68a' : isReef ? '#99f6e4' : '#475569') : textMuted;
+      ctx.fillStyle = settings.showDiorama ? (isTet ? '#fde68a' : isReef ? '#99f6e4' : isCity ? '#fde047' : '#475569') : textMuted;
       const fw = ctx.measureText(editionLabel).width;
       ctx.fillText(editionLabel, (W - fw) / 2, TOP_H - 6);
     }
@@ -1789,7 +1880,7 @@
     }
 
     const safeUser = stats.username.replace(/[^a-zA-Z0-9_-]/g, '') || 'github';
-    const themeSlug = isTet ? 'tet-' : isReef ? 'reef-' : '';
+    const themeSlug = isTet ? 'tet-' : isReef ? 'reef-' : isCity ? 'city-' : '';
     const filename = `commitfx-${themeSlug}${safeUser}-${stats.year}.png`;
 
     return new Promise((resolve) => {
