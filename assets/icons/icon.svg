@@ -1,35 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#132a2e"/>
+    <linearGradient id="cfxIconBg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171f1d"/>
+      <stop offset="100%" stop-color="#0e1312"/>
     </linearGradient>
-    <linearGradient id="lid" x1="20" y1="42" x2="108" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2dd4bf"/>
-      <stop offset="100%" stop-color="#14b8a6"/>
-    </linearGradient>
-    <linearGradient id="box" x1="26" y1="62" x2="102" y2="108" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0f766e"/>
-      <stop offset="100%" stop-color="#115e59"/>
-    </linearGradient>
+    <radialGradient id="cfxSparkGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f2cc7b" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#f2cc7b" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <!-- Rounded Dark OLED Tile -->
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="#334155" stroke-width="4"/>
-  <!-- Subtle background snow dots -->
-  <circle cx="28" cy="28" r="3" fill="#e0f2fe" opacity="0.7"/>
-  <circle cx="102" cy="30" r="2.5" fill="#e0f2fe" opacity="0.55"/>
-  <circle cx="96" cy="96" r="2" fill="#fde68a" opacity="0.75"/>
-  <!-- Bow loops -->
-  <path d="M64 46 C44 18 26 36 48 48 Z" fill="#fef08a"/>
-  <path d="M64 46 C84 18 102 36 80 48 Z" fill="#fef08a"/>
-  <!-- Gift body -->
-  <rect x="28" y="60" width="72" height="44" rx="8" fill="url(#box)"/>
-  <!-- Gift lid -->
-  <rect x="22" y="44" width="84" height="20" rx="6" fill="url(#lid)"/>
-  <!-- Shadow under lid -->
-  <rect x="28" y="64" width="72" height="5" fill="#000000" opacity="0.25"/>
-  <!-- Vertical champagne ribbon -->
-  <rect x="57" y="44" width="14" height="60" fill="#fde68a"/>
-  <!-- Bow knot -->
-  <circle cx="64" cy="46" r="6" fill="#f59e0b"/>
+  <!-- Matte pine-charcoal squircle with champagne brass hairline -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#cfxIconBg)" stroke="#d4b472" stroke-opacity="0.46" stroke-width="3"/>
+  <!-- Soft halo behind FX spark -->
+  <circle cx="92" cy="36" r="22" fill="url(#cfxSparkGlow)" opacity="0.58"/>
+  <!-- 3x3 contribution grid -->
+  <rect x="25" y="25" width="22" height="22" rx="6" fill="#1f2b28"/>
+  <rect x="53" y="25" width="22" height="22" rx="6" fill="#2e7d5e"/>
+  <rect x="25" y="53" width="22" height="22" rx="6" fill="#245845"/>
+  <rect x="53" y="53" width="22" height="22" rx="6" fill="#48a97f"/>
+  <rect x="81" y="53" width="22" height="22" rx="6" fill="#2e7d5e"/>
+  <rect x="25" y="81" width="22" height="22" rx="6" fill="#2e7d5e"/>
+  <rect x="53" y="81" width="22" height="22" rx="6" fill="#245845"/>
+  <rect x="81" y="81" width="22" height="22" rx="6" fill="#48a97f"/>
+  <!-- Top-right 4-point FX spark -->
+  <path d="M92 21.5 C93.6 31.6 96.4 34.4 106.5 36 C96.4 37.6 93.6 40.4 92 50.5 C90.4 40.4 87.6 37.6 77.5 36 C87.6 34.4 90.4 31.6 92 21.5 Z" fill="#f2cc7b"/>
+  <circle cx="92" cy="36" r="3.8" fill="#fff7de"/>
 </svg>
