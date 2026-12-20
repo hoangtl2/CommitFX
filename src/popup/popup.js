@@ -62,6 +62,26 @@
     '<circle cx="13.6" cy="4.2" r="1.3" fill="currentColor"/>' +
     '</svg>';
 
+  const ICON_WAVE = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="none">' +
+    '<path d="M1.5 8.5C3.5 5.5 5.5 11.5 8 8.5C10.5 5.5 12.5 11.5 14.5 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' +
+    '<circle cx="5.2" cy="4.2" r="1.1" fill="currentColor"/>' +
+    '<circle cx="11.2" cy="3.5" r="0.9" fill="currentColor"/>' +
+    '</svg>';
+
+  const ICON_MANTA = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="none">' +
+    '<path d="M13 8L7 2.5L4.5 8L7 13.5L13 8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M4.5 8H1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>' +
+    '</svg>';
+
+  const ICON_SURGE = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="none">' +
+    '<path d="M9.2 1.8L3.8 8.8H8L6.8 14.2L12.2 7.2H8L9.2 1.8Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>' +
+    '</svg>';
+
+  const ICON_TRAIN = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 16 16" fill="none">' +
+    '<path d="M1.5 10.5H12.2C13.8 10.5 14.6 9.6 14.6 8.5C14.6 7.4 13.4 6.2 11.4 6.2H1.5V10.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>' +
+    '<line x1="3.5" y1="8.2" x2="10.5" y2="8.2" stroke="currentColor" stroke-width="1.2"/>' +
+    '</svg>';
+
   const ICON_PAUSE = '<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 16 16" fill="none">' +
     '<rect x="4" y="3" width="3" height="10" rx="1" fill="currentColor"/>' +
     '<rect x="9" y="3" width="3" height="10" rx="1" fill="currentColor"/>' +
@@ -78,7 +98,13 @@
     village: 'Snow Village',
     'mai-vang': 'Imperial Lacquer',
     'dao-xuan': 'Peach Blossom',
-    'hoi-an': 'Lantern River'
+    'hoi-an': 'Lantern River',
+    abyssal: 'Abyssal Glow',
+    coral: 'Sunlit Coral',
+    kelp: 'Kelp Twilight',
+    sodium: 'Sodium Rain',
+    crossing: 'Cyan Crossing',
+    izakaya: 'Izakaya Dusk'
   };
 
   const SCENE_OPTIONS = {
@@ -92,6 +118,18 @@
       { id: 'full', label: 'Full' },
       { id: 'lion', label: 'Lion' },
       { id: 'tea', label: 'Tea' },
+      { id: 'minimal', label: 'Minimal' }
+    ],
+    reef: [
+      { id: 'full', label: 'Full' },
+      { id: 'reef', label: 'Reef' },
+      { id: 'clam', label: 'Clam' },
+      { id: 'minimal', label: 'Minimal' }
+    ],
+    'tokyo-rain': [
+      { id: 'full', label: 'Full' },
+      { id: 'tower', label: 'Tower' },
+      { id: 'kiosk', label: 'Kiosk' },
       { id: 'minimal', label: 'Minimal' }
     ]
   };
@@ -133,6 +171,16 @@
     return Boolean(theme && theme.id === 'tet');
   }
 
+  function isReefActive() {
+    const theme = getActiveTheme();
+    return Boolean(theme && theme.id === 'reef');
+  }
+
+  function isCityActive() {
+    const theme = getActiveTheme();
+    return Boolean(theme && theme.id === 'tokyo-rain');
+  }
+
   function showExportStatus(text, isError = false) {
     clearTimeout(statusTimer);
     exportStatus.textContent = text;
@@ -153,24 +201,32 @@
 
     const preset = root.ThemeRegistry.getPreset(settings.theme, settings.preset);
     const isTet = isTetActive();
+    const isReef = isReefActive();
+    const isCity = isCityActive();
     const count = settings.snowDensity === 'heavy'
-      ? (isTet ? 56 : 52)
+      ? (isTet ? 56 : isCity ? 60 : isReef ? 46 : 52)
       : settings.snowDensity === 'light'
-        ? (isTet ? 22 : 20)
+        ? (isTet ? 22 : isCity ? 24 : isReef ? 18 : 20)
         : 0;
     const colors = (preset && preset.petalColors) || ['#fde047', '#fbbf24', '#fef08a'];
 
     previewParticles = Array.from({ length: count }, (_, idx) => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: isTet ? (Math.random() * 1.4 + 1.4) : (Math.random() * 1.45 + 0.6),
-      speed: Math.random() * 0.45 + 0.22,
+      r: isTet ? (Math.random() * 1.4 + 1.4) : isReef ? (Math.random() * 1.8 + 0.9) : (Math.random() * 1.45 + 0.6),
+      speed: isCity ? (Math.random() * 2.2 + 2.6) : (Math.random() * 0.45 + 0.22),
       alpha: Math.random() * 0.48 + 0.36,
       phase: Math.random() * Math.PI * 2,
       rot: Math.random() * Math.PI * 2,
       rotSpeed: (Math.random() - 0.5) * 0.05,
       color: colors[idx % colors.length],
-      kind: !isTet ? 'snow' : (idx % 6 === 0 ? 'lantern' : idx % 6 === 1 ? 'lixi' : 'flower')
+      kind: isReef
+        ? 'bubble'
+        : isCity
+          ? 'rain'
+          : !isTet
+            ? 'snow'
+            : (idx % 6 === 0 ? 'lantern' : idx % 6 === 1 ? 'lixi' : 'flower')
     }));
   }
 
@@ -231,6 +287,32 @@
             pCtx.fill();
           }
           pCtx.restore();
+        } else if (f.kind === 'bubble') {
+          f.y -= f.speed * 0.72;
+          f.x += Math.sin(f.phase) * 0.24;
+          if (f.y < -6) { f.y = h + 6; f.x = Math.random() * w; }
+          pCtx.save();
+          pCtx.globalAlpha = f.alpha;
+          pCtx.strokeStyle = f.color;
+          pCtx.lineWidth = 0.8;
+          pCtx.beginPath();
+          pCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          pCtx.stroke();
+          pCtx.restore();
+        } else if (f.kind === 'rain') {
+          f.y += f.speed;
+          f.x -= 0.75;
+          if (f.y > h + 8) { f.y = -10; f.x = Math.random() * (w + 40); }
+          if (f.x < -8) f.x = w + 6;
+          pCtx.save();
+          pCtx.globalAlpha = f.alpha * 0.65;
+          pCtx.strokeStyle = f.color;
+          pCtx.lineWidth = 0.9;
+          pCtx.beginPath();
+          pCtx.moveTo(f.x, f.y);
+          pCtx.lineTo(f.x - 2.2, f.y + 8);
+          pCtx.stroke();
+          pCtx.restore();
         } else {
           f.y += f.speed;
           f.x += Math.sin(f.phase) * 0.25 + 0.14;
@@ -268,6 +350,8 @@
     if (!theme || !preset) return;
 
     const isTet = theme.id === 'tet';
+    const isReef = theme.id === 'reef';
+    const isCity = theme.id === 'tokyo-rain';
     const pal = preset.dark;
     const auroraBg = settings.showAurora ? `${pal.auroraPrimary}, ${pal.auroraSecondary}, ` : '';
     previewStage.style.background = `${auroraBg}${pal.stageBg}`;
@@ -286,15 +370,27 @@
         : ''
     );
 
-    const dustCap3 = isTet ? 'inset 0 2px 0 rgba(254,240,138,0.86), ' : 'inset 0 2px 0 rgba(248,250,252,0.9), ';
-    const dustCap4 = isTet ? 'inset 0 2px 0 rgba(254,249,195,0.94), ' : 'inset 0 2px 0 rgba(248,250,252,0.94), ';
+    const dustCap3 = isTet
+      ? 'inset 0 2px 0 rgba(254,240,138,0.86), '
+      : isReef
+        ? 'inset 0 1.5px 0 rgba(204,251,241,0.75), '
+        : isCity
+          ? 'inset 0 1.5px 0 rgba(253,224,71,0.65), '
+          : 'inset 0 2px 0 rgba(248,250,252,0.9), ';
+    const dustCap4 = isTet
+      ? 'inset 0 2px 0 rgba(254,249,195,0.94), '
+      : isReef
+        ? 'inset 0 1.5px 0 rgba(236,254,255,0.85), '
+        : isCity
+          ? 'inset 0 1.5px 0 rgba(254,249,195,0.75), '
+          : 'inset 0 2px 0 rgba(248,250,252,0.94), ';
 
     previewGrid.replaceChildren();
     PREVIEW_CELLS.forEach((cell) => {
       const el = document.createElement('div');
       el.className = 'preview-cell';
       if (cell.isSpecial) {
-        el.style.backgroundColor = isTet ? '#b91c1c' : '#15803d';
+        el.style.backgroundColor = isTet ? '#b91c1c' : isReef ? '#0d9488' : isCity ? '#7f1d1d' : '#15803d';
         el.style.backgroundImage = preset.xmasBg;
         el.style.boxShadow = '0 0 8px rgba(253, 224, 71, 0.92)';
       } else {
@@ -371,8 +467,9 @@
   }
 
   function renderSceneButtons() {
-    const isTet = isTetActive();
-    const options = isTet ? SCENE_OPTIONS.tet : SCENE_OPTIONS.noel;
+    const theme = getActiveTheme();
+    const themeId = theme ? theme.id : 'noel';
+    const options = SCENE_OPTIONS[themeId] || SCENE_OPTIONS.noel;
     const validIds = options.map((o) => o.id);
     const activeScene = validIds.includes(settings.dioramaScene) ? settings.dioramaScene : 'full';
 
@@ -394,30 +491,93 @@
   function renderControls() {
     const theme = getActiveTheme();
     const isTet = isTetActive();
+    const isReef = isReefActive();
+    const isCity = isCityActive();
 
     document.body.classList.toggle('is-tet', isTet);
+    document.body.classList.toggle('is-reef', isReef);
+    document.body.classList.toggle('is-city', isCity);
     appEl.classList.toggle('is-disabled', !settings.enabled);
-    themeBadge.textContent = isTet ? 'Spring Lacquer' : 'Winter Pine';
+    themeBadge.textContent = isTet
+      ? 'Spring Lacquer'
+      : isReef
+        ? 'Pelagic Glass'
+        : isCity
+          ? 'Wet Asphalt'
+          : 'Winter Pine';
     presetsHeading.textContent = 'Palette';
-    densityHeading.textContent = isTet ? 'Particles' : 'Snowfall';
+    densityHeading.textContent = isTet ? 'Particles' : isReef ? 'Bubbles' : isCity ? 'Rainfall' : 'Snowfall';
     dioramaHeading.textContent = 'Scene';
 
-    labelAurora.textContent = isTet ? 'Sunburst sky motif' : 'Night sky aurora';
-    labelLights.textContent = isTet ? 'Branches & firecrackers' : 'Roofline fairy lights';
-    labelDiorama.textContent = isTet ? 'Lion, drum & bonsai' : 'Snowbank, cast & tree';
-    labelDusting.textContent = isTet ? 'Hover blossom pollen' : 'Hover snow dusting';
-    labelRadar.textContent = isTet ? 'Bronze drum radar' : 'Aurora pulse radar';
-    labelBurst.textContent = isTet ? 'Click firework bursts' : 'Click particle bursts';
+    labelAurora.textContent = isTet
+      ? 'Sunburst sky motif'
+      : isReef
+        ? 'Surface caustic rays'
+        : isCity
+          ? 'Distant street bokeh'
+          : 'Night sky aurora';
+    labelLights.textContent = isTet
+      ? 'Branches & firecrackers'
+      : isReef
+        ? 'Depth ruler & glass rim'
+        : isCity
+          ? 'Wet asphalt reflections'
+          : 'Roofline fairy lights';
+    labelDiorama.textContent = isTet
+      ? 'Lion, drum & bonsai'
+      : isReef
+        ? 'Seabed, reef & clam'
+        : isCity
+          ? 'Breaker, kiosk & tower'
+          : 'Snowbank, cast & tree';
+    labelDusting.textContent = isTet
+      ? 'Hover blossom pollen'
+      : isReef
+        ? 'Hover plankton swirl'
+        : isCity
+          ? 'Hover rain splash'
+          : 'Hover snow dusting';
+    labelRadar.textContent = isTet
+      ? 'Bronze drum radar'
+      : isReef
+        ? 'Bathymetry sonar radar'
+        : isCity
+          ? 'Metro hub radar'
+          : 'Aurora pulse radar';
+    labelBurst.textContent = isTet
+      ? 'Click firework bursts'
+      : isReef
+        ? 'Click bubble bursts'
+        : isCity
+          ? 'Click puddle ripples'
+          : 'Click particle bursts';
 
     if (!btnExport.disabled) {
       exportLabel.textContent = 'Export Snapshot';
     }
 
-    btnDragon.classList.toggle('is-hidden', !isTet);
-    specialActionLabel.textContent = isTet ? 'Firecrackers' : 'Sleigh';
+    const hasSecondAction = isTet || isReef || isCity;
+    btnDragon.classList.toggle('is-hidden', !hasSecondAction);
+    const secondLabel = btnDragon.querySelector('span:last-child');
+    if (secondLabel) {
+      secondLabel.textContent = isTet ? 'Dragon' : isReef ? 'Manta' : isCity ? 'Train' : 'Dragon';
+    }
+    specialActionLabel.textContent = isTet
+      ? 'Firecrackers'
+      : isReef
+        ? 'Wave'
+        : isCity
+          ? 'Surge'
+          : 'Sleigh';
     if (theme && theme.svgs) {
-      theme.svgs.setSvgContent(specialActionIcon, isTet ? ICON_FIREWORKS : ICON_SLEIGH);
-      theme.svgs.setSvgContent(dragonActionIcon, ICON_DRAGON);
+      theme.svgs.setSvgContent(
+        specialActionIcon,
+        isTet ? ICON_FIREWORKS : isReef ? ICON_WAVE : isCity ? ICON_SURGE : ICON_SLEIGH
+      );
+      theme.svgs.setSvgContent(
+        dragonActionIcon,
+        isTet ? ICON_DRAGON : isReef ? ICON_MANTA : isCity ? ICON_TRAIN : ICON_DRAGON
+      );
       theme.svgs.setSvgContent(pauseActionIcon, settings.paused ? ICON_PLAY : ICON_PAUSE);
     }
 
@@ -517,13 +677,23 @@
   btnPause.addEventListener('click', () => updateSetting({ paused: !settings.paused }));
 
   btnSleigh.addEventListener('click', () => {
-    sendToActiveTab({
-      type: isTetActive() ? 'COMMITFX_TRIGGER_FIRECRACKER' : 'COMMITFX_TRIGGER_SLEIGH'
-    });
+    const msgType = isTetActive()
+      ? 'COMMITFX_TRIGGER_FIRECRACKER'
+      : isReefActive()
+        ? 'COMMITFX_TRIGGER_REEF_WAVE'
+        : isCityActive()
+          ? 'COMMITFX_TRIGGER_POWER_SURGE'
+          : 'COMMITFX_TRIGGER_SLEIGH';
+    sendToActiveTab({ type: msgType });
   });
 
   btnDragon.addEventListener('click', () => {
-    sendToActiveTab({ type: 'COMMITFX_TRIGGER_DRAGON' });
+    const msgType = isReefActive()
+      ? 'COMMITFX_TRIGGER_MANTA'
+      : isCityActive()
+        ? 'COMMITFX_TRIGGER_SHINKANSEN'
+        : 'COMMITFX_TRIGGER_DRAGON';
+    sendToActiveTab({ type: msgType });
   });
 
   btnExport.addEventListener('click', async () => {
