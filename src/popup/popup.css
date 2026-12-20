@@ -672,3 +672,22 @@ body {
 .is-hidden {
   display: none !important;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-sunburst svg {
+    animation: none;
+  }
+
+  .pill-btn,
+  .switch-track,
+  .switch-track::after,
+  .preset-card,
+  .preset-radio,
+  .preset-radio::after,
+  .opt-btn,
+  .mini-switch-track,
+  .mini-switch-track::after,
+  .btn {
+    transition: none;
+  }
+}

@@ -111,6 +111,18 @@
   let previewParticles = [];
   let previewRaf = null;
   let statusTimer = null;
+  const reducedMotionQuery = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+  let prefersReducedMotion = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+
+  function shouldAnimatePreview() {
+    return settings.enabled
+      && !settings.paused
+      && settings.snowDensity !== 'off'
+      && !prefersReducedMotion
+      && !document.hidden;
+  }
 
   function getActiveTheme() {
     return root.ThemeRegistry.get(settings.theme) || root.ThemeRegistry.get('noel');
@@ -167,7 +179,7 @@
     const h = previewStage.clientHeight || 108;
     pCtx.clearRect(0, 0, w, h);
 
-    if (settings.enabled && !settings.paused && settings.snowDensity !== 'off') {
+    if (shouldAnimatePreview()) {
       for (const f of previewParticles) {
         f.phase += 0.032;
         if (f.kind === 'lantern') {
@@ -243,7 +255,7 @@
       previewRaf = null;
     }
     initPreviewParticles();
-    if (settings.enabled && !settings.paused && settings.snowDensity !== 'off') {
+    if (shouldAnimatePreview()) {
       previewRaf = requestAnimationFrame(tickPreviewParticles);
     } else {
       pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
@@ -528,6 +540,20 @@
       showExportStatus(msg, true);
     }
   });
+
+  if (reducedMotionQuery) {
+    const onMotionChange = (e) => {
+      prefersReducedMotion = e.matches;
+      syncPreviewLoop();
+    };
+    if (typeof reducedMotionQuery.addEventListener === 'function') {
+      reducedMotionQuery.addEventListener('change', onMotionChange);
+    } else if (typeof reducedMotionQuery.addListener === 'function') {
+      reducedMotionQuery.addListener(onMotionChange);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => syncPreviewLoop());
 
   async function init() {
     settings = await root.Storage.getSettings();
