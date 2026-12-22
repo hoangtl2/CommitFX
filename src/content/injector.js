@@ -77,6 +77,8 @@
       '--cfx-glow-2',
       '--cfx-glow-3',
       '--cfx-glow-4',
+      '--cfx-img-1',
+      '--cfx-img-2',
       '--cfx-img-3',
       '--cfx-img-4',
       '--cfx-img-xmas',
@@ -197,6 +199,8 @@
     stage.style.setProperty('--cfx-glow-2', palette.glow2);
     stage.style.setProperty('--cfx-glow-3', palette.glow3);
     stage.style.setProperty('--cfx-glow-4', palette.glow4);
+    setOrRemoveVar(stage, '--cfx-img-1', preset.lv1Bg);
+    setOrRemoveVar(stage, '--cfx-img-2', preset.lv2Bg);
     stage.style.setProperty('--cfx-img-3', preset.lv3Bg);
     stage.style.setProperty('--cfx-img-4', preset.lv4Bg);
     stage.style.setProperty('--cfx-img-xmas', preset.xmasBg);
@@ -731,6 +735,13 @@
       if (dongSon) dongSon.remove();
       if (aurora) aurora.remove();
       if (settings.showAurora) {
+        if (typeof svgs.buildCurrentContourBackdrop === 'function') {
+          const contours = document.createElement('div');
+          contours.className = 'cfx-reef-contours cfx-reef-arch cfx-injected';
+          contours.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(contours, svgs.buildCurrentContourBackdrop(palette.radar?.primary || '#5eead4'));
+          stage.prepend(contours);
+        }
         const meniscus = document.createElement('div');
         meniscus.className = 'cfx-reef-meniscus cfx-reef-arch cfx-injected';
         meniscus.setAttribute('aria-hidden', 'true');
@@ -883,6 +894,27 @@
     } else if (isReef) {
       if (roofline) roofline.remove();
       if (settings.showLights) {
+        if (typeof svgs.buildPortholeCorner === 'function') {
+          const rivetSvg = svgs.buildPortholeCorner(palette.radar?.ring || 'rgba(153, 246, 228, 0.5)');
+          ['tl', 'tr', 'bl', 'br'].forEach((pos) => {
+            const c = document.createElement('div');
+            c.className = `cfx-reef-corner cfx-reef-corner-${pos} cfx-reef-arch cfx-injected`;
+            c.setAttribute('aria-hidden', 'true');
+            svgs.setSvgContent(c, rivetSvg);
+            stage.prepend(c);
+          });
+        }
+        if (typeof svgs.buildTopKelpBranch === 'function') {
+          const kelpL = document.createElement('div');
+          kelpL.className = 'cfx-reef-kelp-left cfx-reef-arch cfx-injected';
+          kelpL.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(kelpL, svgs.buildTopKelpBranch('left', palette.radar?.primary || '#5eead4', palette.radar?.accent || '#fde68a'));
+          const kelpR = document.createElement('div');
+          kelpR.className = 'cfx-reef-kelp-right cfx-reef-arch cfx-injected';
+          kelpR.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(kelpR, svgs.buildTopKelpBranch('right', palette.radar?.primary || '#5eead4', palette.radar?.accent || '#fde68a'));
+          stage.prepend(kelpL, kelpR);
+        }
         const ruler = document.createElement('div');
         ruler.className = 'cfx-reef-ruler cfx-reef-arch cfx-injected';
         ruler.setAttribute('aria-hidden', 'true');
