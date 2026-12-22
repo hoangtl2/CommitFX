@@ -856,6 +856,35 @@
   animation: cfxRadarLacSpin 48s linear infinite;
 }
 
+.cfx-radar-counter-ring {
+  animation: cfxRadarLacSpin 34s linear infinite;
+}
+
+.cfx-radar-beacon-blink {
+  animation: cfxCityBlink 2s ease-in-out infinite;
+}
+
+.cfx-radar-card.cfx-paused .cfx-radar-counter-ring,
+.cfx-radar-card.cfx-paused .cfx-radar-beacon-blink {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfx-radar-counter-ring,
+  .cfx-radar-beacon-blink {
+    animation: none !important;
+  }
+}
+
+.cfx-radar-card.cfx-theme-reef {
+  border-color: rgba(45, 212, 191, 0.32) !important;
+}
+
+.cfx-radar-card.cfx-theme-city {
+  border-color: rgba(245, 158, 11, 0.3) !important;
+  border-radius: 6px !important;
+}
+
 .cfx-radar-card.cfx-theme-tet {
   border-color: rgba(253, 224, 71, 0.3) !important;
 }
