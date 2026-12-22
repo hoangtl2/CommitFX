@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Midnight City Edition (`tokyo-rain`):** Year-round rain-noir Theme Pack (zero violet/lavender) with 3 presets (*Sodium Rain*, *Cyan Crossing*, *Izakaya Dusk*), steel rain-glass frame, distant street bokeh, wet-asphalt column reflection strip, slanted rain & elliptical puddle ripples, clickable Crossing Breaker blackout + Power Surge wave, Midnight Shinkansen bullet train flyby, 5-tier Downtown Block / Landmark Spire, Retro Vending Machine Night Shift Log, octagonal **Metro Hub Schematic** radar, and 2x PNG export.
 - **4-Tab Seasonal Craft Popup & Theme Metadata:** Extended `ThemeRegistry` with `has()` and `getMeta()`, expanded popup switcher to `Noel | Tet | Reef | City` with *Pelagic Glass* and *Wet Asphalt* matte palettes, and kept strict ASCII English compliance with zero `innerHTML` usage.
 
+### Changed
+- **Deep Reef & Midnight City v2 Parity Upgrade:**
+  - Upgraded `Lv1`–`Lv2` commit cells with high-chroma jewel ramps (`glow1: 0.56–0.58`, `glow2: 0.78–0.80`) and bespoke micro-SVG artwork (droplets/bubbles/buds/spores for Reef; dim blinds/dual-pane flats/cyan strips/lantern bars for City), reflected across live graph, popup swatches, and 2x PNG export.
+  - Replaced shared per-theme radars with **6 distinct per-preset instruments**: *Submarine CRT Sonar* (`abyssal`), *Atoll Reef Compass* (`coral`), *Golden Nautilus Scope* (`kelp`), *Shibuya Tower Oscilloscope* (`sodium`), *Crosswalk HUD Viewport* (`crossing`), and *Kumiko Lantern Lattice* (`izakaya`), framed with matching porthole rivets / steel L-brackets.
+  - Added multi-layer stage depth: ocean-current contours, swaying top kelp corners, upward mini jellyfish & background neon fish (Reef); distant twinkling Tokyo skyline, catenary wires & glowing alley signs, 3-depth rain sheets, curb splashes & passing car headlight streaks (City).
+
 ## [0.6.0] - 2026-12-17
 
 ### Added
