@@ -15,9 +15,9 @@
   };
 
   const REEF_DENSITY_MAP = {
-    off: { bubbles: 0, plankton: 0 },
-    light: { bubbles: 20, plankton: 14 },
-    heavy: { bubbles: 48, plankton: 34 }
+    off: { bubbles: 0, plankton: 0, jellies: 0, fish: 0 },
+    light: { bubbles: 22, plankton: 16, jellies: 3, fish: 4 },
+    heavy: { bubbles: 52, plankton: 38, jellies: 7, fish: 9 }
   };
 
   const CITY_DENSITY_MAP = {
@@ -55,6 +55,8 @@
       this.motes = [];
       this.bubbles = [];
       this.plankton = [];
+      this.miniJellies = [];
+      this.bgFish = [];
       this.bubbleBursts = [];
       this.rainDrops = [];
       this.ripples = [];
@@ -167,6 +169,28 @@
         alpha: 0.34 + Math.random() * 0.48,
         color: this.petalColors[idx % this.petalColors.length] || '#5eead4'
       }));
+      this.miniJellies = Array.from({ length: spec.jellies }, (_, idx) => ({
+        x: 24 + Math.random() * Math.max(80, w - 48),
+        y: Math.random() * h,
+        r: 4.5 + Math.random() * 3.4,
+        vy: -(0.18 + Math.random() * 0.24),
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.28 + Math.random() * 0.26,
+        color: this.petalColors[idx % this.petalColors.length] || '#5eead4'
+      }));
+      this.bgFish = Array.from({ length: spec.fish }, (_, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        return {
+          x: Math.random() * w,
+          y: 26 + Math.random() * Math.max(40, h - 72),
+          dir,
+          vx: dir * (0.38 + Math.random() * 0.55),
+          len: 4.8 + Math.random() * 3.8,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.26 + Math.random() * 0.28,
+          color: this.petalColors[idx % this.petalColors.length] || '#99f6e4'
+        };
+      });
     }
 
     _initStars() {
@@ -1432,6 +1456,70 @@
         ctx.globalAlpha = p.alpha * (0.55 + 0.45 * Math.sin(p.phase * 1.5)) * (this.isLightMode ? 0.55 : 1);
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Layer 3: Translucent upward-drifting mini jellyfish
+      for (const j of this.miniJellies) {
+        j.phase += 0.045;
+        const pulse = Math.sin(j.phase);
+        j.y += j.vy - Math.max(0, pulse) * 0.16;
+        j.x += Math.sin(j.phase * 0.5) * 0.22 + this.windX * 0.12;
+        if (j.y < -18) {
+          j.y = h + 16;
+          j.x = 24 + Math.random() * Math.max(60, w - 48);
+        }
+        const bellW = j.r * (1 + pulse * 0.14);
+        const bellH = j.r * (0.76 - pulse * 0.08);
+        ctx.save();
+        ctx.translate(j.x, j.y);
+        ctx.globalAlpha = this.isLightMode ? j.alpha * 0.55 : j.alpha;
+        ctx.fillStyle = this.isLightMode ? '#0d9488' : j.color;
+        ctx.strokeStyle = this.isLightMode ? '#0f766e' : '#ecfeff';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.arc(0, 0, bellW, Math.PI, 0, false);
+        ctx.quadraticCurveTo(0, bellH * 0.32, -bellW, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        for (let t = -1; t <= 1; t++) {
+          const tx = t * bellW * 0.48;
+          ctx.moveTo(tx, bellH * 0.12);
+          ctx.quadraticCurveTo(tx + pulse * 2.2, bellH * 0.9, tx - pulse * 1.4, bellH * 1.65);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Layer 4: Horizontal darting neon background fish
+      for (const f of this.bgFish) {
+        f.phase += 0.12;
+        f.x += f.vx;
+        f.y += Math.sin(f.phase * 0.4) * 0.22;
+        if (f.dir > 0 && f.x > w + 18) {
+          f.x = -18;
+          f.y = 26 + Math.random() * Math.max(40, h - 72);
+        } else if (f.dir < 0 && f.x < -18) {
+          f.x = w + 18;
+          f.y = 26 + Math.random() * Math.max(40, h - 72);
+        }
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.scale(f.dir, 1);
+        ctx.globalAlpha = this.isLightMode ? f.alpha * 0.6 : f.alpha;
+        ctx.fillStyle = this.isLightMode ? '#0f766e' : f.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, f.len, f.len * 0.44, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        const tailWag = Math.sin(f.phase) * 1.4;
+        ctx.moveTo(-f.len * 0.85, 0);
+        ctx.lineTo(-f.len * 1.45, -f.len * 0.48 + tailWag);
+        ctx.lineTo(-f.len * 1.45, f.len * 0.48 + tailWag);
+        ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
