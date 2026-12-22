@@ -26,7 +26,15 @@
   }
 
   function measureAxes(svg) {
-    const axes = Array.from(svg.querySelectorAll('line.activity-overview-axis, line'));
+    const primaryAxes = Array.from(svg.querySelectorAll('line.activity-overview-axis'));
+    const allLines = Array.from(svg.querySelectorAll('line'));
+    const seen = new Set();
+    const axes = [];
+    for (const line of [...primaryAxes, ...allLines]) {
+      if (seen.has(line) || line.closest('.cfx-radar-injected')) continue;
+      seen.add(line);
+      axes.push(line);
+    }
     let hLine = null;
     let vLine = null;
 
