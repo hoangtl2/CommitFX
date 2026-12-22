@@ -396,9 +396,11 @@
       } else {
         el.style.backgroundColor = pal.levels[cell.level];
         if (cell.level === 1) {
-          el.style.boxShadow = `0 0 4px ${pal.glow1}`;
+          if (preset.lv1Bg) el.style.backgroundImage = preset.lv1Bg;
+          el.style.boxShadow = `0 0 6px ${pal.glow1}`;
         } else if (cell.level === 2) {
-          el.style.boxShadow = `0 0 6px ${pal.glow2}`;
+          if (preset.lv2Bg) el.style.backgroundImage = preset.lv2Bg;
+          el.style.boxShadow = `0 0 8px ${pal.glow2}`;
         } else if (cell.level === 3) {
           el.style.backgroundImage = preset.lv3Bg;
           const cap = settings.showSnowDusting ? dustCap3 : '';
@@ -455,6 +457,8 @@
         const sw = document.createElement('span');
         sw.className = 'swatch';
         sw.style.backgroundColor = pal.levels[lvl];
+        if (lvl === 1 && preset.lv1Bg) sw.style.backgroundImage = preset.lv1Bg;
+        if (lvl === 2 && preset.lv2Bg) sw.style.backgroundImage = preset.lv2Bg;
         if (lvl === 3) sw.style.backgroundImage = preset.lv3Bg;
         if (lvl === 4) sw.style.backgroundImage = preset.lv4Bg;
         swatches.appendChild(sw);
