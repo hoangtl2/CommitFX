@@ -182,9 +182,19 @@
         root.ReefSVGs.setSvgContent(corner, rivetSvg);
         card.prepend(corner);
       }
+    } else if (isCity && settings.showLights && root.CitySVGs && root.CitySVGs.buildSteelBracket) {
+      const brkSvg = root.CitySVGs.buildSteelBracket(rTok.axis || 'rgba(245, 176, 65, 0.56)');
+      for (const pos of ['tl', 'tr', 'bl', 'br']) {
+        const corner = document.createElement('div');
+        corner.className = `cfx-city-corner cfx-city-corner-${pos} cfx-radar-filigree`;
+        corner.setAttribute('aria-hidden', 'true');
+        root.CitySVGs.setSvgContent(corner, brkSvg);
+        card.prepend(corner);
+      }
     }
 
     const reefVariant = isReef ? (preset.radarVariant || 'sonar') : '';
+    const cityVariant = isCity ? (preset.radarVariant || 'tower') : '';
 
     svg.classList.add('cfx-radar-svg');
 
@@ -266,8 +276,61 @@
       fill: 'url(#cfxRadarHubGrad)'
     }));
 
-    // 3 Concentric contour rings: Chamfered Octagons (Metro Hub) vs Polar Circles (Noel / Tet / Reef)
-    if (isCity) {
+    // 3 Concentric contour rings: Tower (Octagon) | Crosswalk (HUD Square) | Kumiko (Hex Lattice) | Polar
+    if (isCity && cityVariant === 'crosswalk') {
+      [0.42, 0.72, 1.0].forEach((frac, idx) => {
+        const half = R * frac;
+        backGroup.appendChild(svgEl('rect', {
+          x: (cx - half).toFixed(1),
+          y: (cy - half).toFixed(1),
+          width: (half * 2).toFixed(1),
+          height: (half * 2).toFixed(1),
+          rx: idx === 2 ? '10' : '5',
+          fill: 'none',
+          stroke: idx === 2 ? rTok.axis : rTok.ring,
+          'stroke-width': idx === 2 ? '1.35' : '0.9'
+        }));
+      });
+      // Subtle diagonal zebra crosswalk stripes in background
+      for (let z = -3; z <= 3; z++) {
+        backGroup.appendChild(svgEl('line', {
+          x1: (cx + z * 11 - 16).toFixed(1),
+          y1: (cy + R * 0.42).toFixed(1),
+          x2: (cx + z * 11 + 16).toFixed(1),
+          y2: (cy - R * 0.42).toFixed(1),
+          stroke: rTok.ring,
+          'stroke-width': '2.4',
+          opacity: '0.26'
+        }));
+      }
+    } else if (isCity && cityVariant === 'kumiko') {
+      // Hexagonal wooden lattice inspired by traditional Kumiko joinery
+      [0.4, 0.7, 1.0].forEach((frac, idx) => {
+        const hexPts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          hexPts.push(`${(cx + Math.cos(a) * R * frac).toFixed(1)},${(cy + Math.sin(a) * R * frac).toFixed(1)}`);
+        }
+        backGroup.appendChild(svgEl('polygon', {
+          points: hexPts.join(' '),
+          fill: 'none',
+          stroke: idx === 2 ? rTok.axis : rTok.ring,
+          'stroke-width': idx === 2 ? '1.4' : '1'
+        }));
+      });
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3 - Math.PI / 6;
+        backGroup.appendChild(svgEl('line', {
+          x1: (cx - Math.cos(a) * R).toFixed(1),
+          y1: (cy - Math.sin(a) * R).toFixed(1),
+          x2: (cx + Math.cos(a) * R).toFixed(1),
+          y2: (cy + Math.sin(a) * R).toFixed(1),
+          stroke: rTok.ring,
+          'stroke-width': '0.8',
+          opacity: '0.68'
+        }));
+      }
+    } else if (isCity) {
       [0.4, 0.7, 1.0].forEach((frac, idx) => {
         const octPts = [];
         for (let i = 0; i < 8; i++) {
@@ -509,19 +572,50 @@
         }
       }
     } else if (isCity) {
-      // Corner transit terminal markers along octagonal perimeter
-      for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 2 + Math.PI / 4;
-        const tx = cx + Math.cos(a) * (R * 0.96);
-        const ty = cy + Math.sin(a) * (R * 0.96);
-        backGroup.appendChild(svgEl('rect', {
-          x: (tx - 2.2).toFixed(1),
-          y: (ty - 2.2).toFixed(1),
-          width: '4.4',
-          height: '4.4',
-          fill: rTok.primary,
-          opacity: '0.68'
-        }));
+      if (cityVariant === 'crosswalk') {
+        // Dual counter-sweeping laser brackets
+        const bracketRing = svgEl('g', { class: 'cfx-radar-counter-ring' });
+        bracketRing.style.transformOrigin = `${cx}px ${cy}px`;
+        for (const deg of [45, 225]) {
+          const a1 = ((deg - 16) * Math.PI) / 180;
+          const a2 = ((deg + 16) * Math.PI) / 180;
+          const rr = R * 0.84;
+          bracketRing.appendChild(svgEl('path', {
+            d: `M ${(cx + Math.cos(a1) * rr).toFixed(1)} ${(cy + Math.sin(a1) * rr).toFixed(1)} A ${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${(cx + Math.cos(a2) * rr).toFixed(1)} ${(cy + Math.sin(a2) * rr).toFixed(1)}`,
+            fill: 'none',
+            stroke: rTok.bright,
+            'stroke-width': '1.8',
+            'stroke-linecap': 'round'
+          }));
+        }
+        backGroup.appendChild(bracketRing);
+      } else if (cityVariant === 'kumiko') {
+        // Warm corner lantern dots on hexagonal vertices
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          backGroup.appendChild(svgEl('circle', {
+            cx: (cx + Math.cos(a) * R).toFixed(1),
+            cy: (cy + Math.sin(a) * R).toFixed(1),
+            r: '2.8',
+            fill: i % 2 === 0 ? rTok.primary : rTok.accent,
+            opacity: '0.82'
+          }));
+        }
+      } else {
+        // Shibuya Tower: perimeter equalizer ticks + corner markers
+        for (let i = 0; i < 24; i++) {
+          const a = (i * 15 * Math.PI) / 180;
+          const barLen = 2.5 + ((i * 7) % 5) * 1.4;
+          backGroup.appendChild(svgEl('line', {
+            x1: (cx + Math.cos(a) * (R - barLen)).toFixed(1),
+            y1: (cy + Math.sin(a) * (R - barLen)).toFixed(1),
+            x2: (cx + Math.cos(a) * (R + 1.5)).toFixed(1),
+            y2: (cy + Math.sin(a) * (R + 1.5)).toFixed(1),
+            stroke: i % 3 === 0 ? rTok.bright : rTok.primary,
+            'stroke-width': '1.3',
+            opacity: '0.72'
+          }));
+        }
       }
     } else {
       for (let deg = 0; deg < 360; deg += 15) {
@@ -719,22 +813,65 @@
           }));
         }
       } else if (isCity) {
-        // Hollow Metro Station Interchange Ring
-        frontGroup.appendChild(svgEl('circle', {
-          cx: pt.x.toFixed(1),
-          cy: pt.y.toFixed(1),
-          r: '5.2',
-          fill: isLightMode ? '#ffffff' : '#0b1015',
-          stroke: idx === 0 ? rTok.accent : rTok.bright,
-          'stroke-width': '2.1',
-          filter: 'url(#cfxRadarGlow)'
-        }));
-        frontGroup.appendChild(svgEl('circle', {
-          cx: pt.x.toFixed(1),
-          cy: pt.y.toFixed(1),
-          r: '1.7',
-          fill: rTok.primary
-        }));
+        if (cityVariant === 'crosswalk') {
+          // Hollow reticle crosshair beacon
+          frontGroup.appendChild(svgEl('circle', {
+            cx: pt.x.toFixed(1),
+            cy: pt.y.toFixed(1),
+            r: '5.5',
+            fill: 'none',
+            stroke: rTok.bright,
+            'stroke-width': '1.6',
+            filter: 'url(#cfxRadarGlow)'
+          }));
+          frontGroup.appendChild(svgEl('line', {
+            x1: (pt.x - 7).toFixed(1), y1: pt.y.toFixed(1),
+            x2: (pt.x + 7).toFixed(1), y2: pt.y.toFixed(1),
+            stroke: rTok.primary, 'stroke-width': '0.9'
+          }));
+          frontGroup.appendChild(svgEl('line', {
+            x1: pt.x.toFixed(1), y1: (pt.y - 7).toFixed(1),
+            x2: pt.x.toFixed(1), y2: (pt.y + 7).toFixed(1),
+            stroke: rTok.primary, 'stroke-width': '0.9'
+          }));
+        } else if (cityVariant === 'kumiko') {
+          // Glowing oval paper-lantern beacon
+          frontGroup.appendChild(svgEl('ellipse', {
+            cx: pt.x.toFixed(1),
+            cy: pt.y.toFixed(1),
+            rx: '4.2',
+            ry: '5.4',
+            fill: idx === 0 ? rTok.accent : rTok.primary,
+            stroke: '#fef08a',
+            'stroke-width': '0.9',
+            filter: 'url(#cfxRadarGlow)'
+          }));
+          frontGroup.appendChild(svgEl('ellipse', {
+            cx: pt.x.toFixed(1),
+            cy: pt.y.toFixed(1),
+            rx: '1.8',
+            ry: '3',
+            fill: '#fef9c3',
+            opacity: '0.88'
+          }));
+        } else {
+          // Sodium Tower diamond window beacon
+          const ds = 5.4;
+          frontGroup.appendChild(svgEl('polygon', {
+            points: `${pt.x},${pt.y - ds} ${pt.x + ds},${pt.y} ${pt.x},${pt.y + ds} ${pt.x - ds},${pt.y}`,
+            fill: isLightMode ? '#ffffff' : '#0b1015',
+            stroke: idx === 0 ? rTok.accent : rTok.bright,
+            'stroke-width': '2',
+            filter: 'url(#cfxRadarGlow)'
+          }));
+          frontGroup.appendChild(svgEl('rect', {
+            x: (pt.x - 1.6).toFixed(1),
+            y: (pt.y - 1.6).toFixed(1),
+            width: '3.2',
+            height: '3.2',
+            fill: rTok.primary
+          }));
+        }
       } else {
         const s = pt.dist > R * 0.45 ? 5.6 : 4.2;
         const inner = s * 0.34;
@@ -845,14 +982,43 @@
         }));
       }
     } else if (isCity) {
-      // Angular diamond transit hub
-      const dm = 6;
-      centerHub.appendChild(svgEl('polygon', {
-        points: `${cx},${cy - dm} ${cx + dm},${cy} ${cx},${cy + dm} ${cx - dm},${cy}`,
-        fill: rTok.primary,
-        stroke: isLightMode ? '#ffffff' : '#0b1015',
-        'stroke-width': '1.2'
-      }));
+      if (cityVariant === 'crosswalk') {
+        centerHub.appendChild(svgEl('rect', {
+          x: (cx - 4.5).toFixed(1),
+          y: (cy - 4.5).toFixed(1),
+          width: '9',
+          height: '9',
+          rx: '1.5',
+          fill: 'none',
+          stroke: rTok.bright,
+          'stroke-width': '1.3'
+        }));
+        centerHub.appendChild(svgEl('circle', {
+          cx: cx.toFixed(1), cy: cy.toFixed(1), r: '2', fill: rTok.accent
+        }));
+      } else if (cityVariant === 'kumiko') {
+        centerHub.appendChild(svgEl('circle', {
+          cx: cx.toFixed(1), cy: cy.toFixed(1), r: '4.6',
+          fill: rTok.accent, stroke: '#fef08a', 'stroke-width': '1',
+          class: 'cfx-radar-beacon-blink'
+        }));
+        centerHub.appendChild(svgEl('circle', {
+          cx: cx.toFixed(1), cy: cy.toFixed(1), r: '1.8', fill: '#fef9c3'
+        }));
+      } else {
+        // Blinking aviation red tower warning hub
+        const dm = 6.2;
+        centerHub.appendChild(svgEl('polygon', {
+          points: `${cx},${cy - dm} ${cx + dm},${cy} ${cx},${cy + dm} ${cx - dm},${cy}`,
+          fill: rTok.primary,
+          stroke: isLightMode ? '#ffffff' : '#0b1015',
+          'stroke-width': '1.1'
+        }));
+        centerHub.appendChild(svgEl('circle', {
+          cx: cx.toFixed(1), cy: cy.toFixed(1), r: '2.4',
+          fill: '#ef4444', class: 'cfx-radar-beacon-blink'
+        }));
+      }
     } else {
       const cr = 5.5;
       for (let i = 0; i < 3; i++) {
