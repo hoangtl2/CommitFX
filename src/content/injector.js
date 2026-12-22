@@ -766,28 +766,44 @@
       blackout.setAttribute('aria-hidden', 'true');
       stage.append(viaduct, blackout);
 
-      if (settings.showAurora && Array.isArray(palette.bokehColors)) {
-        const bokeh = document.createElement('div');
-        bokeh.className = 'cfx-city-bokeh cfx-city-arch cfx-injected';
-        bokeh.setAttribute('aria-hidden', 'true');
-        const spots = [
-          { left: '8%', top: '16%', size: 84, color: palette.bokehColors[0] },
-          { left: '32%', top: '52%', size: 96, color: palette.bokehColors[2] || palette.bokehColors[0] },
-          { left: '62%', top: '20%', size: 78, color: palette.bokehColors[1] || palette.bokehColors[0] },
-          { left: '80%', top: '48%', size: 102, color: palette.bokehColors[0] }
-        ];
-        spots.forEach((sp, i) => {
-          const orb = document.createElement('div');
-          orb.className = 'cfx-bokeh-orb';
-          orb.style.left = sp.left;
-          orb.style.top = sp.top;
-          orb.style.width = `${sp.size}px`;
-          orb.style.height = `${sp.size}px`;
-          orb.style.background = sp.color;
-          orb.style.animationDelay = `${-i * 1.8}s`;
-          bokeh.appendChild(orb);
-        });
-        stage.prepend(bokeh);
+      if (settings.showAurora) {
+        if (typeof svgs.buildSkylineBackdrop === 'function') {
+          const skyline = document.createElement('div');
+          skyline.className = 'cfx-city-skyline cfx-city-arch cfx-injected';
+          skyline.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(
+            skyline,
+            svgs.buildSkylineBackdrop(
+              palette.radar?.bright || '#fde047',
+              palette.radar?.accent || '#ef4444',
+              isLightMode
+            )
+          );
+          stage.prepend(skyline);
+        }
+        if (Array.isArray(palette.bokehColors)) {
+          const bokeh = document.createElement('div');
+          bokeh.className = 'cfx-city-bokeh cfx-city-arch cfx-injected';
+          bokeh.setAttribute('aria-hidden', 'true');
+          const spots = [
+            { left: '8%', top: '16%', size: 84, color: palette.bokehColors[0] },
+            { left: '32%', top: '52%', size: 96, color: palette.bokehColors[2] || palette.bokehColors[0] },
+            { left: '62%', top: '20%', size: 78, color: palette.bokehColors[1] || palette.bokehColors[0] },
+            { left: '80%', top: '48%', size: 102, color: palette.bokehColors[0] }
+          ];
+          spots.forEach((sp, i) => {
+            const orb = document.createElement('div');
+            orb.className = 'cfx-bokeh-orb';
+            orb.style.left = sp.left;
+            orb.style.top = sp.top;
+            orb.style.width = `${sp.size}px`;
+            orb.style.height = `${sp.size}px`;
+            orb.style.background = sp.color;
+            orb.style.animationDelay = `${-i * 1.8}s`;
+            bokeh.appendChild(orb);
+          });
+          stage.prepend(bokeh);
+        }
       }
     } else {
       if (dongSon) dongSon.remove();
@@ -929,6 +945,28 @@
     } else if (isCity) {
       if (roofline) roofline.remove();
       if (settings.showLights) {
+        if (typeof svgs.buildSteelBracket === 'function') {
+          const brkSvg = svgs.buildSteelBracket(palette.radar?.axis || 'rgba(245, 176, 65, 0.56)');
+          ['tl', 'tr', 'bl', 'br'].forEach((pos) => {
+            const c = document.createElement('div');
+            c.className = `cfx-city-corner cfx-city-corner-${pos} cfx-city-arch cfx-injected`;
+            c.setAttribute('aria-hidden', 'true');
+            svgs.setSvgContent(c, brkSvg);
+            stage.prepend(c);
+          });
+        }
+        if (typeof svgs.buildTopCatenary === 'function') {
+          const catL = document.createElement('div');
+          catL.className = 'cfx-city-catenary-left cfx-city-arch cfx-injected';
+          catL.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(catL, svgs.buildTopCatenary(palette.radar?.primary || '#fbbf24', '04', 'left'));
+          const catR = document.createElement('div');
+          catR.className = 'cfx-city-catenary-right cfx-city-arch cfx-injected';
+          catR.setAttribute('aria-hidden', 'true');
+          const signTxt = preset.id === 'crossing' ? 'X-02' : preset.id === 'izakaya' ? 'BAR' : 'LN-A';
+          svgs.setSvgContent(catR, svgs.buildTopCatenary(palette.radar?.primary || '#fbbf24', signTxt, 'right'));
+          stage.prepend(catL, catR);
+        }
         const asphalt = document.createElement('div');
         asphalt.className = 'cfx-city-asphalt cfx-city-arch cfx-injected';
         asphalt.setAttribute('aria-hidden', 'true');
