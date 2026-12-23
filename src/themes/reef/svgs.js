@@ -57,6 +57,44 @@
     'Pearl cycle active: keep stacking active days to unlock Tier 5.'
   ];
 
+  // Crafted Lv1-Lv2 luminous micro-artwork (keeps heatmap hierarchy crisp & stops flat muddy squares)
+  const DROPLET_GLINT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <circle cx="6" cy="6.2" r="3.4" fill="#2dd4bf" opacity="0.28"/>
+    <circle cx="6" cy="6.2" r="1.9" fill="#5eead4" opacity="0.72"/>
+    <circle cx="5.2" cy="5.4" r="0.8" fill="#ecfeff"/>
+  </svg>`;
+
+  const BUBBLE_PAIR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <circle cx="4.5" cy="7" r="2.6" fill="rgba(153,246,228,0.22)" stroke="#99f6e4" stroke-width="0.7"/>
+    <circle cx="3.8" cy="6.2" r="0.7" fill="#ffffff"/>
+    <circle cx="7.9" cy="4.4" r="1.8" fill="rgba(204,251,241,0.25)" stroke="#ccfbf1" stroke-width="0.65"/>
+    <circle cx="7.4" cy="3.9" r="0.5" fill="#ffffff"/>
+  </svg>`;
+
+  const CORAL_SPECK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <circle cx="6" cy="6" r="3.5" fill="#67e8f9" opacity="0.24"/>
+    <circle cx="6" cy="6" r="1.55" fill="#fda4af" opacity="0.85"/>
+    <circle cx="5.5" cy="5.5" r="0.65" fill="#fff1f2"/>
+  </svg>`;
+
+  const CORAL_BUDS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <path d="M6,9.5 L6,5.2 M6,7 L3.6,4.8 M6,7 L8.4,4.8" stroke="#fecdd3" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="3.6" cy="4.6" r="1.1" fill="#fde68a"/>
+    <circle cx="6" cy="4.4" r="1.15" fill="#fff1f2"/>
+    <circle cx="8.4" cy="4.6" r="1.1" fill="#fda4af"/>
+  </svg>`;
+
+  const SPORE_DOT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <circle cx="6" cy="6" r="3.3" fill="#6ee7b7" opacity="0.28"/>
+    <circle cx="6" cy="6" r="1.55" fill="#bef264" opacity="0.85"/>
+    <circle cx="5.5" cy="5.4" r="0.6" fill="#fef9c3"/>
+  </svg>`;
+
+  const KELP_VEIN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <ellipse cx="6" cy="6" rx="2.4" ry="3.6" transform="rotate(-24 6 6)" fill="#34d399" opacity="0.38" stroke="#bef264" stroke-width="0.65"/>
+    <line x1="4.7" y1="8.7" x2="7.3" y2="3.3" stroke="#fef08a" stroke-width="0.85" stroke-linecap="round"/>
+  </svg>`;
+
   // Crafted 12x12 luminous underwater commit cells (CSS background-image safe)
   const MOON_JELLYFISH = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
     <circle cx="6" cy="4.9" r="4.8" fill="#2dd4bf" opacity="0.26"/>
@@ -308,6 +346,57 @@
     </svg>`;
   }
 
+  // Faint ocean-current bathymetric contour backdrop (unique Deep Reef focal layer)
+  function buildCurrentContourBackdrop(strokeCol = '#5eead4') {
+    return `<svg class="cfx-reef-contour-svg" viewBox="0 0 860 280" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M-20,140 C120,55 240,225 430,140 C620,55 740,220 880,120" stroke="${strokeCol}" stroke-width="1.2" opacity="0.65"/>
+      <path d="M-20,175 C135,92 260,245 430,165 C600,85 725,245 880,155" stroke="${strokeCol}" stroke-width="0.9" stroke-dasharray="6 8" opacity="0.55"/>
+      <path d="M-20,102 C145,25 270,195 430,112 C590,32 715,180 880,82" stroke="${strokeCol}" stroke-width="0.9" opacity="0.45"/>
+      <ellipse cx="430" cy="140" rx="188" ry="86" stroke="${strokeCol}" stroke-width="0.85" stroke-dasharray="3 7" opacity="0.5"/>
+      <ellipse cx="430" cy="140" rx="275" ry="118" stroke="${strokeCol}" stroke-width="0.7" opacity="0.34"/>
+      <circle cx="242" cy="96" r="3" fill="${strokeCol}" opacity="0.45"/>
+      <circle cx="628" cy="184" r="3" fill="${strokeCol}" opacity="0.45"/>
+    </svg>`;
+  }
+
+  // Asymmetric top-corner hanging kelp curtains & bobbing mini jellyfish silhouette
+  function buildTopKelpBranch(side = 'left', accentA = '#5eead4', accentB = '#fde68a') {
+    const flip = side === 'right' ? 'transform="scale(-1,1) translate(-190,0)"' : '';
+    return `<svg width="190" height="58" viewBox="0 0 190 58" fill="none" aria-hidden="true">
+      <g ${flip}>
+        <g class="cfx-reef-sway-a">
+          <path d="M18,-2 C22,16 14,32 22,49" stroke="${accentA}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+          <ellipse cx="14" cy="16" rx="4.5" ry="1.9" transform="rotate(-32 14 16)" fill="${accentA}" opacity="0.62"/>
+          <ellipse cx="24" cy="27" rx="4.8" ry="2" transform="rotate(28 24 27)" fill="${accentA}" opacity="0.54"/>
+          <ellipse cx="16" cy="40" rx="3.8" ry="1.6" transform="rotate(-26 16 40)" fill="${accentA}" opacity="0.46"/>
+        </g>
+        <g class="cfx-reef-sway-b">
+          <path d="M48,-2 C44,12 52,22 46,35" stroke="${accentA}" stroke-width="1.5" stroke-linecap="round" opacity="0.52"/>
+          <ellipse cx="52" cy="14" rx="3.6" ry="1.5" transform="rotate(26 52 14)" fill="${accentA}" opacity="0.48"/>
+          <circle cx="46" cy="36" r="1.8" fill="${accentB}" opacity="0.72"/>
+        </g>
+        <!-- Translucent bobbing mini jellyfish -->
+        <g class="cfx-reef-fish-a" opacity="0.78">
+          <path d="M88,18 C88,10 104,10 104,18 C104,20 100,21 96,21 C92,21 88,20 88,18 Z" fill="${accentA}" opacity="0.35" stroke="${accentA}" stroke-width="0.8"/>
+          <path d="M92,21 Q91,27 93,31 M96,21 Q97,28 95,33 M100,21 Q101,27 99,31" stroke="${accentA}" stroke-width="0.7" stroke-linecap="round" opacity="0.62"/>
+          <circle cx="96" cy="15.5" r="2" fill="${accentB}" opacity="0.7"/>
+        </g>
+        <circle cx="132" cy="10" r="1.6" fill="${accentA}" opacity="0.45"/>
+        <circle cx="152" cy="18" r="1.1" fill="${accentB}" opacity="0.55"/>
+        <circle cx="174" cy="9" r="1.3" fill="${accentA}" opacity="0.38"/>
+      </g>
+    </svg>`;
+  }
+
+  // Bathysphere porthole rivet corner bracket (for stage & radar card)
+  function buildPortholeCorner(strokeCol = 'rgba(153, 246, 228, 0.55)') {
+    return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M2,22 L2,10 A8,8 0 0,1 10,2 L22,2" stroke="${strokeCol}" stroke-width="1.35" stroke-linecap="round"/>
+      <circle cx="6.2" cy="6.2" r="1.8" fill="${strokeCol}" opacity="0.85"/>
+      <circle cx="5.7" cy="5.7" r="0.6" fill="#ffffff" opacity="0.7"/>
+    </svg>`;
+  }
+
   root.ReefSVGs = {
     toDataUri,
     parseSvgNode,
@@ -315,6 +404,12 @@
     isReefSpecialDate,
     getTreeTier,
     DIVE_FACTS,
+    DROPLET_GLINT,
+    BUBBLE_PAIR,
+    CORAL_SPECK,
+    CORAL_BUDS,
+    SPORE_DOT,
+    KELP_VEIN,
     MOON_JELLYFISH,
     POLYP_ANEMONE,
     CORAL_FAN,
@@ -327,6 +422,9 @@
     buildReefSanctuary,
     buildSeabed,
     buildSnowbank: buildSeabed,
-    buildRoofline
+    buildRoofline,
+    buildCurrentContourBackdrop,
+    buildTopKelpBranch,
+    buildPortholeCorner
   };
 })();

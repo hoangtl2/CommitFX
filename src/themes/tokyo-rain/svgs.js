@@ -57,6 +57,44 @@
     'Konbini lamp still on: shipping small PRs beats waiting for dawn.'
   ];
 
+  // Crafted Lv1-Lv2 lit-window micro-artwork (every single commit feels like switching a room light on!)
+  const DIM_BLIND = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <rect x="2" y="2.2" width="8" height="7.6" rx="0.8" fill="#452708" opacity="0.55"/>
+    <rect x="2.6" y="3" width="6.8" height="2" rx="0.3" fill="#fde68a" opacity="0.85"/>
+    <rect x="2.6" y="6" width="6.8" height="1.1" rx="0.25" fill="#fbbf24" opacity="0.65"/>
+  </svg>`;
+
+  const DUAL_FLAT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <rect x="1.8" y="2.2" width="3.7" height="7.6" rx="0.5" fill="#fde047" opacity="0.92"/>
+    <rect x="6.5" y="2.2" width="3.7" height="5.4" rx="0.5" fill="#fef9c3" opacity="0.82"/>
+    <rect x="6.5" y="8.4" width="3.7" height="1.4" rx="0.3" fill="#f59e0b" opacity="0.72"/>
+  </svg>`;
+
+  const RAIN_PANE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <rect x="2" y="2.2" width="8" height="7.6" rx="0.8" fill="#083344" opacity="0.52"/>
+    <line x1="3.4" y1="3" x2="2.8" y2="8.8" stroke="#a5f3fc" stroke-width="0.75" opacity="0.8"/>
+    <rect x="4.6" y="3.5" width="4.4" height="1.8" rx="0.35" fill="#67e8f9" opacity="0.85"/>
+  </svg>`;
+
+  const DUAL_STRIP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <rect x="1.8" y="2.8" width="8.4" height="2.4" rx="0.45" fill="#cffafe" opacity="0.92"/>
+    <rect x="1.8" y="6.8" width="5.4" height="2.2" rx="0.45" fill="#67e8f9" opacity="0.86"/>
+    <rect x="8.0" y="6.8" width="2.2" height="2.2" rx="0.45" fill="#fde047" opacity="0.9"/>
+  </svg>`;
+
+  const ALLEY_SLIT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <rect x="2" y="2" width="8" height="8" rx="0.8" fill="#431407" opacity="0.5"/>
+    <rect x="4.4" y="2.6" width="3.2" height="6.8" rx="0.4" fill="#fdba74" opacity="0.9"/>
+    <circle cx="6" cy="8.4" r="0.85" fill="#fef08a"/>
+  </svg>`;
+
+  const TWIN_LANTERN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
+    <ellipse cx="4.1" cy="6" rx="1.9" ry="2.7" fill="#fb923c" stroke="#fef08a" stroke-width="0.5"/>
+    <ellipse cx="8.1" cy="6" rx="1.9" ry="2.7" fill="#f43f5e" stroke="#fed7aa" stroke-width="0.5"/>
+    <circle cx="4.1" cy="5.7" r="0.8" fill="#fef9c3"/>
+    <circle cx="8.1" cy="5.7" r="0.8" fill="#fecdd3"/>
+  </svg>`;
+
   // Crafted 12x12 lit urban commit cells (CSS background-image safe)
   const PENTHOUSE_WINDOW = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12">
     <rect x="0.7" y="0.7" width="10.6" height="10.6" rx="1.2" fill="#21170b" stroke="#fbbf24" stroke-width="0.7"/>
@@ -301,6 +339,56 @@
     </svg>`;
   }
 
+  // Distant multi-depth Tokyo skyline silhouette behind commit graph (unique Midnight City focal layer)
+  function buildSkylineBackdrop(winCol = '#fde047', accentCol = '#ef4444', isLightMode = false) {
+    const far = isLightMode ? 'rgba(100, 116, 139, 0.14)' : 'rgba(15, 23, 34, 0.56)';
+    const mid = isLightMode ? 'rgba(71, 85, 105, 0.18)' : 'rgba(10, 16, 24, 0.72)';
+    const winOp = isLightMode ? '0.28' : '0.46';
+    return `<svg class="cfx-city-skyline-svg" viewBox="0 0 900 220" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true">
+      <path d="M0,220 L0,130 L42,130 L42,92 L88,92 L88,148 L128,148 L128,62 L182,62 L182,118 L230,118 L230,78 L272,78 L272,135 L330,135 L330,44 L344,44 L344,24 L350,24 L350,44 L378,44 L378,108 L440,108 L440,68 L496,68 L496,128 L552,128 L552,52 L608,52 L608,112 L660,112 L660,76 L714,76 L714,132 L768,132 L768,58 L822,58 L822,122 L862,122 L862,88 L900,88 L900,220 Z" fill="${far}"/>
+      <path d="M0,220 L0,152 L62,152 L62,120 L110,120 L110,162 L168,162 L168,104 L214,104 L214,158 L296,158 L296,112 L348,112 L348,166 L422,166 L422,118 L478,118 L478,164 L574,164 L574,98 L628,98 L628,150 L702,150 L702,114 L756,114 L756,158 L836,158 L836,124 L900,124 L900,220 Z" fill="${mid}"/>
+      <g fill="${winCol}" opacity="${winOp}">
+        <rect x="142" y="76" width="6" height="4" class="cfx-city-blink"/>
+        <rect x="158" y="88" width="6" height="4"/>
+        <rect x="142" y="102" width="12" height="4"/>
+        <rect x="352" y="64" width="6" height="18"/>
+        <rect x="454" y="82" width="8" height="4"/>
+        <rect x="566" y="68" width="6" height="4" class="cfx-city-blink" style="animation-delay:-1s"/>
+        <rect x="582" y="80" width="10" height="4"/>
+        <rect x="782" y="74" width="6" height="14"/>
+        <rect x="798" y="86" width="8" height="4"/>
+        <rect x="676" y="92" width="6" height="4"/>
+        <rect x="180" y="118" width="6" height="4"/>
+        <rect x="590" y="114" width="12" height="4"/>
+      </g>
+      <circle cx="347" cy="22" r="2.6" fill="${accentCol}" class="cfx-city-blink"/>
+      <circle cx="580" cy="49" r="2" fill="${accentCol}" opacity="0.85" class="cfx-city-blink" style="animation-delay:-0.8s"/>
+    </svg>`;
+  }
+
+  // Overhead catenary power wires + glowing alley marker sign (top frame parity with Tet branches)
+  function buildTopCatenary(accent = '#fbbf24', label = '04', side = 'left') {
+    const flip = side === 'right' ? 'transform="scale(-1,1) translate(-196,0)"' : '';
+    const textX = side === 'right' ? '156' : '22';
+    return `<svg width="196" height="46" viewBox="0 0 196 46" fill="none" aria-hidden="true">
+      <g ${flip}>
+        <path d="M0,10 Q92,28 196,12" stroke="rgba(148,163,184,0.34)" stroke-width="1"/>
+        <path d="M0,16 Q88,36 196,20" stroke="rgba(148,163,184,0.24)" stroke-width="0.8"/>
+        <line x1="28" y1="14" x2="28" y2="21" stroke="${accent}" stroke-width="0.9" opacity="0.72"/>
+      </g>
+      <rect x="${Number(textX) - 10}" y="19" width="32" height="16" rx="2.5" fill="rgba(11,16,22,0.86)" stroke="${accent}" stroke-width="1"/>
+      <text x="${Number(textX) + 6}" y="27.5" fill="${accent}" font-size="8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="700" text-anchor="middle" dominant-baseline="central">${label}</text>
+    </svg>`;
+  }
+
+  // Steel architectural L-bracket corner (for stage & radar card)
+  function buildSteelBracket(strokeCol = 'rgba(245, 176, 65, 0.58)') {
+    return `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+      <path d="M2,18 L2,2 L18,2" stroke="${strokeCol}" stroke-width="1.5" stroke-linecap="square"/>
+      <rect x="4" y="4" width="2.5" height="2.5" fill="${strokeCol}"/>
+    </svg>`;
+  }
+
   root.CitySVGs = {
     toDataUri,
     parseSvgNode,
@@ -308,6 +396,12 @@
     isCitySpecialDate,
     getTreeTier,
     NIGHT_NOTES,
+    DIM_BLIND,
+    DUAL_FLAT,
+    RAIN_PANE,
+    DUAL_STRIP,
+    ALLEY_SLIT,
+    TWIN_LANTERN,
     PENTHOUSE_WINDOW,
     APT_WINDOW,
     CYAN_SIGN,
@@ -319,6 +413,9 @@
     buildVendingProp,
     buildCityBlock,
     buildRoofline,
-    buildSnowbank: buildWetCurb
+    buildSnowbank: buildWetCurb,
+    buildSkylineBackdrop,
+    buildTopCatenary,
+    buildSteelBracket
   };
 })();

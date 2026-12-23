@@ -15,15 +15,15 @@
   };
 
   const REEF_DENSITY_MAP = {
-    off: { bubbles: 0, plankton: 0 },
-    light: { bubbles: 20, plankton: 14 },
-    heavy: { bubbles: 48, plankton: 34 }
+    off: { bubbles: 0, plankton: 0, jellies: 0, fish: 0 },
+    light: { bubbles: 22, plankton: 16, jellies: 3, fish: 4 },
+    heavy: { bubbles: 52, plankton: 38, jellies: 7, fish: 9 }
   };
 
   const CITY_DENSITY_MAP = {
-    off: { drops: 0 },
-    light: { drops: 34 },
-    heavy: { drops: 84 }
+    off: { drops: 0, streaks: 0 },
+    light: { drops: 42, streaks: 1 },
+    heavy: { drops: 108, streaks: 3 }
   };
 
   class SnowEngine {
@@ -55,9 +55,13 @@
       this.motes = [];
       this.bubbles = [];
       this.plankton = [];
+      this.miniJellies = [];
+      this.bgFish = [];
       this.bubbleBursts = [];
       this.rainDrops = [];
       this.ripples = [];
+      this.splashes = [];
+      this.carStreaks = [];
       this.confetti = [];
       this.bursts = [];
       this.rockets = [];
@@ -132,15 +136,31 @@
       const spec = CITY_DENSITY_MAP[this.density] || CITY_DENSITY_MAP.heavy;
       const w = this.width || 600;
       const h = this.height || 180;
-      this.rainDrops = Array.from({ length: spec.drops }, (_, idx) => ({
-        x: Math.random() * (w + 140),
-        y: Math.random() * h,
-        len: 10 + Math.random() * 14,
-        vy: 4.5 + Math.random() * 4.8,
-        vx: -1.45 - Math.random() * 0.45,
-        alpha: 0.16 + Math.random() * 0.28,
-        color: this.petalColors[idx % this.petalColors.length] || 'rgba(203, 213, 225, 0.5)'
-      }));
+      this.rainDrops = Array.from({ length: spec.drops }, (_, idx) => {
+        const layer = idx % 3; // 0: far mist, 1: mid sheet, 2: foreground crisp drops
+        const scale = layer === 0 ? 0.65 : layer === 1 ? 1.0 : 1.35;
+        return {
+          layer,
+          x: Math.random() * (w + 140),
+          y: Math.random() * h,
+          len: (8 + Math.random() * 11) * scale,
+          vy: (3.6 + Math.random() * 2.8) * scale,
+          vx: (-1.15 - Math.random() * 0.35) * scale,
+          alpha: (layer === 0 ? 0.14 : layer === 1 ? 0.26 : 0.42) + Math.random() * 0.12,
+          color: this.petalColors[idx % this.petalColors.length] || 'rgba(203, 213, 225, 0.55)'
+        };
+      });
+      this.carStreaks = Array.from({ length: spec.streaks }, (_, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        return {
+          x: Math.random() * w,
+          dir,
+          speed: dir * (2.6 + Math.random() * 2.4),
+          len: 54 + Math.random() * 48,
+          isRed: dir < 0,
+          yOff: 10 + (idx % 3) * 8
+        };
+      });
     }
 
     _initReefParticles() {
@@ -167,6 +187,28 @@
         alpha: 0.34 + Math.random() * 0.48,
         color: this.petalColors[idx % this.petalColors.length] || '#5eead4'
       }));
+      this.miniJellies = Array.from({ length: spec.jellies }, (_, idx) => ({
+        x: 24 + Math.random() * Math.max(80, w - 48),
+        y: Math.random() * h,
+        r: 4.5 + Math.random() * 3.4,
+        vy: -(0.18 + Math.random() * 0.24),
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.28 + Math.random() * 0.26,
+        color: this.petalColors[idx % this.petalColors.length] || '#5eead4'
+      }));
+      this.bgFish = Array.from({ length: spec.fish }, (_, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        return {
+          x: Math.random() * w,
+          y: 26 + Math.random() * Math.max(40, h - 72),
+          dir,
+          vx: dir * (0.38 + Math.random() * 0.55),
+          len: 4.8 + Math.random() * 3.8,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.26 + Math.random() * 0.28,
+          color: this.petalColors[idx % this.petalColors.length] || '#99f6e4'
+        };
+      });
     }
 
     _initStars() {
@@ -1435,16 +1477,114 @@
         ctx.fill();
         ctx.restore();
       }
+
+      // Layer 3: Translucent upward-drifting mini jellyfish
+      for (const j of this.miniJellies) {
+        j.phase += 0.045;
+        const pulse = Math.sin(j.phase);
+        j.y += j.vy - Math.max(0, pulse) * 0.16;
+        j.x += Math.sin(j.phase * 0.5) * 0.22 + this.windX * 0.12;
+        if (j.y < -18) {
+          j.y = h + 16;
+          j.x = 24 + Math.random() * Math.max(60, w - 48);
+        }
+        const bellW = j.r * (1 + pulse * 0.14);
+        const bellH = j.r * (0.76 - pulse * 0.08);
+        ctx.save();
+        ctx.translate(j.x, j.y);
+        ctx.globalAlpha = this.isLightMode ? j.alpha * 0.55 : j.alpha;
+        ctx.fillStyle = this.isLightMode ? '#0d9488' : j.color;
+        ctx.strokeStyle = this.isLightMode ? '#0f766e' : '#ecfeff';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.arc(0, 0, bellW, Math.PI, 0, false);
+        ctx.quadraticCurveTo(0, bellH * 0.32, -bellW, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        for (let t = -1; t <= 1; t++) {
+          const tx = t * bellW * 0.48;
+          ctx.moveTo(tx, bellH * 0.12);
+          ctx.quadraticCurveTo(tx + pulse * 2.2, bellH * 0.9, tx - pulse * 1.4, bellH * 1.65);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Layer 4: Horizontal darting neon background fish
+      for (const f of this.bgFish) {
+        f.phase += 0.12;
+        f.x += f.vx;
+        f.y += Math.sin(f.phase * 0.4) * 0.22;
+        if (f.dir > 0 && f.x > w + 18) {
+          f.x = -18;
+          f.y = 26 + Math.random() * Math.max(40, h - 72);
+        } else if (f.dir < 0 && f.x < -18) {
+          f.x = w + 18;
+          f.y = 26 + Math.random() * Math.max(40, h - 72);
+        }
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.scale(f.dir, 1);
+        ctx.globalAlpha = this.isLightMode ? f.alpha * 0.6 : f.alpha;
+        ctx.fillStyle = this.isLightMode ? '#0f766e' : f.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, f.len, f.len * 0.44, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        const tailWag = Math.sin(f.phase) * 1.4;
+        ctx.moveTo(-f.len * 0.85, 0);
+        ctx.lineTo(-f.len * 1.45, -f.len * 0.48 + tailWag);
+        ctx.lineTo(-f.len * 1.45, f.len * 0.48 + tailWag);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
       ctx.globalAlpha = 1;
     }
 
     _tickCityAmbient(ctx, w, h) {
-      const dropLightColor = 'rgba(51, 65, 85, 0.42)';
+      const dropLightColor = 'rgba(51, 65, 85, 0.45)';
+      // Passing distant car headlight & taillight reflections streaking across the bottom wet asphalt
+      for (const cs of this.carStreaks) {
+        cs.x += cs.speed;
+        if (cs.dir > 0 && cs.x - cs.len > w + 30) cs.x = -40;
+        if (cs.dir < 0 && cs.x + cs.len < -30) cs.x = w + 40;
+        const sy = h - cs.yOff;
+        const grad = ctx.createLinearGradient(cs.x - cs.dir * cs.len, sy, cs.x, sy);
+        if (cs.isRed) {
+          grad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+          grad.addColorStop(1, this.isLightMode ? 'rgba(220, 38, 38, 0.34)' : 'rgba(239, 68, 68, 0.46)');
+        } else {
+          grad.addColorStop(0, 'rgba(253, 224, 71, 0)');
+          grad.addColorStop(1, this.isLightMode ? 'rgba(217, 119, 6, 0.28)' : 'rgba(254, 240, 138, 0.42)');
+        }
+        ctx.save();
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cs.x - cs.dir * cs.len, sy);
+        ctx.lineTo(cs.x, sy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       for (const r of this.rainDrops) {
-        r.x += r.vx + this.windX * 0.65;
+        r.x += r.vx + this.windX * (0.45 + r.layer * 0.22);
         r.y += r.vy;
         if (r.y > h + 8) {
-          if (Math.random() < 0.08 && this.ripples.length < 22) {
+          if (r.layer === 2 && Math.random() < 0.26 && this.splashes.length < 28) {
+            this.splashes.push({
+              x: r.x,
+              y: h - 18 - Math.random() * 14,
+              vx: (Math.random() - 0.5) * 1.6,
+              vy: -(0.9 + Math.random() * 1.1),
+              life: 0.75,
+              color: this.isLightMode ? '#475569' : (this.burstColors[0] || '#fde047')
+            });
+          } else if (r.layer >= 1 && Math.random() < 0.08 && this.ripples.length < 24) {
             this.ripples.push({
               x: r.x,
               y: h - 10 - Math.random() * 14,
@@ -1461,12 +1601,32 @@
 
         ctx.save();
         ctx.strokeStyle = this.isLightMode ? dropLightColor : r.color;
-        ctx.globalAlpha = this.isLightMode ? Math.min(0.68, r.alpha * 1.45) : r.alpha;
-        ctx.lineWidth = this.isLightMode ? 1.15 : 1;
+        ctx.globalAlpha = this.isLightMode ? Math.min(0.68, r.alpha * 1.35) : r.alpha;
+        ctx.lineWidth = r.layer === 2 ? 1.25 : r.layer === 1 ? 0.95 : 0.65;
         ctx.beginPath();
         ctx.moveTo(r.x, r.y);
-        ctx.lineTo(r.x + r.vx * 2.1, r.y + r.len);
+        ctx.lineTo(r.x + r.vx * 2.0, r.y + r.len);
         ctx.stroke();
+        ctx.restore();
+      }
+
+      // Micro splash sparks along wet asphalt curb
+      for (let i = this.splashes.length - 1; i >= 0; i--) {
+        const sp = this.splashes[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.14;
+        sp.life -= 0.06;
+        if (sp.life <= 0) {
+          this.splashes.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.fillStyle = sp.color;
+        ctx.globalAlpha = sp.life;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 1.05, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
       ctx.globalAlpha = 1;

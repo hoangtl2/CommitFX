@@ -77,6 +77,8 @@
       '--cfx-glow-2',
       '--cfx-glow-3',
       '--cfx-glow-4',
+      '--cfx-img-1',
+      '--cfx-img-2',
       '--cfx-img-3',
       '--cfx-img-4',
       '--cfx-img-xmas',
@@ -197,6 +199,8 @@
     stage.style.setProperty('--cfx-glow-2', palette.glow2);
     stage.style.setProperty('--cfx-glow-3', palette.glow3);
     stage.style.setProperty('--cfx-glow-4', palette.glow4);
+    setOrRemoveVar(stage, '--cfx-img-1', preset.lv1Bg);
+    setOrRemoveVar(stage, '--cfx-img-2', preset.lv2Bg);
     stage.style.setProperty('--cfx-img-3', preset.lv3Bg);
     stage.style.setProperty('--cfx-img-4', preset.lv4Bg);
     stage.style.setProperty('--cfx-img-xmas', preset.xmasBg);
@@ -731,6 +735,13 @@
       if (dongSon) dongSon.remove();
       if (aurora) aurora.remove();
       if (settings.showAurora) {
+        if (typeof svgs.buildCurrentContourBackdrop === 'function') {
+          const contours = document.createElement('div');
+          contours.className = 'cfx-reef-contours cfx-reef-arch cfx-injected';
+          contours.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(contours, svgs.buildCurrentContourBackdrop(palette.radar?.primary || '#5eead4'));
+          stage.prepend(contours);
+        }
         const meniscus = document.createElement('div');
         meniscus.className = 'cfx-reef-meniscus cfx-reef-arch cfx-injected';
         meniscus.setAttribute('aria-hidden', 'true');
@@ -755,28 +766,44 @@
       blackout.setAttribute('aria-hidden', 'true');
       stage.append(viaduct, blackout);
 
-      if (settings.showAurora && Array.isArray(palette.bokehColors)) {
-        const bokeh = document.createElement('div');
-        bokeh.className = 'cfx-city-bokeh cfx-city-arch cfx-injected';
-        bokeh.setAttribute('aria-hidden', 'true');
-        const spots = [
-          { left: '8%', top: '16%', size: 84, color: palette.bokehColors[0] },
-          { left: '32%', top: '52%', size: 96, color: palette.bokehColors[2] || palette.bokehColors[0] },
-          { left: '62%', top: '20%', size: 78, color: palette.bokehColors[1] || palette.bokehColors[0] },
-          { left: '80%', top: '48%', size: 102, color: palette.bokehColors[0] }
-        ];
-        spots.forEach((sp, i) => {
-          const orb = document.createElement('div');
-          orb.className = 'cfx-bokeh-orb';
-          orb.style.left = sp.left;
-          orb.style.top = sp.top;
-          orb.style.width = `${sp.size}px`;
-          orb.style.height = `${sp.size}px`;
-          orb.style.background = sp.color;
-          orb.style.animationDelay = `${-i * 1.8}s`;
-          bokeh.appendChild(orb);
-        });
-        stage.prepend(bokeh);
+      if (settings.showAurora) {
+        if (typeof svgs.buildSkylineBackdrop === 'function') {
+          const skyline = document.createElement('div');
+          skyline.className = 'cfx-city-skyline cfx-city-arch cfx-injected';
+          skyline.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(
+            skyline,
+            svgs.buildSkylineBackdrop(
+              palette.radar?.bright || '#fde047',
+              palette.radar?.accent || '#ef4444',
+              isLightMode
+            )
+          );
+          stage.prepend(skyline);
+        }
+        if (Array.isArray(palette.bokehColors)) {
+          const bokeh = document.createElement('div');
+          bokeh.className = 'cfx-city-bokeh cfx-city-arch cfx-injected';
+          bokeh.setAttribute('aria-hidden', 'true');
+          const spots = [
+            { left: '8%', top: '16%', size: 84, color: palette.bokehColors[0] },
+            { left: '32%', top: '52%', size: 96, color: palette.bokehColors[2] || palette.bokehColors[0] },
+            { left: '62%', top: '20%', size: 78, color: palette.bokehColors[1] || palette.bokehColors[0] },
+            { left: '80%', top: '48%', size: 102, color: palette.bokehColors[0] }
+          ];
+          spots.forEach((sp, i) => {
+            const orb = document.createElement('div');
+            orb.className = 'cfx-bokeh-orb';
+            orb.style.left = sp.left;
+            orb.style.top = sp.top;
+            orb.style.width = `${sp.size}px`;
+            orb.style.height = `${sp.size}px`;
+            orb.style.background = sp.color;
+            orb.style.animationDelay = `${-i * 1.8}s`;
+            bokeh.appendChild(orb);
+          });
+          stage.prepend(bokeh);
+        }
       }
     } else {
       if (dongSon) dongSon.remove();
@@ -883,6 +910,27 @@
     } else if (isReef) {
       if (roofline) roofline.remove();
       if (settings.showLights) {
+        if (typeof svgs.buildPortholeCorner === 'function') {
+          const rivetSvg = svgs.buildPortholeCorner(palette.radar?.ring || 'rgba(153, 246, 228, 0.5)');
+          ['tl', 'tr', 'bl', 'br'].forEach((pos) => {
+            const c = document.createElement('div');
+            c.className = `cfx-reef-corner cfx-reef-corner-${pos} cfx-reef-arch cfx-injected`;
+            c.setAttribute('aria-hidden', 'true');
+            svgs.setSvgContent(c, rivetSvg);
+            stage.prepend(c);
+          });
+        }
+        if (typeof svgs.buildTopKelpBranch === 'function') {
+          const kelpL = document.createElement('div');
+          kelpL.className = 'cfx-reef-kelp-left cfx-reef-arch cfx-injected';
+          kelpL.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(kelpL, svgs.buildTopKelpBranch('left', palette.radar?.primary || '#5eead4', palette.radar?.accent || '#fde68a'));
+          const kelpR = document.createElement('div');
+          kelpR.className = 'cfx-reef-kelp-right cfx-reef-arch cfx-injected';
+          kelpR.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(kelpR, svgs.buildTopKelpBranch('right', palette.radar?.primary || '#5eead4', palette.radar?.accent || '#fde68a'));
+          stage.prepend(kelpL, kelpR);
+        }
         const ruler = document.createElement('div');
         ruler.className = 'cfx-reef-ruler cfx-reef-arch cfx-injected';
         ruler.setAttribute('aria-hidden', 'true');
@@ -897,6 +945,28 @@
     } else if (isCity) {
       if (roofline) roofline.remove();
       if (settings.showLights) {
+        if (typeof svgs.buildSteelBracket === 'function') {
+          const brkSvg = svgs.buildSteelBracket(palette.radar?.axis || 'rgba(245, 176, 65, 0.56)');
+          ['tl', 'tr', 'bl', 'br'].forEach((pos) => {
+            const c = document.createElement('div');
+            c.className = `cfx-city-corner cfx-city-corner-${pos} cfx-city-arch cfx-injected`;
+            c.setAttribute('aria-hidden', 'true');
+            svgs.setSvgContent(c, brkSvg);
+            stage.prepend(c);
+          });
+        }
+        if (typeof svgs.buildTopCatenary === 'function') {
+          const catL = document.createElement('div');
+          catL.className = 'cfx-city-catenary-left cfx-city-arch cfx-injected';
+          catL.setAttribute('aria-hidden', 'true');
+          svgs.setSvgContent(catL, svgs.buildTopCatenary(palette.radar?.primary || '#fbbf24', '04', 'left'));
+          const catR = document.createElement('div');
+          catR.className = 'cfx-city-catenary-right cfx-city-arch cfx-injected';
+          catR.setAttribute('aria-hidden', 'true');
+          const signTxt = preset.id === 'crossing' ? 'X-02' : preset.id === 'izakaya' ? 'BAR' : 'LN-A';
+          svgs.setSvgContent(catR, svgs.buildTopCatenary(palette.radar?.primary || '#fbbf24', signTxt, 'right'));
+          stage.prepend(catL, catR);
+        }
         const asphalt = document.createElement('div');
         asphalt.className = 'cfx-city-asphalt cfx-city-arch cfx-injected';
         asphalt.setAttribute('aria-hidden', 'true');

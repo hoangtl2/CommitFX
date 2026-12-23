@@ -77,9 +77,9 @@ https://github.com/user-attachments/assets/d9c4f3c3-bf19-4901-af85-4cda4f803b12
 | **Sunlit Coral** | Azure reef lagoon & warm coral accents | Coral Fan |
 | **Kelp Twilight** | Emerald kelp canopy & amber highlights | Golden Nautilus |
 
-- **Bathymetric Glass Viewport:** Recessed glass bezel, left depth ruler (`-10m` to `-40m`), diagonal swaying caustic rays, upward wobbling bubbles, and cursor-swirling plankton.
-- **Interactive Ocean Rituals:** Click the **Hydrothermal Vent** for a bubble column & bioluminescent wave sweeping across your year; launch the **Bioluminescent Manta Ray + neon fish school** flyby; click the **Giant Pearl Clam** for your **Dive Log** & **5-tier Coral Reef Sanctuary** tier (*Sandbed Sprout* → *Abyssal Sanctuary*).
-- **Bathymetry Sonar Radar:** Concentric dashed depth contours, pushed-out `N/E/S/W` cardinal bearings, fading phosphor sweep, and sonar target blips.
+- **Bathymetric Glass Viewport:** Recessed glass bezel, porthole rivets, faint ocean-current contours, swaying top kelp corners with bobbing jellyfish silhouettes, left depth ruler (`-10m` to `-40m`), diagonal caustic rays, bubbles, cursor-swirling plankton, upward mini jellyfish, and background neon fish.
+- **Luminous `Lv1–Lv4` Cells & Ocean Rituals:** Jewel-bright `Lv1–Lv4` ramps with micro-SVG artwork on every active level; click the **Hydrothermal Vent** for a bubble column & bioluminescent wave; launch the **Bioluminescent Manta Ray + neon fish school**; click the **Giant Pearl Clam** for your **Dive Log** & **5-tier Coral Reef Sanctuary**.
+- **3 Unique Per-Preset Radars:** *Submarine CRT Sonar* (`Abyssal Glow`), *Atoll Reef Compass* (`Sunlit Coral` wavy contours & sea-star beacons), and *Golden Nautilus Scope* (`Kelp Twilight` Fibonacci spiral & spore ring).
 
 ### Midnight City Edition *(Year-Round · Rain-Slicked Metropolis)*
 
@@ -89,9 +89,9 @@ https://github.com/user-attachments/assets/d9c4f3c3-bf19-4901-af85-4cda4f803b12
 | **Cyan Crossing** | Rain-glass crosswalk & electric cyan signs | Neon Crosswalk Sign |
 | **Izakaya Dusk** | Back-alley charcoal, tangerine & crimson rose | Split Noren Curtain |
 
-- **Rain-Glass Frame & Live Asphalt Reflections:** Crisp 1px architectural steel frame, distant street bokeh, slanted wind-driven rain, elliptical puddle ripples, and a **bottom wet-asphalt strip mirroring your active commit columns**.
-- **Interactive Urban Rituals:** Click the **Crossing Signal Breaker** to trigger a brief blackout & sequential **Power Surge** wave across all 53 weeks; launch the **Midnight Shinkansen** bullet train; click the **Retro Vending Machine** for your **Night Shift Log** & **5-tier Downtown Block** tier (*Vacant Lot* → *Landmark Spire*).
-- **Metro Hub Schematic Radar:** Chamfered octagonal technical rings, 45° transit vectors, electric axis pulses, and hollow station interchange rings.
+- **Rain-Glass Frame & Live Skyline Reflections:** Crisp 1px architectural steel frame with L-brackets, **distant twinkling Tokyo skyline silhouette**, overhead catenary power lines with alley signs, 3-depth slanted rain sheets, curb splashes, passing headlight streaks, and a **bottom wet-asphalt strip mirroring your active commit columns**.
+- **Luminous `Lv1–Lv4` Windows & Urban Rituals:** Every commit level lights up like a glowing apartment window or neon strip (`Lv1–Lv4` micro-SVG artwork); click the **Crossing Signal Breaker** for blackout & sequential **Power Surge** wave; launch the **Midnight Shinkansen**; click the **Retro Vending Machine** for your **Night Shift Log** & **5-tier Downtown Block**.
+- **3 Unique Per-Preset Radars:** *Shibuya Tower Oscilloscope* (`Sodium Rain` rim equalizer & blinking red tower hub), *Crosswalk HUD Viewport* (`Cyan Crossing` rounded-square grid & zebra hatching), and *Kumiko Lantern Lattice* (`Izakaya Dusk` hexagonal wooden lattice & paper-lantern beacons).
 
 ### Built-In Extras
 

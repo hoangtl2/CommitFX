@@ -258,8 +258,8 @@
     }
 
     const bg = palette.levels[level] || palette.levels[0];
-    if (level === 1) { ctx.shadowColor = palette.glow1; ctx.shadowBlur = 5; }
-    if (level === 2) { ctx.shadowColor = palette.glow2; ctx.shadowBlur = 7; }
+    if (level === 1) { ctx.shadowColor = palette.glow1; ctx.shadowBlur = (themeId === 'reef' || themeId === 'tokyo-rain') ? 7.5 : 5; }
+    if (level === 2) { ctx.shadowColor = palette.glow2; ctx.shadowBlur = (themeId === 'reef' || themeId === 'tokyo-rain') ? 9.5 : 7; }
     if (level === 3) { ctx.shadowColor = palette.glow3; ctx.shadowBlur = 9; }
     if (level === 4) { ctx.shadowColor = palette.glow4; ctx.shadowBlur = 11; }
 
@@ -275,6 +275,18 @@
       } else if (level === 0) {
         ctx.fillStyle = 'rgba(224, 242, 254, 0.18)';
         ctx.fillRect(x + 1.5, y + 0.5, size - 3, 1);
+      }
+      if (themeId === 'reef' && (level === 1 || level === 2)) {
+        const cx = x + size / 2;
+        const cy = y + size / 2;
+        ctx.fillStyle = 'rgba(236, 254, 255, 0.85)';
+        ctx.beginPath(); ctx.arc(cx, cy, size * (level === 1 ? 0.14 : 0.18), 0, Math.PI * 2); ctx.fill();
+      } else if (themeId === 'tokyo-rain' && (level === 1 || level === 2)) {
+        ctx.fillStyle = presetId === 'crossing' ? 'rgba(207, 250, 254, 0.88)' : 'rgba(254, 240, 138, 0.86)';
+        ctx.fillRect(x + size * 0.22, y + size * 0.26, size * (level === 1 ? 0.56 : 0.24), size * 0.26);
+        if (level === 2) {
+          ctx.fillRect(x + size * 0.54, y + size * 0.26, size * 0.24, size * 0.42);
+        }
       }
     } else {
       ctx.shadowBlur = 0;
@@ -987,8 +999,34 @@
     ctx.fillStyle = hubGrad;
     ctx.beginPath(); ctx.arc(rcx, rcy, R * 0.96, 0, Math.PI * 2); ctx.fill();
 
-    // 3 Concentric rings: Chamfered Octagons (Metro Hub) vs Polar Circles
-    if (isCity) {
+    // 3 Concentric contour shapes matched to each theme & preset radarVariant
+    const rVariant = preset.radarVariant || '';
+    if (isCity && rVariant === 'crosswalk') {
+      ctx.strokeStyle = rTok.ring;
+      ctx.setLineDash([]);
+      [0.42, 0.72, 1.0].forEach((frac, idx) => {
+        ctx.lineWidth = idx === 2 ? 1.4 : 0.9;
+        const half = R * frac;
+        roundRectPath(ctx, rcx - half, rcy - half, half * 2, half * 2, idx === 2 ? 9 : 4);
+        ctx.stroke();
+      });
+    } else if (isCity && rVariant === 'kumiko') {
+      ctx.strokeStyle = rTok.ring;
+      ctx.setLineDash([]);
+      [0.4, 0.7, 1.0].forEach((frac, idx) => {
+        ctx.lineWidth = idx === 2 ? 1.4 : 0.95;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          const ox = rcx + Math.cos(a) * R * frac;
+          const oy = rcy + Math.sin(a) * R * frac;
+          if (i === 0) ctx.moveTo(ox, oy);
+          else ctx.lineTo(ox, oy);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      });
+    } else if (isCity) {
       ctx.strokeStyle = rTok.ring;
       ctx.setLineDash([]);
       [0.4, 0.7, 1.0].forEach((frac, idx) => {
@@ -1004,6 +1042,42 @@
         ctx.closePath();
         ctx.stroke();
       });
+    } else if (isReef && rVariant === 'atoll') {
+      ctx.strokeStyle = rTok.ring;
+      ctx.setLineDash([]);
+      [0.38, 0.7, 1.0].forEach((frac, idx) => {
+        ctx.lineWidth = idx === 2 ? 1.3 : 0.95;
+        ctx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const a = (i * Math.PI * 2) / 48;
+          const wave = Math.sin(a * (idx === 1 ? 6 : 8)) * (idx === 2 ? 2.4 : 1.6);
+          const rr = R * frac + wave;
+          const ox = rcx + Math.cos(a) * rr;
+          const oy = rcy + Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(ox, oy);
+          else ctx.lineTo(ox, oy);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      });
+    } else if (isReef && rVariant === 'nautilus') {
+      ctx.strokeStyle = rTok.ring;
+      ctx.setLineDash([]);
+      ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.arc(rcx, rcy, R, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(rcx, rcy, R * 0.72, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = rTok.bright;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      for (let t = 0; t <= 120; t++) {
+        const ang = t * 0.14;
+        const rr = (R * 0.94) * Math.exp(-0.022 * (120 - t));
+        const sx = rcx + Math.cos(ang) * rr;
+        const sy = rcy + Math.sin(ang) * rr;
+        if (t === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
     } else {
       ctx.strokeStyle = rTok.ring;
       ctx.lineWidth = 1;

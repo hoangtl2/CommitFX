@@ -856,6 +856,35 @@
   animation: cfxRadarLacSpin 48s linear infinite;
 }
 
+.cfx-radar-counter-ring {
+  animation: cfxRadarLacSpin 34s linear infinite;
+}
+
+.cfx-radar-beacon-blink {
+  animation: cfxCityBlink 2s ease-in-out infinite;
+}
+
+.cfx-radar-card.cfx-paused .cfx-radar-counter-ring,
+.cfx-radar-card.cfx-paused .cfx-radar-beacon-blink {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfx-radar-counter-ring,
+  .cfx-radar-beacon-blink {
+    animation: none !important;
+  }
+}
+
+.cfx-radar-card.cfx-theme-reef {
+  border-color: rgba(45, 212, 191, 0.32) !important;
+}
+
+.cfx-radar-card.cfx-theme-city {
+  border-color: rgba(245, 158, 11, 0.3) !important;
+  border-radius: 6px !important;
+}
+
 .cfx-radar-card.cfx-theme-tet {
   border-color: rgba(253, 224, 71, 0.3) !important;
 }
@@ -1315,12 +1344,61 @@
    ===================================================================== */
 .cfx-stage.cfx-theme-reef {
   border-radius: 16px !important;
-  padding-top: 26px !important;
+  padding-top: 30px !important;
   padding-left: 44px !important;
   padding-right: 14px !important;
   border: 1px solid var(--cfx-stage-border, rgba(45, 212, 191, 0.36)) !important;
   box-shadow: var(--cfx-stage-shadow, 0 14px 36px rgba(4, 24, 32, 0.52)) !important;
 }
+
+.cfx-stage.cfx-theme-reef .cfx-diorama-footer {
+  height: 60px;
+}
+
+.cfx-reef-contours {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.22;
+  overflow: hidden;
+}
+
+.cfx-reef-contour-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cfx-reef-kelp-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cfx-reef-kelp-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cfx-reef-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.85;
+}
+
+.cfx-reef-corner-tl { top: 4px; left: 4px; }
+.cfx-reef-corner-tr { top: 4px; right: 4px; transform: scaleX(-1); }
+.cfx-reef-corner-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+.cfx-reef-corner-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
 
 .cfx-stage.cfx-theme-reef.cfx-no-lights {
   padding-left: 16px !important;
@@ -1414,6 +1492,20 @@
 
 .cfx-stage.cfx-theme-reef .ContributionCalendar-day {
   border-radius: 3px !important;
+}
+
+.cfx-stage.cfx-theme-reef .ContributionCalendar-day[data-level="1"] {
+  background-image: var(--cfx-img-1, none) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 8px var(--cfx-glow-1) !important;
+}
+
+.cfx-stage.cfx-theme-reef .ContributionCalendar-day[data-level="2"] {
+  background-image: var(--cfx-img-2, none) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 0 10px var(--cfx-glow-2) !important;
 }
 
 .cfx-stage.cfx-theme-reef .ContributionCalendar-day[data-cfx-reef-day="true"]:not([data-level="0"]) {
@@ -1518,10 +1610,59 @@
    ===================================================================== */
 .cfx-stage.cfx-theme-city {
   border-radius: 6px !important;
-  padding-top: 24px !important;
+  padding-top: 28px !important;
   border: 1px solid var(--cfx-stage-border, rgba(245, 158, 11, 0.34)) !important;
   box-shadow: var(--cfx-stage-shadow, 0 16px 40px rgba(0, 0, 0, 0.6)) !important;
 }
+
+.cfx-stage.cfx-theme-city .cfx-diorama-footer {
+  height: 60px;
+}
+
+.cfx-city-skyline {
+  position: absolute;
+  inset: 0;
+  bottom: 24px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cfx-city-skyline-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cfx-city-catenary-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cfx-city-catenary-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cfx-city-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.85;
+}
+
+.cfx-city-corner-tl { top: 4px; left: 4px; }
+.cfx-city-corner-tr { top: 4px; right: 4px; transform: scaleX(-1); }
+.cfx-city-corner-bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+.cfx-city-corner-br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
 
 .cfx-stage.cfx-theme-city::before {
   content: "";
@@ -1617,6 +1758,20 @@
 
 .cfx-stage.cfx-theme-city .ContributionCalendar-day {
   border-radius: 2px !important;
+}
+
+.cfx-stage.cfx-theme-city .ContributionCalendar-day[data-level="1"] {
+  background-image: var(--cfx-img-1, none) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 8px var(--cfx-glow-1) !important;
+}
+
+.cfx-stage.cfx-theme-city .ContributionCalendar-day[data-level="2"] {
+  background-image: var(--cfx-img-2, none) !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 0 10px var(--cfx-glow-2) !important;
 }
 
 .cfx-stage.cfx-theme-city .ContributionCalendar-day[data-cfx-city-day="true"]:not([data-level="0"]) {

@@ -125,3 +125,30 @@ test('Deep Reef and Midnight City avoid banned violet/lavender palette hexes', (
     assert.equal(violetRe.test(serialized), false, `${id} should not use violet/lavender hex values`);
   }
 });
+
+test('Deep Reef and Midnight City expose Lv1-Lv2 micro-art, strong glow, and unique per-preset radars', () => {
+  const cfx = loadFullRegistry();
+  for (const id of ['reef', 'tokyo-rain']) {
+    const presets = Object.values(cfx.ThemeRegistry.get(id).presets);
+    const variants = new Set();
+    for (const p of presets) {
+      assert.ok(p.lv1Bg.startsWith("url('data:image/svg+xml,"), `${p.id} needs lv1Bg`);
+      assert.ok(p.lv2Bg.startsWith("url('data:image/svg+xml,"), `${p.id} needs lv2Bg`);
+      assert.ok(p.radarVariant, `${p.id} needs radarVariant`);
+      variants.add(p.radarVariant);
+
+      const g1Alpha = Number((p.dark.glow1.match(/,\s*([\d.]+)\)/) || [])[1]);
+      const g2Alpha = Number((p.dark.glow2.match(/,\s*([\d.]+)\)/) || [])[1]);
+      assert.ok(g1Alpha >= 0.5, `${p.id} dark glow1 alpha (${g1Alpha}) should be >= 0.5`);
+      assert.ok(g2Alpha >= 0.72, `${p.id} dark glow2 alpha (${g2Alpha}) should be >= 0.72`);
+    }
+    assert.equal(variants.size, presets.length, `${id} presets must each have a unique radarVariant`);
+  }
+
+  assert.ok(cfx.ReefSVGs.buildCurrentContourBackdrop().includes('<svg'));
+  assert.ok(cfx.ReefSVGs.buildTopKelpBranch('left').includes('<svg'));
+  assert.ok(cfx.ReefSVGs.buildPortholeCorner().includes('<svg'));
+  assert.ok(cfx.CitySVGs.buildSkylineBackdrop().includes('<svg'));
+  assert.ok(cfx.CitySVGs.buildTopCatenary('#fbbf24', '04', 'left').includes('<svg'));
+  assert.ok(cfx.CitySVGs.buildSteelBracket().includes('<svg'));
+});
